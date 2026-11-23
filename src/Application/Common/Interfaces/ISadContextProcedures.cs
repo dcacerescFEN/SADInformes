@@ -154,6 +154,13 @@ public partial interface ISadContextProcedures
         string? grupo, string? periodo, string? rankingPorPeriodo, string? ordenarPor, string? orden,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
 
+    Task<List<SpRecPeriodosCausalesComiteResult>?> SpRec_PeriodosCausalesComiteAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecAuditoriaCausalEliminacionResult>?> SpRec_AuditoriaCausalEliminacionAsync(
+        string? periodo, string? carrera, string? estadoAuditoria,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
     Task<int> SpMod_Solicitud_ImpresaAsync(
         string? codSolicitud,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);

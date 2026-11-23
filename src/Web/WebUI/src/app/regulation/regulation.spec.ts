@@ -5,7 +5,7 @@ import { REGULATION_REPORTS } from './regulation-catalogue';
 
 describe('Catálogo de Aplicación de reglamento', () => {
   it('registra el informe de egresados con su permiso y ruta legacy', () => {
-    expect(REGULATION_REPORTS).toHaveLength(4);
+    expect(REGULATION_REPORTS).toHaveLength(5);
     const report = REGULATION_REPORTS[0];
     expect(report).toMatchObject({
       slug: 'graduates-over-3-years',
@@ -53,6 +53,18 @@ describe('Catálogo de Aplicación de reglamento', () => {
     expect(report.description.trim().length).toBeGreaterThan(0);
   });
 
+  it('registra la auditoría causal de eliminación con su permiso y ruta legacy', () => {
+    const report = REGULATION_REPORTS[4];
+    expect(report).toMatchObject({
+      slug: 'causal-elimination-audit',
+      title: 'Auditoría interna causal de eliminación',
+      legacyPath: 'Informes/AplicacionReglamento/AuditoriaCausalEliminacion.aspx',
+      available: true,
+      permission: 'REPORT_VIEW_REGULATION',
+    });
+    expect(report.description.trim().length).toBeGreaterThan(0);
+  });
+
   it('publica el informe en la sección Aplicación de reglamento con ruta propia', () => {
     const section = REPORT_SECTIONS.find(item => item.id === 'aplicacion-reglamento');
     expect(section?.title).toBe('Aplicación de reglamento');
@@ -62,7 +74,10 @@ describe('Catálogo de Aplicación de reglamento', () => {
 
   it('incluye el informe en las opciones que el sidebar conoce', () => {
     expect(migrateFavoriteSlugs(REGULATION_REPORTS.map(report => report.slug)))
-      .toEqual(['graduates-over-3-years', 'unopened-files', 'opened-files-by-period', 'ranking']);
+      .toEqual([
+        'graduates-over-3-years', 'unopened-files', 'opened-files-by-period', 'ranking',
+        'causal-elimination-audit',
+      ]);
   });
 
   it('declara la ruta perezosa del informe de expedientes abiertos por período', async () => {
@@ -81,6 +96,15 @@ describe('Catálogo de Aplicación de reglamento', () => {
     expect(typeof route?.loadComponent).toBe('function');
     const module = await import('./ranking/ranking');
     expect(typeof module.Ranking).toBe('function');
+  });
+
+  it('declara la ruta perezosa de la auditoría causal de eliminación', async () => {
+    const route = routes.find(item => item.path === 'regulation/causal-elimination-audit');
+    expect(route).toBeDefined();
+    expect(route?.canActivate).toHaveLength(1);
+    expect(typeof route?.loadComponent).toBe('function');
+    const module = await import('./causal-elimination-audit/causal-elimination-audit');
+    expect(typeof module.CausalEliminationAudit).toBe('function');
   });
 
 });

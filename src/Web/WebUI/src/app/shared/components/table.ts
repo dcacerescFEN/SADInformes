@@ -25,6 +25,7 @@ export interface TableColumn {
   avatar?: (row: object) => string | null;
   icons?: (row: object) => readonly TableIcon[];
   editText?: TableEditText;
+  subText?: (row: object) => string;
 }
 
 export interface TableEditText {
@@ -319,10 +320,13 @@ export interface TableAction {
                         </button>
                       </td>
                     } @else if (column.link?.(row); as href) {
-                      <td>
+                      <td [class.table-cell-multiline]="column.multiline">
                         <a [href]="href" target="_blank" rel="noopener noreferrer">
                           {{ getCellValue(row, column.key) }}
                         </a>
+                        @if (column.subText?.(row); as subText) {
+                          <div class="table-subtext">{{ subText }}</div>
+                        }
                       </td>
                     } @else if (column.editText && column.editText.editing(row)) {
                       <td [ngClass]="column.cellClass">
@@ -507,6 +511,11 @@ export interface TableAction {
     }
     .row-clickable {
       cursor: pointer;
+    }
+    .table-subtext {
+      margin-top: 0.15rem;
+      color: var(--layout-muted-text);
+      font-size: 0.85em;
     }
   `,
 })

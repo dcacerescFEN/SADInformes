@@ -33,4 +33,12 @@ export const REGULATION_REPORTS: readonly PostgraduateReport[] = [
     available: true,
     permission: 'REPORT_VIEW_REGULATION',
   },
+  {
+    slug: 'causal-elimination-audit',
+    title: 'Auditoría interna causal de eliminación',
+    description: 'Auditoría interna que contrasta la situación académica con la causal de eliminación confirmada de cada alumno.',
+    legacyPath: 'Informes/AplicacionReglamento/AuditoriaCausalEliminacion.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_REGULATION',
+  },
 ];
