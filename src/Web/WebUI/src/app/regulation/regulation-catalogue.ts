@@ -41,4 +41,12 @@ export const REGULATION_REPORTS: readonly PostgraduateReport[] = [
     available: true,
     permission: 'REPORT_VIEW_REGULATION',
   },
+  {
+    slug: 'causal-elimination',
+    title: 'Causal de eliminación',
+    description: 'Alumnos regulares con al menos una causal de eliminación en el período, con la revisión y confirmación de sus causales.',
+    legacyPath: 'Informes/AplicacionReglamento/CausalEliminacion.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_REGULATION',
+  },
 ];

@@ -175,6 +175,12 @@ export const routes: Routes = [
       .then((module) => module.CausalEliminationAudit),
   },
   {
+    path: 'regulation/causal-elimination',
+    canActivate: [authGuard],
+    loadComponent: () => import('./regulation/causal-elimination/causal-elimination')
+      .then((module) => module.CausalElimination),
+  },
+  {
     path: 'others/honor-roll',
     canActivate: [authGuard],
     loadComponent: () => import('./others/honor-roll/honor-roll')

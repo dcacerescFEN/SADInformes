@@ -33,6 +33,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<TipoCausalEliminacionPostgrado> TiposCausalEliminacionPostgrado => Set<TipoCausalEliminacionPostgrado>();
     public DbSet<Solicitud89> Solicitudes89 => Set<Solicitud89>();
     public DbSet<PeriodoAcademico> PeriodosAcademicos => Set<PeriodoAcademico>();
+    public DbSet<CausalEliminacionRevision> CausalEliminacionRevisiones => Set<CausalEliminacionRevision>();
 
     /// <summary>Starts a transaction on the connection also used by typed procedures.</summary>
     public virtual async Task<IDbContextTransaction> BeginTransactionAsync(
@@ -113,6 +114,16 @@ public partial class SadContext(DbContextOptions<SadContext> options)
             entity.Property(row => row.CodSitAcademica).HasColumnName("Cod_SitAcademica").HasMaxLength(25).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
             entity.Property(row => row.Motivo).HasMaxLength(50).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
         });
+        modelBuilder.Entity<CausalEliminacionRevision>(entity =>
+        {
+            entity.ToTable("CausalEliminacionRevision", "dbo");
+            entity.HasKey(row => row.IdCausalEliminacionRevision);
+            entity.Property(row => row.IdCausalEliminacionRevision).HasColumnName("IdCausalEliminacionRevision");
+            entity.Property(row => row.CodAlumno).HasColumnName("Cod_Alumno").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.Periodo).HasMaxLength(10).IsUnicode(false);
+            entity.Property(row => row.UsuarioConfirma).HasMaxLength(50).IsUnicode(false);
+            entity.Property(row => row.FechaConfirma).HasColumnType("datetime");
+        });
         modelBuilder.Entity<Persona>(entity =>
         {
             entity.ToTable("Personas", "dbo");
@@ -123,6 +134,9 @@ public partial class SadContext(DbContextOptions<SadContext> options)
             entity.Property(row => row.Apellido1).HasMaxLength(100).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
             entity.Property(row => row.Apellido2).HasMaxLength(100).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
             entity.Property(row => row.Uname).HasMaxLength(50).IsUnicode(false);
+            entity.Property(row => row.EMail).HasColumnName("E_Mail").HasMaxLength(255).IsUnicode(false);
+            entity.Property(row => row.Sexo).HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.Genero).HasMaxLength(100).IsUnicode(false);
         });
         // Keys, column names, lengths and collations follow MappingDB/Models/SadContext.cs.
         modelBuilder.Entity<Catedra>(entity =>

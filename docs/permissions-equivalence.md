@@ -24,6 +24,7 @@ roles ni asignaciones**.
 | `Viñeta Informes` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Muestra el destino Informes en la navbar. |
 | `ver Postgrado` | `PERMISSION_REPORT_VIEW_POSTGRADUATE` | Permiso único para todos los informes de Postgrado; reemplaza los permisos específicos por informe. |
 | `informes aplicación reglamento` | `PERMISSION_REPORT_VIEW_REGULATION` | Informe Alumnos egresados hace más de tres años (Aplicación de reglamento). `consulta alumnos` y `solo informes` son comportamiento de navegación legado, no permisos de informes, y no se migran; todo usuario necesita además `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
+| `ICP - EDITAR CONFIRMACION CAUSAL ELIMINACION` | `PERMISSION_REPORT_EDIT_CAUSAL_CONFIRMATION` | Confirma, rechaza o edita la causal de eliminación (Aplicación de reglamento). Exige además `PERMISSION_REPORT_VIEW_REGULATION` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `informes otros` | `PERMISSION_REPORT_VIEW_OTHER` | Sección Otros del menú legacy. |
 | `cuadro de honor` (Cuadro de Honor) | `PERMISSION_REPORT_VIEW_HONOR_ROLL` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `consulta alumnos` | — | En el SAD expulsaba al módulo de alumnos. No se migra como permiso de informes. |
@@ -37,6 +38,12 @@ roles ni asignaciones**.
 | `INFORMES - MANTENEDORES POSTGRADO D Y C` | — | Permiso de una aplicación externa; sigue en su sistema. |
 | `INFORMES - MANTENEDORES POSTGRADO NCE POSTGRADO` | — | Gestión no migrada; sigue en Maestro. |
 | `INFORMES - POSTGRADO I NCE POSTGRADO` | `PERMISSION_REPORT_VIEW_POSTGRADUATE` | Implementado; el listado y el informe requieren este permiso |
+
+La causal de eliminación separa lectura de escritura: `GET /api/reports/regulation/causal-elimination/report`
+y `/filters` exigen `PERMISSION_REPORT_ACCESS_REPORT_MODULE` y
+`PERMISSION_REPORT_VIEW_REGULATION`, mientras que `POST /api/reports/regulation/causal-elimination/confirm`
+exige además `PERMISSION_REPORT_EDIT_CAUSAL_CONFIRMATION`. El usuario y la dirección del cliente
+que registra la escritura provienen del contexto autenticado, nunca del cuerpo de la petición.
 
 ## Informes migrados
 

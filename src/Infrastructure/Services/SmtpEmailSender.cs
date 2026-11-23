@@ -1,4 +1,5 @@
 using System.Net.Mail;
+using System.Net.Mime;
 using Application.Common.Interfaces;
 using Application.Common.Settings;
 using Infrastructure.Configuration;
@@ -25,8 +26,17 @@ public sealed class SmtpEmailSender : IEmailSender
         foreach (var address in message.Cc) mail.CC.Add(address);
         foreach (var address in message.Bcc) mail.Bcc.Add(address);
         foreach (var attachment in message.Attachments)
-            mail.Attachments.Add(new Attachment(
-                new MemoryStream(attachment.Content), attachment.FileName, attachment.ContentType));
+        {
+            var item = new Attachment(
+                new MemoryStream(attachment.Content), attachment.FileName, attachment.ContentType);
+            if (!string.IsNullOrWhiteSpace(attachment.ContentId))
+            {
+                item.ContentId = attachment.ContentId;
+                item.ContentDisposition.Inline = true;
+                item.ContentDisposition.FileName = attachment.FileName;
+            }
+            mail.Attachments.Add(item);
+        }
 
         await client.SendMailAsync(mail, cancellationToken);
     }

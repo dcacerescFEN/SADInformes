@@ -24,6 +24,13 @@ public static class Permission
     public const string REPORT_VIEW_REGULATION = "REPORT_VIEW_REGULATION";
 
     /// <summary>
+    /// Confirma o edita la causal de eliminación de un alumno en Aplicación de
+    /// reglamento. Se evalúa en Keycloak como PERMISSION_REPORT_EDIT_CAUSAL_CONFIRMATION
+    /// y reemplaza al permiso SAD legado «ICP - EDITAR CONFIRMACION CAUSAL ELIMINACION».
+    /// </summary>
+    public const string REPORT_EDIT_CAUSAL_CONFIRMATION = "REPORT_EDIT_CAUSAL_CONFIRMATION";
+
+    /// <summary>
     /// Consulta el Cuadro de Honor de Aplicación de reglamento. Se evalúa en Keycloak
     /// como PERMISSION_REPORT_VIEW_HONOR_ROLL y reemplaza al permiso SAD legado
     /// «cuadro de honor».

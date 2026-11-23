@@ -16,7 +16,8 @@ public sealed record EmailMessage(
     IReadOnlyList<EmailAttachment> Attachments);
 
 /// <summary>Representa un adjunto de un correo saliente.</summary>
-public sealed record EmailAttachment(string FileName, string ContentType, byte[] Content);
+public sealed record EmailAttachment(
+    string FileName, string ContentType, byte[] Content, string? ContentId = null);
 
 /// <summary>Estados seguros de un intento de entrega de correo.</summary>
 public enum EmailDeliveryStatus

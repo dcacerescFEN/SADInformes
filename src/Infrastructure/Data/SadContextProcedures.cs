@@ -909,6 +909,58 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return result;
     }
 
+    public virtual async Task<List<SpRecAlumnosCausalEliminacionResult>?> SpRec_AlumnosCausalEliminacionAsync(
+        string? periodo,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter { ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int };
+        var sqlParameters = new object[]
+        {
+            new SqlParameter { ParameterName = "Periodo", Size = 5, Value = periodo ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            parameterreturnValue,
+        };
+        var result = await context.SqlQueryAsync<SpRecAlumnosCausalEliminacionResult>(
+            "EXEC @returnValue = [dbo].[spRec_AlumnosCausalEliminacion] @Periodo = @Periodo",
+            sqlParameters, cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
+    public virtual async Task<int> SpPro_ConfirmarCausalEliminacionAsync(
+        string? codAlumno, string? periodo,
+        bool primerSemestre, bool semestreNormal, bool nuevasSemestre, bool semestreVerano,
+        bool reprobo2, bool reprobo3, bool reprobo4, bool mas100, bool ausencia, bool mas8,
+        string? usuario, string? pc, string? proceso, string? sitAcademica,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter { ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int };
+        var sqlParameters = new object[]
+        {
+            parameterreturnValue,
+            new SqlParameter { ParameterName = "Cod_Alumno", Size = 20, Value = codAlumno ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Periodo", Size = 10, Value = periodo ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "AproboMenosUdPrimerSem", Value = primerSemestre, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "AproboMenosUdSemNormal", Value = semestreNormal, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "AproboMenosUdNuevasSemestre", Value = nuevasSemestre, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "AproboMenosUdSemVerano", Value = semestreVerano, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "Reprobo2vez", Value = reprobo2, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "Reprobo3vez", Value = reprobo3, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "Reprobo4vez", Value = reprobo4, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "ReproboMas100Ud", Value = mas100, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "Ausencia", Value = ausencia, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "MasDe8Anios", Value = mas8, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "UsuarioConfirma", Size = 50, Value = usuario ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "PC", Size = 100, Value = pc ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Proceso", Size = 50, Value = proceso ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "SitAcademica", Size = 25, Value = sitAcademica ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+        };
+        var affected = await context.Database.ExecuteSqlRawAsync(
+            "EXEC @returnValue = [dbo].[spPro_ConfirmarCausalEliminacion] @Cod_Alumno = @Cod_Alumno, @Periodo = @Periodo, @AproboMenosUdPrimerSem = @AproboMenosUdPrimerSem, @AproboMenosUdSemNormal = @AproboMenosUdSemNormal, @AproboMenosUdNuevasSemestre = @AproboMenosUdNuevasSemestre, @AproboMenosUdSemVerano = @AproboMenosUdSemVerano, @Reprobo2vez = @Reprobo2vez, @Reprobo3vez = @Reprobo3vez, @Reprobo4vez = @Reprobo4vez, @ReproboMas100Ud = @ReproboMas100Ud, @Ausencia = @Ausencia, @MasDe8Anios = @MasDe8Anios, @UsuarioConfirma = @UsuarioConfirma, @PC = @PC, @Proceso = @Proceso, @SitAcademica = @SitAcademica",
+            sqlParameters, cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return affected;
+    }
+
     public virtual async Task<int> SpMod_Solicitud_ImpresaAsync(
         string? codSolicitud,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)

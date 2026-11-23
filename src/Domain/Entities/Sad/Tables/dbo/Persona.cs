@@ -8,4 +8,7 @@ public sealed class Persona
     public string Apellido1 { get; set; } = "";
     public string? Apellido2 { get; set; }
     public string? Uname { get; set; }
+    public string? EMail { get; set; }
+    public string? Sexo { get; set; }
+    public string? Genero { get; set; }
 }

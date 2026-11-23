@@ -161,6 +161,17 @@ public partial interface ISadContextProcedures
         string? periodo, string? carrera, string? estadoAuditoria,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
 
+    Task<List<SpRecAlumnosCausalEliminacionResult>?> SpRec_AlumnosCausalEliminacionAsync(
+        string? periodo,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<int> SpPro_ConfirmarCausalEliminacionAsync(
+        string? codAlumno, string? periodo,
+        bool primerSemestre, bool semestreNormal, bool nuevasSemestre, bool semestreVerano,
+        bool reprobo2, bool reprobo3, bool reprobo4, bool mas100, bool ausencia, bool mas8,
+        string? usuario, string? pc, string? proceso, string? sitAcademica,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
     Task<int> SpMod_Solicitud_ImpresaAsync(
         string? codSolicitud,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
