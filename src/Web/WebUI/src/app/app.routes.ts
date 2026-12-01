@@ -181,6 +181,18 @@ export const routes: Routes = [
       .then((module) => module.CausalElimination),
   },
   {
+    path: 'regulation/permanence-committee',
+    canActivate: [authGuard],
+    loadComponent: () => import('./regulation/permanence-committee/permanence-committee')
+      .then((module) => module.PermanenceCommittee),
+  },
+  {
+    path: 'regulation/permanence-committee/edit',
+    canActivate: [authGuard],
+    loadComponent: () => import('./regulation/permanence-committee/permanence-committee-edit')
+      .then((module) => module.PermanenceCommitteeEdit),
+  },
+  {
     path: 'others/honor-roll',
     canActivate: [authGuard],
     loadComponent: () => import('./others/honor-roll/honor-roll')

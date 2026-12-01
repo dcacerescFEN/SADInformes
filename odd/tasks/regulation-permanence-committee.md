@@ -1,0 +1,52 @@
+# Aplicación de reglamento · Evaluación Comité de Permanencia
+
+Octavo informe de la migración de `Aplicación de reglamento`: `SAD/Informes/AplicacionReglamento/EvaluacionComitePermanencia.aspx`.
+
+## Specs
+
+S1. La sección usa `REPORT_VIEW_REGULATION` (legacy `informes aplicación reglamento`). La lectura exige `REPORT_ACCESS`; grabar exige `REPORT_EDIT_PERMANENCE_COMMITTEE` (legacy `IECP - EDITAR EVALUACION COMITE PERMANENCIA`).
+
+S2. La consulta usa `spRec_EvaluacionComitePermanencia` con período causal, año de ingreso y carrera.
+
+S3. Los filtros mantienen: período causal desde `spRec_PeriodosCausalesComite` (fallback `spRec_PeriodosAcademicos '20260',0,'NO','SEMESTRAL'`), año desde `spRec_AnnosIngresoCausalEliminacionComite` y carreras `Todas`/`IC`/`IICG`/`CA`.
+
+S4. La tabla muestra Código, Nombre, Carrera, Año Ingreso, Créditos aprobados/reprobados, Promedio ponderado, Posición relativa, Resolución, Autoridad, Observación y Fecha Comité.
+
+S5. Grabar una evaluación usa `spIns_ComitePermanenciaResolucion` y `spIns_ObservacionComitePermanenciaResolucion`. La resolución solo puede ser `APROBADA` o `DENEGADA`; las autoridades válidas son las del legacy: APROBADA → Comité Inglés, Comité I, Comité II, Comité III; DENEGADA → Comité III. La observación admite hasta 1000 caracteres.
+
+S6. El usuario de auditoría se obtiene con `AuthService.AuditUserName`; la fecha de comité se envía como `yyyyMMdd`.
+
+S7. El correo del legacy estaba definido pero no se invoca; no se implementa envío en esta migración.
+
+S8. Exportación Excel con las columnas disponibles del informe.
+
+S9. Pruebas backend y Angular; documentación y verificación integral.
+
+## Tasks
+
+| ID | Specs | Route | Estado |
+| --- | --- | --- | --- |
+| T1 | S1-S4 | Permiso, backend lectura, filtros y pruebas | done |
+| T2 | S5-S8 | Backend grabar, Excel y pruebas | done |
+| T3 | S4-S8 | Frontend catálogo, ruta, tabla, evaluación y export | done |
+| T4 | S1-S9 | Documentación y verificación integral | done |
+
+## Log
+
+L1 (usuario): "continua con EvaluacionComitePermanencia.aspx"
+
+L2 (implementación): backend de lectura, filtros, grabación y Excel; frontend con tabla, modal de evaluación por fila, autoridades, observación y exportación. No se implementó correo porque el legacy no invoca esos métodos.
+
+L3 (verificación): backend 768/768; Angular 566/566; build correcto.
+
+L4 (UI): período causal sin Todos (primer período real), fecha de registro de comité en filtros, edición por ruta `/regulation/permanence-committee/edit` en vez de modal, acción icon-only con tooltip, y tabla sin Observación ni auditoría.
+
+L5 (UI/observación): fecha principal en `form-floating`; en edición la fecha es solo lectura; enlace del código a SADAlumnos (`modo=35`); botones de edición a la derecha con estilos del sitio; resolución/autoridad con `ng-select`; observación en formulario separado con guardar/borrar e historial de auditoría.
+
+L6 (observación inline): verificado el legacy; la observación se edita dentro de la tabla con textarea, guardar, borrar y auditoría en tooltip, además de Última modificación. La ruta de edición quedó solo para resolución/autoridad, con fecha de comité no editable.
+
+L7 (columnas legacy): se alineó la tabla al legacy (sin Carrera/Año Ingreso; con Informe Académico Comité, FR y Última modificación); la observación incluye sus botones y auditoría dentro de la misma celda; se agregaron FR y FechaActualizacion al DTO.
+
+L8 (indicadores): el SP principal devuelve créditos/promedio/posición/FR en cero; se completan con `spRec_AlumnoIndicadoresTabular` y los campos de prioridad de `Alumnos`, como el legacy.
+
+L9 (observación incremental): guardar/borrar observación actualiza la fila en memoria y no vuelve a ejecutar la consulta completa del informe.

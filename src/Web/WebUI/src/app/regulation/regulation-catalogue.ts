@@ -49,4 +49,12 @@ export const REGULATION_REPORTS: readonly PostgraduateReport[] = [
     available: true,
     permission: 'REPORT_VIEW_REGULATION',
   },
+  {
+    slug: 'permanence-committee',
+    title: 'Evaluación Comité de Permanencia',
+    description: 'Alumnos evaluados por el comité de permanencia con su resolución, autoridad y observación.',
+    legacyPath: 'Informes/AplicacionReglamento/EvaluacionComitePermanencia.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_REGULATION',
+  },
 ];

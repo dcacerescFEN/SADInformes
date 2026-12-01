@@ -10,4 +10,6 @@ public sealed class Alumno
     public string? Modalidad { get; set; }
     public string? CodSitAcademica { get; set; }
     public string? Motivo { get; set; }
+    public decimal? PosicionRelativa { get; set; }
+    public decimal? FactorRendimiento { get; set; }
 }

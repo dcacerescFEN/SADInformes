@@ -890,6 +890,119 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return result;
     }
 
+    public virtual async Task<List<SpRecAlumnoIndicadoresTabularResult>?> SpRec_AlumnoIndicadoresTabularAsync(
+        string? codAlumno, OutputParameter<int>? returnValue = null,
+        CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter { ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int };
+        var sqlParameters = new object[]
+        {
+            parameterreturnValue,
+            new SqlParameter { ParameterName = "Cod_Alumno", Size = 20, Value = codAlumno ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+        };
+        var result = await context.SqlQueryAsync<SpRecAlumnoIndicadoresTabularResult>(
+            "EXEC @returnValue = [dbo].[spRec_AlumnoIndicadoresTabular] @Cod_Alumno = @Cod_Alumno",
+            sqlParameters, cancellationToken ?? default, commandTimeoutSeconds: 120);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
+    public virtual async Task<List<SpRecEvaluacionComitePermanenciaResult>?> SpRec_EvaluacionComitePermanenciaAsync(
+        string? periodo, string? anioIngreso, string? carrera,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter { ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int };
+        var sqlParameters = new object[]
+        {
+            parameterreturnValue,
+            new SqlParameter { ParameterName = "Periodo", Size = 10, Value = periodo ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "AnioIngreso", Size = 4, Value = anioIngreso ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Carrera", Size = 10, Value = carrera ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+        };
+        var result = await context.SqlQueryAsync<SpRecEvaluacionComitePermanenciaResult>(
+            "EXEC @returnValue = [dbo].[spRec_EvaluacionComitePermanencia] @Periodo = @Periodo, @AnioIngreso = @AnioIngreso, @Carrera = @Carrera",
+            sqlParameters, cancellationToken ?? default, commandTimeoutSeconds: 300);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
+    public virtual async Task<List<SpRecAnnosIngresoCausalEliminacionComiteResult>?> SpRec_AnnosIngresoCausalEliminacionComiteAsync(
+        string? periodo, string? carrera,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter { ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int };
+        var sqlParameters = new object[]
+        {
+            parameterreturnValue,
+            new SqlParameter { ParameterName = "Periodo", Size = 10, Value = periodo ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Carrera", Size = 10, Value = carrera ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+        };
+        var result = await context.SqlQueryAsync<SpRecAnnosIngresoCausalEliminacionComiteResult>(
+            "EXEC @returnValue = [dbo].[spRec_AnnosIngresoCausalEliminacionComite] @Periodo = @Periodo, @Carrera = @Carrera",
+            sqlParameters, cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
+    public virtual async Task<int> SpIns_ComitePermanenciaResolucionAsync(
+        string? codSolicitud, string? codAlumno, string? periodoCausal, DateTime fechaComite,
+        string? resolucion, string? autoridad, string? usuario,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter { ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int };
+        var sqlParameters = new object[]
+        {
+            parameterreturnValue,
+            new SqlParameter { ParameterName = "Cod_Solicitud", Size = 30, Value = codSolicitud ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Cod_Alumno", Size = 20, Value = codAlumno ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "PeriodoCausal", Size = 10, Value = periodoCausal ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "FechaComite", Value = fechaComite.Date, SqlDbType = SqlDbType.DateTime },
+            new SqlParameter { ParameterName = "Resolucion", Size = 20, Value = resolucion ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Autoridad", Size = 50, Value = autoridad ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "UsuarioGraba", Size = 50, Value = usuario ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+        };
+        var affected = await context.Database.ExecuteSqlRawAsync(
+            "EXEC @returnValue = [dbo].[spIns_ComitePermanenciaResolucion] @Cod_Solicitud = @Cod_Solicitud, @Cod_Alumno = @Cod_Alumno, @PeriodoCausal = @PeriodoCausal, @FechaComite = @FechaComite, @Resolucion = @Resolucion, @Autoridad = @Autoridad, @UsuarioGraba = @UsuarioGraba",
+            sqlParameters, cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return affected;
+    }
+
+    /// <summary>
+    /// El procedimiento no retorna código de retorno sino un SELECT con <c>Resultado</c>
+    /// (1 insertada, 0 duplicada, -1 primera observación vacía), así que se lee como escalar.
+    /// </summary>
+    public virtual async Task<int> SpIns_ObservacionComitePermanenciaResolucionAsync(
+        string? codSolicitud, string? codAlumno, string? periodoCausal, string? observacion,
+        string? usuario,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var token = cancellationToken ?? default;
+        var connection = context.Database.GetDbConnection();
+        var opened = connection.State != ConnectionState.Open;
+        if (opened) await context.Database.OpenConnectionAsync(token);
+        try
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandTimeout = 120;
+            var parameterreturnValue = new SqlParameter { ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int };
+            command.CommandText = "EXEC @returnValue = [dbo].[spIns_ObservacionComitePermanenciaResolucion] @Cod_Solicitud = @Cod_Solicitud, @Cod_Alumno = @Cod_Alumno, @PeriodoCausal = @PeriodoCausal, @Observacion = @Observacion, @UsuarioGraba = @UsuarioGraba";
+            command.Parameters.Add(parameterreturnValue);
+            command.Parameters.Add(new SqlParameter { ParameterName = "Cod_Solicitud", Size = 30, Value = codSolicitud ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar });
+            command.Parameters.Add(new SqlParameter { ParameterName = "Cod_Alumno", Size = 20, Value = codAlumno ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar });
+            command.Parameters.Add(new SqlParameter { ParameterName = "PeriodoCausal", Size = 10, Value = periodoCausal ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar });
+            command.Parameters.Add(new SqlParameter { ParameterName = "Observacion", Size = 1000, Value = observacion ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar });
+            command.Parameters.Add(new SqlParameter { ParameterName = "UsuarioGraba", Size = 50, Value = usuario ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar });
+            var result = await command.ExecuteScalarAsync(token);
+            returnValue?.SetValue(parameterreturnValue.Value is int code ? code : 0);
+            return result is null or DBNull ? 0 : Convert.ToInt32(result, System.Globalization.CultureInfo.InvariantCulture);
+        }
+        finally
+        {
+            if (opened) await context.Database.CloseConnectionAsync();
+        }
+    }
+
     public virtual async Task<List<SpRecAuditoriaCausalEliminacionResult>?> SpRec_AuditoriaCausalEliminacionAsync(
         string? periodo, string? carrera, string? estadoAuditoria,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)

@@ -33,6 +33,9 @@ export interface TableEditText {
   value: (row: object) => string;
   maxLength?: number;
   input: (row: object, value: string) => void;
+  actions?: readonly TableAction[];
+  audit?: (row: object) => string;
+  auditLabel?: string;
 }
 
 export interface TableIcon {
@@ -330,11 +333,42 @@ export interface TableAction {
                       </td>
                     } @else if (column.editText && column.editText.editing(row)) {
                       <td [ngClass]="column.cellClass">
-                        <textarea class="form-control form-control-sm table-edit-text"
-                          [attr.maxlength]="column.editText.maxLength ?? null"
-                          [value]="column.editText.value(row)"
-                          (input)="column.editText.input(row, $any($event.target).value)"
-                          (click)="$event.stopPropagation()"></textarea>
+                        <div class="table-edit-cell">
+                          <textarea class="form-control form-control-sm table-edit-text"
+                            [attr.maxlength]="column.editText.maxLength ?? null"
+                            [value]="column.editText.value(row)"
+                            (input)="column.editText.input(row, $any($event.target).value)"
+                            (click)="$event.stopPropagation()"></textarea>
+                          @if (column.editText.actions?.length) {
+                            <div class="table-edit-actions">
+                              @for (action of column.editText.actions; track action.actionKey) {
+                                @if (action.visible?.(row) ?? true) {
+                                  <button class="btn btn-sm" type="button"
+                                    [ngClass]="action.cssClass"
+                                    [attr.aria-label]="action.ariaLabel?.(row) ?? actionLabel(action, row)"
+                                    [attr.title]="action.ariaLabel?.(row) ?? actionLabel(action, row)"
+                                    (click)="$event.stopPropagation(); onAction(getRowId(row), action.actionKey)">
+                                    @if (action.icon) {
+                                      <i class="bi" [ngClass]="action.icon" aria-hidden="true"></i>
+                                    }
+                                  </button>
+                                }
+                              }
+                              @if (column.editText.audit?.(row); as audit) {
+                                <button class="btn btn-sm btn-outline-warning" type="button"
+                                  #editAuditPopover="ngbPopover"
+                                  [ngbPopover]="audit"
+                                  [popoverTitle]="column.editText.auditLabel ?? 'Auditoría'"
+                                  placement="auto" triggers="manual" container="body"
+                                  (mouseenter)="editAuditPopover.open()"
+                                  (mouseleave)="editAuditPopover.close()"
+                                  [attr.aria-label]="column.editText.auditLabel ?? 'Auditoría'">
+                                  <i class="bi bi-clock-history" aria-hidden="true"></i>
+                                </button>
+                              }
+                            </div>
+                          }
+                        </div>
                       </td>
                     } @else if (column.icons) {
                       <td [class.table-cell-multiline]="column.multiline" [ngClass]="column.cellClass">
@@ -504,6 +538,16 @@ export interface TableAction {
     .table-edit-text {
       min-width: 14rem;
       min-height: 4rem;
+    }
+    .table-edit-cell {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.35rem;
+    }
+    .table-edit-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
     }
     .table-action-cell {
       min-width: 6rem;

@@ -28,6 +28,7 @@ public partial interface ISadContext
     DbSet<Solicitud89> Solicitudes89 { get; }
     DbSet<PeriodoAcademico> PeriodosAcademicos { get; }
     DbSet<CausalEliminacionRevision> CausalEliminacionRevisiones { get; }
+    DbSet<ComitePermanenciaObservacion> ComitePermanenciaObservaciones { get; }
 
 
     Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken = default);

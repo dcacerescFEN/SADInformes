@@ -31,6 +31,13 @@ public static class Permission
     public const string REPORT_EDIT_CAUSAL_CONFIRMATION = "REPORT_EDIT_CAUSAL_CONFIRMATION";
 
     /// <summary>
+    /// Graba o edita la evaluación del Comité de Permanencia en Aplicación de
+    /// reglamento. Se evalúa en Keycloak como PERMISSION_REPORT_EDIT_PERMANENCE_COMMITTEE
+    /// y reemplaza al permiso SAD legado «IECP - EDITAR EVALUACION COMITE PERMANENCIA».
+    /// </summary>
+    public const string REPORT_EDIT_PERMANENCE_COMMITTEE = "REPORT_EDIT_PERMANENCE_COMMITTEE";
+
+    /// <summary>
     /// Consulta el Cuadro de Honor de Aplicación de reglamento. Se evalúa en Keycloak
     /// como PERMISSION_REPORT_VIEW_HONOR_ROLL y reemplaza al permiso SAD legado
     /// «cuadro de honor».

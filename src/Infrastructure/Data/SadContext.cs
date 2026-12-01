@@ -34,6 +34,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<Solicitud89> Solicitudes89 => Set<Solicitud89>();
     public DbSet<PeriodoAcademico> PeriodosAcademicos => Set<PeriodoAcademico>();
     public DbSet<CausalEliminacionRevision> CausalEliminacionRevisiones => Set<CausalEliminacionRevision>();
+    public DbSet<ComitePermanenciaObservacion> ComitePermanenciaObservaciones => Set<ComitePermanenciaObservacion>();
 
     /// <summary>Starts a transaction on the connection also used by typed procedures.</summary>
     public virtual async Task<IDbContextTransaction> BeginTransactionAsync(
@@ -123,6 +124,26 @@ public partial class SadContext(DbContextOptions<SadContext> options)
             entity.Property(row => row.Periodo).HasMaxLength(10).IsUnicode(false);
             entity.Property(row => row.UsuarioConfirma).HasMaxLength(50).IsUnicode(false);
             entity.Property(row => row.FechaConfirma).HasColumnType("datetime");
+        });
+        modelBuilder.Entity<ComitePermanenciaObservacion>(entity =>
+        {
+            // Tabla de solo lectura: el historial se graba con
+            // spIns_ObservacionComitePermanenciaResolucion.
+            entity.ToTable("ComitePermanenciaObservacion", "dbo");
+            entity.HasKey(row => row.IdObservacion);
+            entity.Property(row => row.IdObservacion).HasColumnName("IdObservacion");
+            entity.Property(row => row.CodSolicitud).HasColumnName("Cod_Solicitud")
+                .HasMaxLength(30).IsUnicode(false);
+            entity.Property(row => row.CodAlumno).HasColumnName("Cod_Alumno")
+                .HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.PeriodoCausal).HasColumnName("PeriodoCausal")
+                .HasMaxLength(10).IsUnicode(false);
+            entity.Property(row => row.Observacion).HasColumnName("Observacion")
+                .HasMaxLength(1000).IsUnicode(false);
+            entity.Property(row => row.UsuarioGraba).HasColumnName("UsuarioGraba")
+                .HasMaxLength(50).IsUnicode(false);
+            entity.Property(row => row.FechaGraba).HasColumnName("FechaGraba")
+                .HasColumnType("datetime");
         });
         modelBuilder.Entity<Persona>(entity =>
         {

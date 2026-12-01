@@ -157,6 +157,28 @@ public partial interface ISadContextProcedures
     Task<List<SpRecPeriodosCausalesComiteResult>?> SpRec_PeriodosCausalesComiteAsync(
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
 
+    Task<List<SpRecAlumnoIndicadoresTabularResult>?> SpRec_AlumnoIndicadoresTabularAsync(
+        string? codAlumno, OutputParameter<int>? returnValue = null,
+        CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecEvaluacionComitePermanenciaResult>?> SpRec_EvaluacionComitePermanenciaAsync(
+        string? periodo, string? anioIngreso, string? carrera,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecAnnosIngresoCausalEliminacionComiteResult>?> SpRec_AnnosIngresoCausalEliminacionComiteAsync(
+        string? periodo, string? carrera,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<int> SpIns_ComitePermanenciaResolucionAsync(
+        string? codSolicitud, string? codAlumno, string? periodoCausal, DateTime fechaComite,
+        string? resolucion, string? autoridad, string? usuario,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<int> SpIns_ObservacionComitePermanenciaResolucionAsync(
+        string? codSolicitud, string? codAlumno, string? periodoCausal, string? observacion,
+        string? usuario,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
     Task<List<SpRecAuditoriaCausalEliminacionResult>?> SpRec_AuditoriaCausalEliminacionAsync(
         string? periodo, string? carrera, string? estadoAuditoria,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
