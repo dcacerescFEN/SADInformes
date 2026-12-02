@@ -31,6 +31,64 @@ public sealed class GetPermanenceCommitteeHandler(
                     .Where(row => row.PeriodoCausal == period))
             .ToListAsync(cancellationToken);
         var audits = PermanenceCommitteeRules.ObservationAudits(history);
+        var studentCodes = data
+            .Select(row => PermanenceCommitteeRules.Text(row.Cod_Alumno))
+            .Where(code => code.Length > 0)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        var priorities = await context.Alumnos.AsNoTracking()
+            .Where(student => studentCodes.Contains(student.CodAlumno))
+            .Select(student => new
+            {
+                student.CodAlumno,
+                student.PosicionRelativa,
+                student.FactorRendimiento,
+            })
+            .ToDictionaryAsync(student => student.CodAlumno, cancellationToken);
+
+        var courses = await context.AlumnosCatedras.AsNoTracking()
+            .Where(course => studentCodes.Contains(course.CodAlumno))
+            .Select(course => new
+            {
+                course.CodAlumno,
+                course.SitCatedra,
+                course.Categoria,
+                course.EstadoCatedra,
+                course.Ud,
+                course.Nota,
+            })
+            .ToListAsync(cancellationToken);
+        var recognized = await context.ReprobadasReconocidas.AsNoTracking()
+            .Where(row => studentCodes.Contains(row.CodAlumno))
+            .ToDictionaryAsync(row => row.CodAlumno, row => row.CreditosReprobados,
+                cancellationToken);
+        var indicators = courses
+            .GroupBy(course => course.CodAlumno, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group =>
+            {
+                var approved = group
+                    .Where(course => course.SitCatedra == "APROBADA"
+                        && course.Categoria != null && course.Categoria != "RECONOCIDA"
+                        && (course.EstadoCatedra ?? "") != "EXTRACURRICULAR")
+                    .Sum(course => course.Ud ?? 0);
+                var failed = group
+                    .Where(course => course.SitCatedra == "REPROBADA"
+                        && (course.EstadoCatedra ?? "") != "EXTRACURRICULAR")
+                    .Sum(course => course.Ud ?? 0);
+                var graded = group
+                    .Where(course => (course.SitCatedra == "APROBADA"
+                            || course.SitCatedra == "REPROBADA")
+                        && course.Nota.HasValue && course.EstadoCatedra == null)
+                    .ToList();
+                var units = graded.Sum(course => course.Ud ?? 0);
+                var average = units == 0
+                    ? 0m
+                    : Math.Round(
+                        graded.Sum(course => (course.Ud ?? 0) * (course.Nota ?? 0)) / units,
+                        3, MidpointRounding.AwayFromZero);
+                return (Approved: approved,
+                    Failed: failed + recognized.GetValueOrDefault(group.Key), Average: average);
+            }, StringComparer.Ordinal);
 
         var rows = new PermanenceCommitteeRowDTO[data.Count];
         for (var index = 0; index < data.Count; index++)
@@ -38,19 +96,15 @@ public sealed class GetPermanenceCommitteeHandler(
             var row = data[index];
             var studentCode = PermanenceCommitteeRules.Text(row.Cod_Alumno);
             var causalPeriod = PermanenceCommitteeRules.Text(row.PeriodoCausal);
-            var indicators = await procedures.SpRec_AlumnoIndicadoresTabularAsync(
-                studentCode, cancellationToken: cancellationToken) ?? [];
-            var (approved, failed, average) = Indicators(indicators,
-                row.CreditosAprobados ?? 0, row.CreditosReprobados ?? 0,
-                row.PromedioPonderado ?? 0);
-            var priority = await context.Alumnos.AsNoTracking()
-                .Where(student => student.CodAlumno == studentCode)
-                .Select(student => new
-                {
-                    student.PosicionRelativa,
-                    student.FactorRendimiento,
-                })
-                .FirstOrDefaultAsync(cancellationToken);
+            var indicator = indicators.TryGetValue(studentCode, out var found)
+                ? found
+                : (Approved: 0, Failed: 0, Average: 0m);
+            var (approved, failed, average) = indicator.Approved == 0 && indicator.Failed == 0
+                && indicator.Average == 0m
+                ? (row.CreditosAprobados ?? 0, row.CreditosReprobados ?? 0,
+                    row.PromedioPonderado ?? 0)
+                : indicator;
+            priorities.TryGetValue(studentCode, out var priority);
             rows[index] = new PermanenceCommitteeRowDTO(
                 studentCode,
                 PermanenceCommitteeRules.Text(row.Cod_Solicitud),
@@ -75,35 +129,4 @@ public sealed class GetPermanenceCommitteeHandler(
             new PermanenceCommitteeReportDTO(period, entryYear, career, rows));
     }
 
-    private static (int Approved, int Failed, decimal Average) Indicators(
-        IReadOnlyList<Domain.Entities.Sad.Sp.SpRecAlumnoIndicadoresTabularResult> rows,
-        int fallbackApproved, int fallbackFailed, decimal fallbackAverage)
-    {
-        var approved = (decimal?)null;
-        var failed = (decimal?)null;
-        var average = (decimal?)null;
-        foreach (var row in rows)
-        {
-            var indicator = PermanenceCommitteeRules.Text(row.Indicador).ToUpperInvariant();
-            if (indicator == "PROMEDIO")
-            {
-                average = row.AproCurRep;
-            }
-            else if (indicator.StartsWith("CREDITO", StringComparison.Ordinal))
-            {
-                approved = row.AproCur;
-                failed = row.Rep;
-            }
-            else if (approved is null && failed is null && indicator == "UD")
-            {
-                approved = row.AproCur;
-                failed = row.Rep;
-            }
-        }
-
-        return (
-            (int)(approved ?? fallbackApproved),
-            (int)(failed ?? fallbackFailed),
-            average ?? fallbackAverage);
-    }
 }

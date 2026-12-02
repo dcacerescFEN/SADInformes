@@ -8,4 +8,8 @@ public sealed class AlumnosCatedra
     public string CodCatedra { get; set; } = null!;
     public string CodSeccion { get; set; } = null!;
     public string Categoria { get; set; } = null!;
+    public string? SitCatedra { get; set; }
+    public string? EstadoCatedra { get; set; }
+    public int? Ud { get; set; }
+    public decimal? Nota { get; set; }
 }

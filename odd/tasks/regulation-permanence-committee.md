@@ -50,3 +50,25 @@ L7 (columnas legacy): se alineó la tabla al legacy (sin Carrera/Año Ingreso; c
 L8 (indicadores): el SP principal devuelve créditos/promedio/posición/FR en cero; se completan con `spRec_AlumnoIndicadoresTabular` y los campos de prioridad de `Alumnos`, como el legacy.
 
 L9 (observación incremental): guardar/borrar observación actualiza la fila en memoria y no vuelve a ejecutar la consulta completa del informe.
+
+L10 (agregar observación): verificado el legacy (`AgregarObservacionComite` → `GuardarObservacionDesdeFila` → `spIns_ObservacionComitePermanenciaResolucion`). Se agregó el botón "Agregar observación" y se manejan los resultados 1/0/-1; solo se actualiza la fila cuando el SP inserta (1).
+
+L11 (grabar por selección): se agregaron los checkboxes de selección, selects inline de resolución/autoridad habilitados al seleccionar y el botón Grabar para guardar todas las filas seleccionadas en una sola petición, actualizando solo esas filas.
+
+L12 (checkbox legacy): el checkbox de selección solo se muestra en filas no confirmadas; las confirmadas muestran la acción Evaluar y no permiten selección para Grabar.
+
+L13 (confirmadas): las filas confirmadas no muestran checkbox ni selects inline; muestran el texto de resolución/autoridad y la acción Evaluar. Las no confirmadas mantienen checkbox y selects habilitados al seleccionar.
+
+L14 (acciones por fila): se quitó checkbox/Grabar y la columna de acciones separada; la primera columna es Acciones con Agregar (no confirmada) o Editar (confirmada), navegando a la misma pantalla con mode y la fecha seleccionada.
+
+L15 (acciones/perf): Agregar/Editar quedaron como iconos con tooltip; se eliminó checkbox/Grabar; la lectura de prioridad se batcha en una consulta y el editor usa ng-select con contenedor flotante.
+
+L16 (rendimiento editor): se agregó GET /entry para cargar solo la resolución/observación de una fila; el editor dejó de llamar a /report; modo agregar no hace HTTP; se eliminó el N+1 de Alumnos en el listado.
+
+L17 (rendimiento listado): los indicadores se calculan en una sola consulta EF sobre Alumnos_Catedras y ReprobadasReconocidas; el listado ya no ejecuta un SP por alumno ni SQL crudo.
+
+L18 (selects editor): se quitó la opción vacía de resolución; en modo agregar el placeholder es "Seleccione una opción" y el guardado exige resolución/autoridad válidas.
+
+L19 (guardar editor): el botón Guardar se deshabilita con canSave() hasta tener resolución, autoridad válida y fecha; placeholder estático "Seleccione una opción".
+
+L20 (defaults editor): sin placeholder; modo agregar parte con APROBADA y Comité Inglés; canSave() solo bloquea combinaciones inválidas o sin fecha.

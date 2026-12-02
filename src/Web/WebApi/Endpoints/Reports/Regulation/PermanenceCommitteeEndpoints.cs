@@ -4,6 +4,7 @@ using Application.Common.Mediator;
 using Application.Reports.Regulation.PermanenceCommittee.Commands.SavePermanenceCommittee;
 using Application.Reports.Regulation.PermanenceCommittee.Commands.SavePermanenceCommitteeObservation;
 using Application.Reports.Regulation.PermanenceCommittee.Queries.GetPermanenceCommittee;
+using Application.Reports.Regulation.PermanenceCommittee.Queries.GetPermanenceCommitteeEntry;
 using Application.Reports.Regulation.PermanenceCommittee.Queries.GetPermanenceCommitteeFilters;
 using Domain.Constants;
 using Microsoft.Data.SqlClient;
@@ -23,6 +24,8 @@ public sealed class PermanenceCommitteeEndpoints : IEndpoint
             .WithSummary("Filtros de la evaluación del Comité de Permanencia");
         group.MapGet("/report", GetReport)
             .WithSummary("Evaluación del Comité de Permanencia");
+        group.MapGet("/entry", GetEntry)
+            .WithSummary("Evaluación del Comité de Permanencia para edición");
         group.MapGet("/export", Export)
             .WithSummary("Evaluación del Comité de Permanencia en Excel");
         group.MapPost("/save", Save)
@@ -56,6 +59,21 @@ public sealed class PermanenceCommitteeEndpoints : IEndpoint
         {
             return Results.Ok(await sender.Send(
                 new GetPermanenceCommittee(period, entryYear, career), cancellationToken));
+        }
+        catch (ArgumentException error) { return Invalid(error.Message); }
+        catch (Exception error) when (IsUnavailable(error)) { return Unavailable(); }
+    }
+
+    private static async Task<IResult> GetEntry(
+        string? studentCode, string? requestCode, string? causalPeriod, string? name,
+        IRequestDispatcher sender, HttpContext context, CancellationToken cancellationToken)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        try
+        {
+            return Results.Ok(await sender.Send(
+                new GetPermanenceCommitteeEntry(studentCode, requestCode, causalPeriod, name),
+                cancellationToken));
         }
         catch (ArgumentException error) { return Invalid(error.Message); }
         catch (Exception error) when (IsUnavailable(error)) { return Unavailable(); }

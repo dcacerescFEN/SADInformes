@@ -6,6 +6,7 @@ using Application.Common.Interfaces;
 using Application.Reports.Regulation.PermanenceCommittee.Commands.SavePermanenceCommittee;
 using Application.Reports.Regulation.PermanenceCommittee.Commands.SavePermanenceCommitteeObservation;
 using Application.Reports.Regulation.PermanenceCommittee.Queries.GetPermanenceCommittee;
+using Application.Reports.Regulation.PermanenceCommittee.Queries.GetPermanenceCommitteeEntry;
 using Application.Reports.Regulation.PermanenceCommittee.Queries.GetPermanenceCommitteeFilters;
 using Domain.Common;
 using Domain.Entities.Sad.Sp;
@@ -122,6 +123,42 @@ public sealed class PermanenceCommitteeTests
                     row.EntryYear, row.Career, row.ApprovedCredits, row.FailedCredits,
                     row.WeightedAverage, row.RelativePosition, row.Resolution,
                     row.Authority, row.Observation, row.ObservationAudit, row.CommitteeDate)));
+    }
+
+    [Fact]
+    public async Task Entry_returns_the_latest_resolution_and_observation_without_the_report()
+    {
+        var procedures = new Procedures();
+        procedures.Database.ComitePermanenciaResoluciones.AddRange(
+            new ComitePermanenciaResolucion
+            {
+                IdResolucion = 1, CodSolicitud = "S1", CodAlumno = "A1", PeriodoCausal = "20252",
+                FechaComite = new DateTime(2026, 8, 12), Resolucion = "APROBADA",
+                Autoridad = "Comité I", FechaGraba = new DateTime(2026, 8, 12, 9, 0, 0),
+            },
+            new ComitePermanenciaResolucion
+            {
+                IdResolucion = 2, CodSolicitud = "S1", CodAlumno = "A1", PeriodoCausal = "20252",
+                FechaComite = new DateTime(2026, 8, 13), Resolucion = "DENEGADA",
+                Autoridad = "Comité III", FechaGraba = new DateTime(2026, 8, 13, 10, 0, 0),
+            });
+        procedures.Database.ComitePermanenciaObservaciones.AddRange(
+            Observation(1, "S1", "A1", "20252", "Primera", "usuario-a",
+                new DateTime(2026, 8, 12, 9, 0, 0)),
+            Observation(2, "S1", "A1", "20252", "Última", "usuario-b",
+                new DateTime(2026, 8, 13, 10, 0, 0)));
+        await procedures.Database.SaveChangesAsync();
+
+        var response = await new GetPermanenceCommitteeEntryHandler(
+                procedures.Database, new ApiResponseService())
+            .Handle(new GetPermanenceCommitteeEntry(" A1 ", "S1", " 20252 ", "ANA"), default);
+
+        Assert.Equal(("A1", "S1", "20252", "ANA", "DENEGADA", "Comité III", "2026-08-13",
+            "Última", true),
+            (response.Data.StudentCode, response.Data.RequestCode, response.Data.CausalPeriod,
+                response.Data.Name, response.Data.Resolution, response.Data.Authority,
+                response.Data.CommitteeDate, response.Data.Observation, response.Data.Confirmed));
+        Assert.Equal(0, procedures.ReportCalls);
     }
 
     [Fact]
@@ -753,9 +790,25 @@ public sealed class PermanenceCommitteeTests
         /// <summary>The in-memory SAD database shared with the handlers under test.</summary>
         public SadContext Database { get; }
 
-        private static SadContext NewDatabase() => new(
-            new DbContextOptionsBuilder<SadContext>()
-                .UseInMemoryDatabase("permanence-committee-" + Guid.NewGuid()).Options);
+        private static SadContext NewDatabase()
+        {
+            var database = new SadContext(
+                new DbContextOptionsBuilder<SadContext>()
+                    .UseInMemoryDatabase("permanence-committee-" + Guid.NewGuid()).Options);
+            database.AlumnosCatedras.AddRange(
+                new AlumnosCatedra
+                {
+                    CodAlumno = "A1", Periodo = "20252", CodCatedra = "C1", CodSeccion = "01",
+                    Categoria = "CURSADA", SitCatedra = "APROBADA", Ud = 120, Nota = 5m,
+                },
+                new AlumnosCatedra
+                {
+                    CodAlumno = "A1", Periodo = "20252", CodCatedra = "C2", CodSeccion = "01",
+                    Categoria = "CURSADA", SitCatedra = "REPROBADA", Ud = 7, Nota = 5m,
+                });
+            database.SaveChanges();
+            return database;
+        }
 
         public int CausalPeriodCalls { get; private set; }
         public int AcademicPeriodCalls { get; private set; }

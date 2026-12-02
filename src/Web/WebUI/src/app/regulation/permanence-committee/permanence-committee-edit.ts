@@ -8,9 +8,9 @@ import { AuthService } from '../../core/auth/auth-service';
 import { NavigationService } from '../../core/navigation/navigation-service';
 import { NotificationService } from '../../core/services/notification-service';
 import {
-  AUTHORITIES, BASE, EDIT_PERMISSION, LIST_ROUTE, Option, REPORT_UNAVAILABLE, REQUIRED_FIELDS_ERROR,
-  RESOLUTIONS, Report, Resolution, Row, SAVE_ERROR, SAVE_SUCCESS, STUDENT_SECTION, TITLE,
-  dateValue, legacyDate, today,
+  BASE, EDIT_PERMISSION, LIST_ROUTE, Option, REPORT_UNAVAILABLE, REQUIRED_FIELDS_ERROR,
+  AUTHORITIES, RESOLUTIONS, Resolution, Entry, SAVE_ERROR, SAVE_SUCCESS,
+  STUDENT_SECTION, TITLE, authorityOptions, dateValue, legacyDate, today,
 } from './permanence-committee-shared';
 
 const NOT_FOUND = 'No se encontró la evaluación del alumno en el informe.';
@@ -26,8 +26,12 @@ const NO_PERMISSION = 'No tiene permiso para evaluar el comité de permanencia.'
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
           <div>
             <h1 class="page-title">
-              <i class="bi bi-pencil-square" aria-hidden="true"></i>
-              Evaluar Comité de Permanencia
+              @if (addMode) {
+                <i class="bi bi-plus-circle" aria-hidden="true"></i>
+              } @else {
+                <i class="bi bi-pencil-square" aria-hidden="true"></i>
+              }
+              {{ actionLabel }} Comité de Permanencia
             </h1>
             @if (row(); as item) {
               <p class="page-subtitle mb-0">
@@ -60,18 +64,23 @@ const NO_PERMISSION = 'No tiene permiso para evaluar el comité de permanencia.'
           <form [formGroup]="form" (ngSubmit)="save()" data-edit-form>
             <div class="row g-3">
               <div class="col-lg-6">
-                <label class="form-label" for="permanence-resolution">Resolución</label>
-                <ng-select id="permanence-resolution" formControlName="resolution"
-                  data-field="resolution" [items]="resolutions" bindLabel="text"
-                  bindValue="value" [clearable]="false" class="form-select ng-select-custom"
-                  appendTo="body" />
+                <div class="ng-select-container-custom">
+                  <label class="floating-label" for="permanence-resolution">Resolución</label>
+                  <ng-select id="permanence-resolution" formControlName="resolution"
+                    data-field="resolution" [items]="resolutions" bindLabel="text"
+                    bindValue="value" [clearable]="false"
+                    class="form-select ng-select-custom" appendTo="body" />
+                </div>
               </div>
               <div class="col-lg-6">
-                <label class="form-label" for="permanence-authority">Autoridad</label>
-                <ng-select id="permanence-authority" formControlName="authority"
-                  data-field="authority" [items]="authorityOptions()" bindLabel="text"
-                  bindValue="value" [clearable]="false" class="form-select ng-select-custom"
-                  appendTo="body" />
+                <div class="ng-select-container-custom">
+                  <label class="floating-label" for="permanence-authority">Autoridad</label>
+                  <ng-select id="permanence-authority" formControlName="authority"
+                    data-field="authority" [items]="authorityOptions()" bindLabel="text"
+                    [disabled]="!form.controls.resolution.value"
+                    bindValue="value" [clearable]="false"
+                    class="form-select ng-select-custom" appendTo="body" />
+                </div>
               </div>
               <div class="col-lg-6">
                 <div class="form-floating">
@@ -91,7 +100,7 @@ const NO_PERMISSION = 'No tiene permiso para evaluar el comité de permanencia.'
                 <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelar
               </button>
               <button type="submit" class="btn btn-create" data-action="save"
-                [disabled]="saving()">
+                [disabled]="saving() || !canSave()">
                 <i class="bi bi-save me-1" aria-hidden="true"></i>
                 {{ saving() ? 'Guardando…' : 'Guardar' }}
               </button>
@@ -113,21 +122,24 @@ export class PermanenceCommitteeEdit implements OnInit {
   private readonly router = inject(Router);
   private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
   readonly form = inject(FormBuilder).nonNullable.group({
-    resolution: 'APROBADA' as Resolution,
+    resolution: 'APROBADA' as Resolution | '',
     authority: AUTHORITIES.APROBADA[0].value,
     committeeDate: '',
   });
   protected readonly resolutions = RESOLUTIONS;
-  protected readonly row = signal<Row | null>(null);
+  /** `mode=add` comes from an unconfirmed row; `mode=edit` from an evaluated one. */
+  protected readonly addMode = this.params.get('mode') === 'add';
+  protected readonly actionLabel = this.addMode ? 'Agregar' : 'Editar';
+  protected readonly row = signal<Entry | null>(null);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
   protected readonly saving = signal(false);
-  private readonly resolution = signal<Resolution>('APROBADA');
-  readonly authorities = computed<readonly string[]>(
-    () => (AUTHORITIES[this.resolution()] ?? AUTHORITIES.APROBADA).map(option => option.value),
-  );
+  private readonly resolution = signal<Resolution | ''>('APROBADA');
   protected readonly authorityOptions = computed<readonly Option[]>(
-    () => AUTHORITIES[this.resolution()] ?? AUTHORITIES.APROBADA,
+    () => authorityOptions(this.resolution()),
+  );
+  readonly authorities = computed<readonly string[]>(
+    () => this.authorityOptions().map(option => option.value),
   );
   /** Report-level period used when a row does not carry its own causal period. */
   protected readonly period = this.params.get('period') ?? '';
@@ -138,11 +150,11 @@ export class PermanenceCommitteeEdit implements OnInit {
   constructor() {
     this.form.controls.resolution.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe(value => {
-        const resolution = value as Resolution;
+        const resolution = value as Resolution | '';
         this.resolution.set(resolution);
-        const options = AUTHORITIES[resolution] ?? AUTHORITIES.APROBADA;
+        const options = authorityOptions(resolution);
         if (!options.some(option => option.value === this.form.controls.authority.value)) {
-          this.form.controls.authority.setValue(options[0].value);
+          this.form.controls.authority.setValue(options[0]?.value ?? '');
         }
       });
   }
@@ -155,6 +167,16 @@ export class PermanenceCommitteeEdit implements OnInit {
     this.load();
   }
 
+  /** A save needs a real resolution, its authority and the read-only date. */
+  protected canSave(): boolean {
+    const resolution = this.form.controls.resolution.value;
+    const authority = this.form.controls.authority.value;
+    const validResolution = resolution === 'APROBADA' || resolution === 'DENEGADA';
+    return validResolution
+      && authorityOptions(resolution).some(option => option.value === authority)
+      && Boolean(this.form.controls.committeeDate.value);
+  }
+
   protected back(): void {
     if (this.saving()) return;
     void this.router.navigate([LIST_ROUTE]);
@@ -164,7 +186,10 @@ export class PermanenceCommitteeEdit implements OnInit {
     const row = this.row();
     if (!row || this.saving()) return;
     const value = this.form.getRawValue();
-    if (!value.resolution || !value.authority || !value.committeeDate) {
+    const validResolution = value.resolution === 'APROBADA' || value.resolution === 'DENEGADA';
+    const validAuthority = validResolution
+      && authorityOptions(value.resolution).some(option => option.value === value.authority);
+    if (!validResolution || !validAuthority || !value.committeeDate) {
       this.error.set(REQUIRED_FIELDS_ERROR);
       return;
     }
@@ -182,7 +207,7 @@ export class PermanenceCommitteeEdit implements OnInit {
         fechaComite: legacyDate(value.committeeDate),
         resolucion: value.resolution,
         autoridad: value.authority,
-        // La observación se edita aparte: se reenvía la registrada para no alterarla.
+        // La observación se edita inline en el listado: se reenvía la registrada sin cambios.
         observacion: row.observation ?? '',
       }],
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -206,61 +231,63 @@ export class PermanenceCommitteeEdit implements OnInit {
   private load(): void {
     this.loading.set(true);
     this.error.set('');
-    const params = {
-      period: this.period,
-      entryYear: this.params.get('entryYear') ?? '',
-      career: this.params.get('career') ?? '',
-    };
-    this.http.get<{ success: boolean; data: Report }>(BASE + '/report', { params })
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: result => {
-          this.loading.set(false);
-          if (!result.success || !result.data) {
-            this.error.set(REPORT_UNAVAILABLE);
-            return;
-          }
-          const found = this.find(result.data.rows ?? []);
-          if (!found) {
-            this.error.set(NOT_FOUND);
-            return;
-          }
-          this.apply(found);
-        },
-        error: () => {
-          this.loading.set(false);
-          this.error.set(REPORT_UNAVAILABLE);
-        },
-      });
-  }
-
-  /** The list identifies the row by request code, with the student code as fallback. */
-  private find(rows: readonly Row[]): Row | undefined {
-    const requestCode = this.params.get('requestCode') ?? '';
     const studentCode = this.params.get('studentCode') ?? '';
-    const byRequest = requestCode
-      ? rows.find(row => row.requestCode === requestCode)
-      : undefined;
-    if (byRequest) return byRequest;
-    return studentCode ? rows.find(row => row.studentCode === studentCode) : undefined;
+    const requestCode = this.params.get('requestCode') ?? '';
+    const causalPeriod = this.params.get('causalPeriod') ?? '';
+    const name = this.params.get('name') ?? '';
+
+    // Agregar no necesita red: la fila y la fecha vienen del listado.
+    if (this.addMode) {
+      this.loading.set(false);
+      this.apply({
+        studentCode, requestCode, causalPeriod, name,
+        resolution: 'APROBADA', authority: AUTHORITIES.APROBADA[0].value, observation: '',
+        committeeDate: dateValue(this.params.get('committeeDate')) ?? today(),
+        confirmed: false,
+      });
+      return;
+    }
+
+    this.http.get<{ success: boolean; data: Entry }>(BASE + '/entry', {
+      params: { studentCode, requestCode, causalPeriod, name },
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: result => {
+        this.loading.set(false);
+        if (!result.success || !result.data) {
+          this.error.set(REPORT_UNAVAILABLE);
+          return;
+        }
+        this.apply(result.data);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.error.set(REPORT_UNAVAILABLE);
+      },
+    });
   }
 
-  private apply(row: Row): void {
-    const resolution: Resolution = row.resolution === 'DENEGADA' ? 'DENEGADA' : 'APROBADA';
-    const options = AUTHORITIES[resolution];
-    const authority = options.some(option => option.value === row.authority)
-      ? row.authority
-      : options[0].value;
+  private apply(entry: Entry): void {
+    const resolution: Resolution | '' = entry.resolution === 'DENEGADA'
+      ? 'DENEGADA'
+      : entry.resolution === 'APROBADA' || this.addMode ? 'APROBADA' : '';
+    const options = authorityOptions(resolution);
+    const authority = options.some(option => option.value === entry.authority)
+      ? entry.authority
+      : options[0]?.value ?? '';
     this.form.setValue({
       resolution,
       authority,
-      committeeDate: this.defaultDate(row),
+      committeeDate: this.defaultDate(entry),
     }, { emitEvent: false });
     this.resolution.set(resolution);
-    this.row.set(row);
+    this.row.set(entry);
   }
 
-  /** The registered committee date of the report defaults the date used when saving. */
-  private defaultDate(row: Row): string {
+  /** Add uses the registration date selected in the report; edit keeps the row date. */
+  private defaultDate(row: Entry): string {
+    if (this.addMode) {
+      return dateValue(this.params.get('committeeDate')) ?? today();
+    }
     return dateValue(row.committeeDate) ?? dateValue(this.params.get('committeeDate')) ?? today();
   }
 }

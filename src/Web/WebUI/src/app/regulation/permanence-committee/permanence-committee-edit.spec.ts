@@ -35,7 +35,7 @@ const ROW = {
   observationAudit: '',
   updatedAt: '2024-06-13 10:00',
 };
-const REPORT = { period: '2024B', entryYear: '', career: '', rows: [ROW] };
+const ENTRY = { ...ROW, confirmed: true };
 
 function today(): string {
   const now = new Date();
@@ -74,6 +74,7 @@ describe('Evaluar Comité de Permanencia (edición)', () => {
     requestCode: 'S1',
     studentCode: 'A1',
     causalPeriod: '2024B',
+    mode: 'edit',
     committeeDate: '2024-07-01',
   });
 
@@ -108,17 +109,23 @@ describe('Evaluar Comité de Permanencia (edición)', () => {
   });
 
   async function load(
-    report: object = REPORT, permission = true,
+    entry: object = ENTRY, permission = true,
   ): Promise<ComponentFixture<PermanenceCommitteeEdit>> {
     hasPermission.mockReturnValue(permission);
     const fixture = TestBed.createComponent(PermanenceCommitteeEdit);
     fixture.detectChanges();
-    const request = http.expectOne(req => req.url === BASE + '/report');
+    if (params['mode'] === 'add') {
+      http.expectNone(req => req.url === BASE + '/entry' || req.url === BASE + '/report');
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return fixture;
+    }
+    const request = http.expectOne(req => req.url === BASE + '/entry');
     expect(request.request.method).toBe('GET');
-    expect(request.request.params.get('period')).toBe('2024B');
-    expect(request.request.params.get('entryYear')).toBe('');
-    expect(request.request.params.get('career')).toBe('');
-    request.flush({ success: true, message: null, data: report });
+    expect(request.request.params.get('studentCode')).toBe(params['studentCode'] ?? 'A1');
+    expect(request.request.params.get('requestCode')).toBe(params['requestCode'] ?? 'S1');
+    expect(request.request.params.get('causalPeriod')).toBe(params['causalPeriod'] ?? '2024B');
+    request.flush({ success: true, message: null, data: entry });
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture;
@@ -142,7 +149,7 @@ describe('Evaluar Comité de Permanencia (edición)', () => {
   it('carga el informe con los filtros recibidos y precarga la evaluación', async () => {
     const fixture = await load();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('h1')?.textContent?.trim()).toContain('Evaluar Comité de Permanencia');
+    expect(root.querySelector('h1')?.textContent?.trim()).toContain('Editar');
     expect(root.textContent).toContain('ANA PÉREZ');
     expect(root.textContent).toContain('A1');
     expect(view(fixture).form.getRawValue()).toEqual({
@@ -153,7 +160,37 @@ describe('Evaluar Comité de Permanencia (edición)', () => {
     http.expectNone(BASE + '/filters');
   });
 
-  it('usa la fecha registrada en la fila, no la de los filtros', async () => {
+  it('titula Agregar en modo agregar y usa la fecha de registro de los filtros', async () => {
+    params['mode'] = 'add';
+    const fixture = await load();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('h1')?.textContent?.trim()).toContain('Agregar');
+    expect(root.querySelector('[data-edit-form]')).not.toBeNull();
+    expect(view(fixture).form.controls.committeeDate.value).toBe('2024-07-01');
+    expect(view(fixture).form.controls.resolution.value).toBe('APROBADA');
+    expect(view(fixture).form.controls.authority.value).toBe('Comité Inglés');
+    const date = field(fixture, 'input[data-field="committeeDate"]') as HTMLInputElement;
+    expect(date.value).toBe('2024-07-01');
+    expect(date.readOnly).toBe(true);
+    expect(date.getAttribute('aria-readonly')).toBe('true');
+    expect(root.querySelector('ng-select[data-field="resolution"]')).not.toBeNull();
+    expect(root.querySelector('ng-select[data-field="authority"]')).not.toBeNull();
+  });
+
+  it('usa la fecha de hoy en modo agregar cuando los filtros no traen fecha', async () => {
+    params['mode'] = 'add';
+    delete params['committeeDate'];
+    const fixture = await load();
+    expect(view(fixture).form.controls.committeeDate.value).toBe(today());
+  });
+
+  it('titula Editar en modo edición', async () => {
+    params['mode'] = 'edit';
+    const fixture = await load();
+    expect(fixture.nativeElement.querySelector('h1')?.textContent?.trim()).toContain('Editar');
+  });
+
+  it('usa la fecha registrada en la fila, no la de los filtros, en modo edición', async () => {
     const fixture = await load();
     expect(view(fixture).form.controls.committeeDate.value).toBe('2024-06-12');
     expect(field(fixture, 'input[data-field="committeeDate"]').getAttribute('type')).toBe('date');
@@ -210,23 +247,26 @@ describe('Evaluar Comité de Permanencia (edición)', () => {
 
   it('usa la fecha de hoy cuando la fila no tiene fecha de comité', async () => {
     delete params['committeeDate'];
-    const fixture = await load({ ...REPORT, rows: [{ ...ROW, committeeDate: '' }] });
+    const fixture = await load({ ...ENTRY, committeeDate: '' });
     expect(view(fixture).form.controls.committeeDate.value).toBe(today());
   });
 
-  it('busca la fila por código de alumno cuando el código de solicitud no coincide', async () => {
+  it('carga la evaluación por el triplete alumno/período/solicitud', async () => {
     params['requestCode'] = 'S9';
     const fixture = await load();
     expect(fixture.nativeElement.querySelector('[role="alert"]')).toBeNull();
   });
 
-  it('avisa cuando no encuentra la evaluación del alumno', async () => {
-    params['requestCode'] = 'S9';
-    params['studentCode'] = 'A9';
-    const fixture = await load();
+  it('avisa cuando la carga mínima de la evaluación falla', async () => {
+    hasPermission.mockReturnValue(true);
+    const fixture = TestBed.createComponent(PermanenceCommitteeEdit);
+    fixture.detectChanges();
+    http.expectOne(req => req.url === BASE + '/entry')
+      .flush({ success: false, data: null });
+    await fixture.whenStable();
+    fixture.detectChanges();
     const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelector('[role="alert"]')?.textContent)
-      .toContain('No se encontró la evaluación del alumno en el informe.');
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('No se pudo cargar el informe.');
     expect(root.querySelector('form[data-edit-form]')).toBeNull();
     http.expectNone(BASE + '/save');
   });
@@ -235,7 +275,7 @@ describe('Evaluar Comité de Permanencia (edición)', () => {
     hasPermission.mockReturnValue(true);
     const fixture = TestBed.createComponent(PermanenceCommitteeEdit);
     fixture.detectChanges();
-    http.expectOne(req => req.url === BASE + '/report')
+    http.expectOne(req => req.url === BASE + '/entry')
       .flush('private', { status: 503, statusText: 'private' });
     await fixture.whenStable();
     fixture.detectChanges();
@@ -250,7 +290,7 @@ describe('Evaluar Comité de Permanencia (edición)', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    http.expectNone(BASE + '/report');
+    http.expectNone(BASE + '/entry');
     expect(hasPermission).toHaveBeenCalledWith('REPORT_EDIT_PERMANENCE_COMMITTEE');
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent)
       .toContain('No tiene permiso para evaluar el comité de permanencia.');
@@ -286,7 +326,7 @@ describe('Evaluar Comité de Permanencia (edición)', () => {
   });
 
   it('usa el período causal de los filtros cuando la fila no lo trae', async () => {
-    const fixture = await load({ ...REPORT, rows: [{ ...ROW, causalPeriod: '' }] });
+    const fixture = await load({ ...ENTRY, causalPeriod: '' });
     vi.spyOn(router, 'navigate').mockResolvedValue(true);
     click(fixture, '[data-action="save"]');
     const request = http.expectOne(BASE + '/save');

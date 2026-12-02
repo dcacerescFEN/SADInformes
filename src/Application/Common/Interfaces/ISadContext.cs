@@ -18,6 +18,7 @@ public partial interface ISadContext
     DbSet<PlanesFormacionCatedra> PlanesFormacionCatedras { get; }
     DbSet<VacantesCurso> VacantesCursos { get; }
     DbSet<AlumnosCatedra> AlumnosCatedras { get; }
+    DbSet<ReprobadasReconocida> ReprobadasReconocidas { get; }
     DbSet<MovimientosInscripcion> MovimientosInscripcions { get; }
     DbSet<PostgradoAyudanteSigmaSinHistorial> PostgradoAyudantesSigmaSinHistorial { get; }
     DbSet<EvaluacionIssPostgradoCategoria> EvaluacionIssPostgradoCategorias { get; }
@@ -29,6 +30,7 @@ public partial interface ISadContext
     DbSet<PeriodoAcademico> PeriodosAcademicos { get; }
     DbSet<CausalEliminacionRevision> CausalEliminacionRevisiones { get; }
     DbSet<ComitePermanenciaObservacion> ComitePermanenciaObservaciones { get; }
+    DbSet<ComitePermanenciaResolucion> ComitePermanenciaResoluciones { get; }
 
 
     Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken = default);

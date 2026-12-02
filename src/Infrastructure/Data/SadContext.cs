@@ -24,6 +24,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<PlanesFormacionCatedra> PlanesFormacionCatedras => Set<PlanesFormacionCatedra>();
     public DbSet<VacantesCurso> VacantesCursos => Set<VacantesCurso>();
     public DbSet<AlumnosCatedra> AlumnosCatedras => Set<AlumnosCatedra>();
+    public DbSet<ReprobadasReconocida> ReprobadasReconocidas => Set<ReprobadasReconocida>();
     public DbSet<MovimientosInscripcion> MovimientosInscripcions => Set<MovimientosInscripcion>();
     public DbSet<PostgradoAyudanteSigmaSinHistorial> PostgradoAyudantesSigmaSinHistorial => Set<PostgradoAyudanteSigmaSinHistorial>();
     public DbSet<EvaluacionIssPostgradoCategoria> EvaluacionIssPostgradoCategorias => Set<EvaluacionIssPostgradoCategoria>();
@@ -35,6 +36,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<PeriodoAcademico> PeriodosAcademicos => Set<PeriodoAcademico>();
     public DbSet<CausalEliminacionRevision> CausalEliminacionRevisiones => Set<CausalEliminacionRevision>();
     public DbSet<ComitePermanenciaObservacion> ComitePermanenciaObservaciones => Set<ComitePermanenciaObservacion>();
+    public DbSet<ComitePermanenciaResolucion> ComitePermanenciaResoluciones => Set<ComitePermanenciaResolucion>();
 
     /// <summary>Starts a transaction on the connection also used by typed procedures.</summary>
     public virtual async Task<IDbContextTransaction> BeginTransactionAsync(
@@ -140,6 +142,30 @@ public partial class SadContext(DbContextOptions<SadContext> options)
                 .HasMaxLength(10).IsUnicode(false);
             entity.Property(row => row.Observacion).HasColumnName("Observacion")
                 .HasMaxLength(1000).IsUnicode(false);
+            entity.Property(row => row.UsuarioGraba).HasColumnName("UsuarioGraba")
+                .HasMaxLength(50).IsUnicode(false);
+            entity.Property(row => row.FechaGraba).HasColumnName("FechaGraba")
+                .HasColumnType("datetime");
+        });
+        modelBuilder.Entity<ComitePermanenciaResolucion>(entity =>
+        {
+            // Tabla de solo lectura: la resolución se graba con
+            // spIns_ComitePermanenciaResolucion.
+            entity.ToTable("ComitePermanenciaResolucion", "dbo");
+            entity.HasKey(row => row.IdResolucion);
+            entity.Property(row => row.IdResolucion).HasColumnName("IdResolucion");
+            entity.Property(row => row.CodSolicitud).HasColumnName("Cod_Solicitud")
+                .HasMaxLength(30).IsUnicode(false);
+            entity.Property(row => row.CodAlumno).HasColumnName("Cod_Alumno")
+                .HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.PeriodoCausal).HasColumnName("PeriodoCausal")
+                .HasMaxLength(10).IsUnicode(false);
+            entity.Property(row => row.FechaComite).HasColumnName("FechaComite")
+                .HasColumnType("datetime");
+            entity.Property(row => row.Resolucion).HasColumnName("Resolucion")
+                .HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.Autoridad).HasColumnName("Autoridad")
+                .HasMaxLength(50).IsUnicode(false);
             entity.Property(row => row.UsuarioGraba).HasColumnName("UsuarioGraba")
                 .HasMaxLength(50).IsUnicode(false);
             entity.Property(row => row.FechaGraba).HasColumnName("FechaGraba")
@@ -283,6 +309,20 @@ public partial class SadContext(DbContextOptions<SadContext> options)
                 .HasMaxLength(20)
                 .IsUnicode(false)
                 .UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.SitCatedra).HasColumnName("Sit_Catedra")
+                .HasMaxLength(15).IsUnicode(false);
+            entity.Property(row => row.EstadoCatedra).HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.Ud).HasColumnName("Ud");
+            entity.Property(row => row.Nota).HasColumnType("numeric(2,1)");
+        });
+        modelBuilder.Entity<ReprobadasReconocida>(entity =>
+        {
+            entity.ToTable("ReprobadasReconocidas", "dbo");
+            entity.HasKey(row => row.CodAlumno);
+            entity.Property(row => row.CodAlumno).HasColumnName("Cod_Alumno")
+                .HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.UdReprobadas).HasColumnName("Ud_Reprobadas");
+            entity.Property(row => row.CreditosReprobados).HasColumnName("Creditos_Reprobados");
         });
         modelBuilder.Entity<MovimientosInscripcion>(entity =>
         {

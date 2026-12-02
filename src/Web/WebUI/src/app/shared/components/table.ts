@@ -25,7 +25,23 @@ export interface TableColumn {
   avatar?: (row: object) => string | null;
   icons?: (row: object) => readonly TableIcon[];
   editText?: TableEditText;
+  select?: TableSelect;
   subText?: (row: object) => string;
+}
+
+export interface TableSelectOption {
+  value: string;
+  text: string;
+}
+
+/** Inline select cell; `options` may depend on the row, as in a cascade. */
+export interface TableSelect {
+  options: readonly TableSelectOption[] | ((row: object) => readonly TableSelectOption[]);
+  value: (row: object) => string;
+  input: (row: object, value: string) => void;
+  disabled?: (row: object) => boolean;
+  visible?: (row: object) => boolean;
+  ariaLabel?: (row: object) => string;
 }
 
 export interface TableEditText {
@@ -141,13 +157,15 @@ export interface TableAction {
               >
                 @if (selectionEnabled()) {
                   <td>
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      [checked]="isRowSelected(row)"
-                      (click)="$event.stopPropagation()"
-                      (change)="selectionChange.emit(row)"
-                    />
+                    @if (!selectionVisible() || selectionVisible()!(row)) {
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        [checked]="isRowSelected(row)"
+                        (click)="$event.stopPropagation()"
+                        (change)="selectionChange.emit(row)"
+                      />
+                    }
                   </td>
                 }
                 @if (showRowNumber()) {
@@ -330,6 +348,27 @@ export interface TableAction {
                         @if (column.subText?.(row); as subText) {
                           <div class="table-subtext">{{ subText }}</div>
                         }
+                      </td>
+                    } @else if (column.select && isCellSelectVisible(row, column)) {
+                      <td [ngClass]="column.cellClass">
+                        <select
+                          class="form-select form-select-sm"
+                          [attr.data-select]="column.key"
+                          [attr.aria-label]="selectLabel(column, row)"
+                          [attr.title]="selectLabel(column, row)"
+                          [disabled]="isCellSelectDisabled(row, column)"
+                          (click)="$event.stopPropagation()"
+                          (change)="onCellSelect(column, row, $any($event.target).value)"
+                        >
+                          @for (option of selectOptions(column, row); track option.value) {
+                            <option
+                              [value]="option.value"
+                              [selected]="option.value === selectValue(column, row)"
+                            >
+                              {{ option.text }}
+                            </option>
+                          }
+                        </select>
                       </td>
                     } @else if (column.editText && column.editText.editing(row)) {
                       <td [ngClass]="column.cellClass">
@@ -573,6 +612,7 @@ export class Table {
   readonly showRowNumber = input<boolean>(true);
   readonly selectionEnabled = input<boolean>(false);
   readonly selectionLabel = input<string>('Seleccionar');
+  readonly selectionVisible = input<((row: object) => boolean) | null>(null);
   readonly loading = input<boolean>(false);
   readonly mode = input<'client' | 'server'>('client');
   readonly total = input<number | null>(null);
@@ -758,6 +798,32 @@ export class Table {
 
   public isColumnActionDisabled(row: object, column: TableColumn): boolean {
     return column.actionDisabled?.(row) ?? false;
+  }
+
+  public selectOptions(column: TableColumn, row: object): readonly TableSelectOption[] {
+    const options = column.select?.options;
+    if (!options) return [];
+    return typeof options === 'function' ? options(row) : options;
+  }
+
+  public selectValue(column: TableColumn, row: object): string {
+    return column.select?.value(row) ?? '';
+  }
+
+  public selectLabel(column: TableColumn, row: object): string {
+    return column.select?.ariaLabel?.(row) ?? column.name;
+  }
+
+  public isCellSelectVisible(row: object, column: TableColumn): boolean {
+    return column.select?.visible?.(row) ?? true;
+  }
+
+  public isCellSelectDisabled(row: object, column: TableColumn): boolean {
+    return column.select?.disabled?.(row) ?? false;
+  }
+
+  public onCellSelect(column: TableColumn, row: object, value: string): void {
+    column.select?.input(row, value);
   }
 
   public getCellValue(row: object, key: string): unknown {

@@ -22,7 +22,6 @@ const EMPTY_EXPORT_ERROR = 'No existen registros para exportar.';
 const PERIOD_REQUIRED = 'Debe seleccionar el período causal.';
 
 const COLUMNS: readonly TableColumn[] = [
-  { key: 'reportLink', name: 'Informe Académico Comité', sortable: false },
   { key: 'name', name: 'Nombre', sortable: true },
   { key: 'approvedCredits', name: 'Créditos Aprobados', sortable: true },
   { key: 'failedCredits', name: 'Créditos Reprobados', sortable: true },
@@ -34,10 +33,10 @@ const COLUMNS: readonly TableColumn[] = [
 ];
 
 const OBSERVATION_SAVE: TableAction = {
-  icon: 'bi-save',
-  label: 'Guardar observación',
-  ariaLabel: () => 'Guardar observación',
-  actionKey: 'observation-save',
+  icon: 'bi-plus-circle',
+  label: 'Agregar observación',
+  ariaLabel: () => 'Agregar observación',
+  actionKey: 'observation-add',
   iconOnly: true,
   cssClass: 'btn btn-sm btn-outline-success',
 };
@@ -49,13 +48,28 @@ const OBSERVATION_CLEAR: TableAction = {
   iconOnly: true,
   cssClass: 'btn btn-sm btn-outline-danger',
 };
-const EVALUATE_ACTION: TableAction = {
-  icon: 'bi-pencil-square',
-  label: 'Evaluar',
-  ariaLabel: () => 'Evaluar',
-  actionKey: 'evaluate',
-  cssClass: 'btn btn-sm btn-outline-primary',
+function isConfirmed(row: RowView): boolean {
+  return row.confirmed === true;
+}
+
+/** Row not evaluated yet: opens the editor in add mode. */
+const ADD_ACTION: TableAction = {
+  icon: 'bi-plus-circle',
+  label: 'Agregar',
+  ariaLabel: () => 'Agregar',
+  actionKey: 'add',
   iconOnly: true,
+  cssClass: 'btn btn-sm btn-outline-success',
+};
+
+/** Row already evaluated: opens the editor in edit mode. */
+const EDIT_ACTION: TableAction = {
+  icon: 'bi-pencil-square',
+  label: 'Editar',
+  ariaLabel: () => 'Editar',
+  actionKey: 'edit',
+  iconOnly: true,
+  cssClass: 'btn btn-sm btn-outline-primary',
 };
 
 /** Legacy careers combo always begins with an "all" item whose value is empty. */
@@ -101,12 +115,14 @@ function exportFileName(disposition: string | null, period: string): string {
             <p class="page-subtitle mb-0">Alumnos evaluados por el comité de permanencia con su
               resolución, autoridad y fecha de comité.</p>
           </div>
-          <button type="button" class="btn btn-create" data-action="export"
-            (click)="download()"
-            [disabled]="exporting() || loadingFilters() || loading()">
-            <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
-            {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
-          </button>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-create" data-action="export"
+              (click)="download()"
+              [disabled]="exporting() || loadingFilters() || loading()">
+              <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+              {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -167,7 +183,8 @@ function exportFileName(disposition: string | null, period: string): string {
           </div>
           <app-table [loading]="loading() || !loaded()" aria-label="Evaluación Comité de Permanencia"
             [data]="rows()" [columns]="columns()" [searchTerm]="searchTerm()" [rowId]="rowId"
-            [showSummary]="false" [showRowNumber]="false" (actionEvent)="handleAction($event)" />
+            [showSummary]="false" [showRowNumber]="false"
+            (actionEvent)="handleAction($event)" />
           @if (!loading() && loaded() && rows().length === 0) {
             <p class="fw-semibold mt-3 mb-0" data-empty="permanence-committee">{{ emptyMessage }}</p>
           }
@@ -197,32 +214,29 @@ export class PermanenceCommittee implements OnInit {
     return item.requestCode || item.studentCode;
   };
   protected readonly columns = computed<readonly TableColumn[]>(() => [
-    ...COLUMNS.map(column => column.key === 'reportLink'
-      ? {
-          ...column,
-          link: (row: object) => this.navigation.studentDetailUrl(
-            (row as RowView).studentCode, STUDENT_SECTION),
-        }
-      : column),
+    this.rowActionColumn(),
+    {
+      key: 'reportLink',
+      name: 'Informe Académico Comité',
+      sortable: false,
+      link: (row: object) => this.navigation.studentDetailUrl(
+        (row as RowView).studentCode, STUDENT_SECTION),
+    },
+    ...COLUMNS,
     {
       key: 'observation',
       name: 'Observación',
       editText: {
-        editing: () => this.hasEditPermission(),
+        editing: () => this.canEdit(),
         value: (row: object) => this.observationValue(row as RowView),
         maxLength: OBSERVATION_MAX_LENGTH,
         input: (row: object, value: string) => this.setObservationDraft(row as RowView, value),
-        actions: this.hasEditPermission() ? [OBSERVATION_SAVE, OBSERVATION_CLEAR] : [],
+        actions: this.canEdit() ? [OBSERVATION_SAVE, OBSERVATION_CLEAR] : [],
         audit: (row: object) => (row as RowView).observationAudit || 'Sin observaciones',
         auditLabel: 'Auditoría de observaciones',
       },
     },
     { key: 'updatedAt', name: 'Última modificación', sortable: true },
-    {
-      key: 'actions',
-      name: 'Acción',
-      additionalActions: this.hasEditPermission() ? [EVALUATE_ACTION] : [],
-    },
   ]);
   protected readonly periods = signal<Option[]>([]);
   protected readonly years = signal<Option[]>([]);
@@ -235,6 +249,8 @@ export class PermanenceCommittee implements OnInit {
   protected readonly loaded = signal(false);
   protected readonly exporting = signal(false);
   protected readonly error = signal('');
+  /** Edit permission gates the row actions and the inline observation. */
+  protected readonly canEdit = computed(() => this.auth.hasPermission(EDIT_PERMISSION));
 
   ngOnInit(): void {
     this.loadFilters();
@@ -258,9 +274,10 @@ export class PermanenceCommittee implements OnInit {
     const key = String(event.id ?? '');
     const row = this.rows().find(item => this.rowId(item) === key);
     if (!row) return;
-    if (event.actionKey === 'observation-save') { this.saveObservation(row, this.observationValue(row)); return; }
+    if (event.actionKey === 'observation-add') { this.saveObservation(row, this.observationValue(row)); return; }
     if (event.actionKey === 'observation-clear') { void this.clearObservation(row); return; }
-    if (event.actionKey !== 'evaluate' || !this.hasEditPermission()) return;
+    if (event.actionKey !== 'add' && event.actionKey !== 'edit') return;
+    if (!this.canEdit()) return;
     const { period, entryYear, career, committeeDate } = this.form.getRawValue();
     void this.router.navigate([EDIT_ROUTE], {
       queryParams: {
@@ -269,7 +286,9 @@ export class PermanenceCommittee implements OnInit {
         career,
         requestCode: row.requestCode ?? '',
         studentCode: row.studentCode ?? '',
+        name: row.name ?? '',
         causalPeriod: row.causalPeriod ?? '',
+        mode: event.actionKey,
         committeeDate,
       },
     });
@@ -306,8 +325,19 @@ export class PermanenceCommittee implements OnInit {
     });
   }
 
-  private hasEditPermission(): boolean {
-    return this.auth.hasPermission(EDIT_PERMISSION);
+  /**
+   * Legacy `Aprobar/Denegar` and `Resuelve` columns are plain text: the resolution and
+   * authority are chosen in the edit page, so the table no longer decorates them.
+   * The first column offers the row action: Agregar or Editar depending on the row state.
+   */
+  private rowActionColumn(): TableColumn {
+    const actions: readonly TableAction[] = this.canEdit()
+      ? [
+          { ...ADD_ACTION, visible: row => !isConfirmed(row as RowView) },
+          { ...EDIT_ACTION, visible: row => isConfirmed(row as RowView) },
+        ]
+      : [];
+    return { key: 'rowAction', name: 'Acciones', additionalActions: actions };
   }
 
   private loadFilters(): void {
@@ -370,6 +400,7 @@ export class PermanenceCommittee implements OnInit {
         this.rows.set((result.data.rows ?? []).map(row => ({
           ...row, career: careerText,
           reportLink: row.requestCode || 'Ver informe',
+          confirmed: Boolean(row.resolution?.trim() && row.authority?.trim()),
         })));
       },
       error: () => {
@@ -404,7 +435,7 @@ export class PermanenceCommittee implements OnInit {
   }
 
   private postObservation(row: RowView, observation: string, successMessage: string): void {
-    this.http.post<{ success: boolean; data?: { message?: string } }>(
+    this.http.post<{ success: boolean; data?: { result?: number; message?: string } }>(
       BASE + OBSERVATION_ENDPOINT, {
         codSolicitud: row.requestCode,
         codAlumno: row.studentCode,
@@ -413,6 +444,11 @@ export class PermanenceCommittee implements OnInit {
       }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: result => {
         if (!result.success) { this.error.set(OBSERVATION_ERROR); return; }
+        if (result.data?.result !== 1) {
+          this.notification.showError('Observación',
+            result.data?.message || OBSERVATION_ERROR);
+          return;
+        }
         const key = this.rowId(row);
         this.rows.update(rows => rows.map(item => this.rowId(item) === key
           ? { ...item, observation }

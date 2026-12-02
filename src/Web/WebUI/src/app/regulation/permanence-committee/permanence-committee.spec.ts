@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth-service';
 import { NavigationService } from '../../core/navigation/navigation-service';
+import { NotificationService } from '../../core/services/notification-service';
 import { PermanenceCommittee } from './permanence-committee';
 
 const BASE = '/api/reports/regulation/permanence-committee';
@@ -58,10 +59,12 @@ const EVALUATED_ROW = {
   committeeDate: '2024-06-12',
   updatedAt: '2024-06-13 10:00',
 };
+const ROW2 = { ...ROW, studentCode: 'A2', requestCode: 'S2', name: 'BRUNO SOTO' };
 const HEADERS = [
+  'Acciones',
   'Informe Académico Comité', 'Nombre', 'Créditos Aprobados', 'Créditos Reprobados',
   'Promedio Pond.', 'Posición Relativa', 'FR', 'Aprobar/Denegar', 'Resuelve',
-  'Observación', 'Última modificación', 'Acción',
+  'Observación', 'Última modificación',
 ];
 
 function today(): string {
@@ -75,7 +78,8 @@ interface Internals {
   periods: () => { value: string; text: string }[];
   years: () => { value: string; text: string }[];
   careers: () => { value: string; text: string }[];
-  columns: () => { key: string }[];
+  columns: () => { key: string; name?: string }[];
+  rows: () => { confirmed?: boolean }[];
 }
 
 function internals(fixture: ComponentFixture<PermanenceCommittee>): Internals {
@@ -95,11 +99,13 @@ describe('Evaluación Comité de Permanencia', () => {
   let hasPermission: ReturnType<typeof vi.fn>;
   let studentDetailUrl: ReturnType<typeof vi.fn>;
   let downloads: HTMLAnchorElement[];
+  let showSuccess: ReturnType<typeof vi.fn>;
   const createUrl = vi.fn(() => 'blob:permanence');
   const revokeUrl = vi.fn();
 
   beforeEach(() => {
     hasPermission = vi.fn(() => false);
+    showSuccess = vi.fn();
     studentDetailUrl = vi.fn((code: string, section: string) => code
       ? `https://alumnos.example/students/detail/${code}/${section}` : null);
     TestBed.configureTestingModule({
@@ -107,6 +113,7 @@ describe('Evaluación Comité de Permanencia', () => {
       providers: [
         provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
         { provide: AuthService, useValue: { hasPermission } },
+        { provide: NotificationService, useValue: { showSuccess, showError: vi.fn(), confirm: vi.fn() } },
         { provide: NavigationService, useValue: { studentDetailUrl } },
       ],
     });
@@ -155,11 +162,19 @@ describe('Evaluación Comité de Permanencia', () => {
     fixture.detectChanges();
   }
 
-  function evaluate(fixture: ComponentFixture<PermanenceCommittee>): HTMLButtonElement {
-    const button = fixture.nativeElement
-      .querySelector('app-table tbody button[aria-label="Evaluar"]') as HTMLButtonElement | null;
-    expect(button).not.toBeNull();
-    return button!;
+  /** Buttons rendered by the first table column (`Acciones`). */
+  function firstColumnButtons(
+    fixture: ComponentFixture<PermanenceCommittee>,
+  ): HTMLButtonElement[] {
+    return [...fixture.nativeElement.querySelectorAll('app-table tbody td:first-child button')]
+      .slice() as HTMLButtonElement[];
+  }
+
+  function actionButton(
+    fixture: ComponentFixture<PermanenceCommittee>, label: string,
+  ): HTMLButtonElement | null {
+    return fixture.nativeElement.querySelector(
+      `app-table tbody td:first-child button[aria-label="${label}"]`) as HTMLButtonElement | null;
   }
 
   it('carga los filtros una sola vez y consulta el informe con los valores por defecto', async () => {
@@ -273,7 +288,7 @@ describe('Evaluación Comité de Permanencia', () => {
     const keys = internals(fixture).columns().map(column => column.key);
     expect(keys).toContain('observation');
     expect(root.querySelector('tbody textarea')).not.toBeNull();
-    expect(root.querySelectorAll('tbody button[aria-label="Guardar observación"]').length).toBeGreaterThan(0);
+    expect(root.querySelectorAll('tbody button[aria-label="Agregar observación"]').length).toBeGreaterThan(0);
     expect(root.querySelectorAll('tbody button[aria-label="Auditoría de observaciones"]').length).toBeGreaterThan(0);
     expect(root.querySelectorAll('app-table tbody tr')).toHaveLength(1);
     expect(root.querySelector('app-table table')?.getAttribute('aria-busy')).toBe('false');
@@ -292,7 +307,7 @@ describe('Evaluación Comité de Permanencia', () => {
     const textarea = root.querySelector('tbody textarea') as HTMLTextAreaElement;
     textarea.value = 'Observación nueva';
     textarea.dispatchEvent(new Event('input'));
-    (root.querySelector('tbody button[aria-label="Guardar observación"]') as HTMLButtonElement).click();
+    (root.querySelector('tbody button[aria-label="Agregar observación"]') as HTMLButtonElement).click();
     const request = http.expectOne(BASE + '/observation');
     expect(request.request.body).toEqual({
       codSolicitud: 'S1',
@@ -335,29 +350,29 @@ describe('Evaluación Comité de Permanencia', () => {
     expect(root.textContent).toContain('Total: 0');
   });
 
-  it('oculta la evaluación cuando falta el permiso de edición', async () => {
-    const fixture = await ready(REPORT, false);
-    const root: HTMLElement = fixture.nativeElement;
-    expect(root.querySelectorAll('app-table tbody button[aria-label="Evaluar"]')).toHaveLength(0);
+  it('oculta las acciones de fila cuando falta el permiso de edición', async () => {
+    const fixture = await ready({ ...REPORT, rows: [ROW, EVALUATED_ROW] }, false);
+    expect(actionButton(fixture, 'Agregar')).toBeNull();
+    expect(actionButton(fixture, 'Editar')).toBeNull();
+    expect(firstColumnButtons(fixture)).toHaveLength(0);
     expect(hasPermission).toHaveBeenCalledWith('REPORT_EDIT_PERMANENCE_COMMITTEE');
   });
 
-  it('usa una acción de evaluación solo con ícono', async () => {
-    const fixture = await ready(REPORT, true);
-    const button = evaluate(fixture);
-    expect(button.textContent?.trim()).toBe('');
-    expect(button.querySelector('i')?.classList.contains('bi-pencil-square')).toBe(true);
-    expect(button.getAttribute('aria-label')).toBe('Evaluar');
-    expect(button.getAttribute('title')).toBe('Evaluar');
-    expect(button.classList.contains('btn')).toBe(true);
-    expect(button.classList.contains('btn-sm')).toBe(true);
-    expect(button.classList.contains('btn-outline-primary')).toBe(true);
-  });
-
-  it('navega a la página de edición con los datos de la fila', async () => {
-    const fixture = await ready(REPORT, true);
+  it('muestra Agregar como primera columna en las filas sin confirmar y navega en modo add', async () => {
+    const fixture = await ready({ ...REPORT, rows: [ROW] }, true);
+    const root: HTMLElement = fixture.nativeElement;
+    expect([...root.querySelectorAll('app-table thead th')]
+      .map(header => header.textContent?.trim())).toEqual(HEADERS);
+    const button = actionButton(fixture, 'Agregar');
+    expect(button).not.toBeNull();
+    expect(button!.textContent?.trim()).toBe('');
+    expect(button!.querySelector('i')?.classList.contains('bi-plus-circle')).toBe(true);
+    expect(button!.getAttribute('title')).toBe('Agregar');
+    expect(actionButton(fixture, 'Editar')).toBeNull();
+    expect(firstColumnButtons(fixture)).toHaveLength(1);
+    fixture.componentInstance.form.patchValue({ committeeDate: '2024-07-01' });
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
-    click(fixture, evaluate(fixture));
+    click(fixture, button!);
     expect(navigate).toHaveBeenCalledExactlyOnceWith(
       ['/regulation/permanence-committee/edit'],
       {
@@ -367,7 +382,38 @@ describe('Evaluación Comité de Permanencia', () => {
           career: '',
           requestCode: 'S1',
           studentCode: 'A1',
+          name: 'ANA PÉREZ',
           causalPeriod: '2024B',
+          mode: 'add',
+          committeeDate: '2024-07-01',
+        },
+      },
+    );
+    http.expectNone(BASE + '/save');
+  });
+
+  it('muestra Editar en las filas confirmadas y navega con el modo edit y la fecha del filtro', async () => {
+    const fixture = await ready({ ...REPORT, rows: [EVALUATED_ROW] }, true);
+    const button = actionButton(fixture, 'Editar');
+    expect(button).not.toBeNull();
+    expect(button!.textContent?.trim()).toBe('');
+    expect(button!.querySelector('i')?.classList.contains('bi-pencil-square')).toBe(true);
+    expect(button!.getAttribute('title')).toBe('Editar');
+    expect(actionButton(fixture, 'Agregar')).toBeNull();
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    click(fixture, button!);
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      ['/regulation/permanence-committee/edit'],
+      {
+        queryParams: {
+          period: '2024B',
+          entryYear: '',
+          career: '',
+          requestCode: 'S1',
+          studentCode: 'A1',
+          name: 'ANA PÉREZ',
+          causalPeriod: '2024B',
+          mode: 'edit',
           committeeDate: today(),
         },
       },
@@ -448,5 +494,49 @@ describe('Evaluación Comité de Permanencia', () => {
       .toContain('No se pudieron cargar los filtros.');
     expect(root.textContent).not.toContain('private');
     expect(root.querySelector('app-table')).toBeNull();
+  });
+
+  it('muestra la resolución y la autoridad como texto sin selects ni decoradores inline', async () => {
+    const fixture = await ready({ ...REPORT, rows: [ROW, EVALUATED_ROW] }, true);
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('app-table tbody select')).toHaveLength(0);
+    expect(root.querySelectorAll('app-table tbody input')).toHaveLength(0);
+    expect(root.querySelector('app-table tbody select[data-select="resolution"]')).toBeNull();
+    expect(root.textContent).toContain('APROBADA');
+    expect(root.textContent).toContain('Comité I');
+    const keys = internals(fixture).columns().map(column => column.key);
+    expect(keys).toEqual([
+      'rowAction', 'reportLink', 'name', 'approvedCredits', 'failedCredits', 'weightedAverage',
+      'relativePosition', 'fr', 'resolution', 'authority', 'observation', 'updatedAt',
+    ]);
+    expect(root.textContent).toContain('Total: 2');
+  });
+
+  it('ya no muestra el checkbox de selección ni el botón Grabar', async () => {
+    const fixture = await ready({ ...REPORT, rows: [ROW, ROW2] }, true);
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('app-table input[type="checkbox"]')).toHaveLength(0);
+    expect([...root.querySelectorAll('app-table thead th')]
+      .map(header => header.textContent?.trim())).not.toContain('Seleccionar');
+    expect([...root.querySelectorAll('app-table thead th')]
+      .map(header => header.textContent?.trim())).not.toContain('Acción');
+    expect(root.querySelector('[data-action="save"]')).toBeNull();
+    expect(root.querySelector('[data-save-message]')).toBeNull();
+    expect(root.textContent).not.toContain('Grabar');
+    expect(internals(fixture).rows().map(row => row.confirmed)).toEqual([false, false]);
+    http.expectNone(BASE + '/save');
+  });
+
+  it('conserva la evaluación como texto y sin acciones sin permiso de edición', async () => {
+    const fixture = await ready({ ...REPORT, rows: [EVALUATED_ROW] }, false);
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelectorAll('app-table tbody select')).toHaveLength(0);
+    expect(root.querySelectorAll('app-table input[type="checkbox"]')).toHaveLength(0);
+    expect(firstColumnButtons(fixture)).toHaveLength(0);
+    expect(root.querySelector('[data-action="save"]')).toBeNull();
+    expect(root.querySelector('app-table thead th')?.textContent?.trim()).toBe('Acciones');
+    expect(root.textContent).toContain('APROBADA');
+    expect(root.textContent).toContain('Comité I');
+    expect(root.textContent).not.toContain('DENEGADA');
   });
 });

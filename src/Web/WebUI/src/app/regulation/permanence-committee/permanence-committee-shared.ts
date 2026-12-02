@@ -45,7 +45,18 @@ export interface SaveResponse {
 }
 
 /** Rows carry the report-level career, which the backend returns once per query. */
-export interface RowView extends Row { career: string; reportLink: string; }
+export interface RowView extends Row { career: string; reportLink: string; selected?: boolean; confirmed?: boolean; }
+
+/** Element of the batch save: `POST /save` receives `{ items: [...] }`. */
+export interface SaveItem {
+  codSolicitud: string;
+  codAlumno: string;
+  periodoCausal: string;
+  fechaComite: string;
+  resolucion: string;
+  autoridad: string;
+  observacion: string;
+}
 
 export const BASE = '/api/reports/regulation/permanence-committee';
 export const OBSERVATION_ENDPOINT = '/observation';
@@ -69,6 +80,7 @@ export const RESOLUTIONS: readonly Option[] = [
   { value: 'DENEGADA', text: 'DENEGADA' },
 ];
 
+
 /** Legacy authorities: approving allows every committee, denial only Comité III. */
 export const AUTHORITIES: Record<Resolution, readonly Option[]> = {
   APROBADA: [
@@ -79,6 +91,13 @@ export const AUTHORITIES: Record<Resolution, readonly Option[]> = {
   ],
   DENEGADA: [{ value: 'Comité III', text: 'Comité III' }],
 };
+
+/** Legacy cascade: a row without resolution has no authority options yet. */
+export function authorityOptions(resolution: string): readonly Option[] {
+  if (resolution === 'APROBADA') return AUTHORITIES.APROBADA;
+  if (resolution === 'DENEGADA') return AUTHORITIES.DENEGADA;
+  return [];
+}
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -106,4 +125,10 @@ export function legacyDate(value: string): string {
 
 export function dateStamp(date: Date): string {
   return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}`;
+}
+
+export interface Entry {
+  studentCode: string; requestCode: string; causalPeriod: string; name: string;
+  resolution: string; authority: string; committeeDate: string; observation: string;
+  confirmed: boolean;
 }
