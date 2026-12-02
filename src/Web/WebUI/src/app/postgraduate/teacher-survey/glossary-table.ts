@@ -6,7 +6,7 @@ import { GlossaryEntry } from './teacher-survey-glossary';
   selector: 'app-glossary-table',
   template: `
     <div class="table-responsive">
-      <table class="table table-sm align-middle app-table mb-0">
+      <table class="table table-striped table-sm align-middle app-table mb-0">
         <thead>
           <tr><th scope="col">{{ firstColumn() }}</th><th scope="col">Descripción</th></tr>
         </thead>

@@ -18,7 +18,7 @@ const GROUPS = [
         <div class="col-xl-4 col-md-6" [attr.data-teacher-group]="group.key">
           <h3 class="h6">{{ group.label }}</h3>
           @if (data()[group.key].length > 0) {
-            <table class="table table-sm align-middle app-table" [attr.aria-label]="group.label">
+            <table class="table table-striped table-sm align-middle app-table" [attr.aria-label]="group.label">
               <thead class="table-light"><tr><th>Profesor</th><th class="text-center">Frecuencia</th></tr></thead>
               <tbody>@for (row of data()[group.key]; track row.professor) {<tr><td>{{ row.professor }}</td><td class="text-center">{{ row.frequency }}</td></tr>}</tbody>
             </table>

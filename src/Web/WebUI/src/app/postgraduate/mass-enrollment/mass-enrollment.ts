@@ -95,7 +95,7 @@ const DEFAULT_PHOTO = 'https://fotos.fen.uchile.cl/perfilNN.jpg';
         <div class="form-section">
           <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i>Resultados</h2>
           <div class="table-responsive">
-            <table class="table table-hover align-middle app-table" aria-label="Alumnos para inscripción masiva">
+            <table class="table table-striped table-hover align-middle app-table" aria-label="Alumnos para inscripción masiva">
               <thead class="table-light"><tr>
                 <th>Foto</th><th>Nombre</th><th>Código Alumno</th><th>Rut</th><th>Semestre de ingreso</th>
                 <th>Tipo ingreso</th><th>Situación</th><th>Motivo</th><th>Inscrito</th>

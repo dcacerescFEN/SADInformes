@@ -10,7 +10,7 @@ const decimal = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 1, maxim
   template: `
     @if (data().rows.length > 0) {
       <div class="table-responsive">
-        <table class="table table-hover align-middle app-table" [attr.aria-label]="data().title">
+        <table class="table table-striped table-hover align-middle app-table" [attr.aria-label]="data().title">
           <thead class="table-light"><tr><th>Pregunta</th>@for (label of data().labels; track label) {<th class="text-center">{{ label }}</th>}<th class="text-center">Promedio</th></tr></thead>
           <tbody>
             @for (row of data().rows; track row.key) {

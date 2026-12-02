@@ -45,6 +45,8 @@ describe('Table sorting and filtering', () => {
     expect(fixture.nativeElement.querySelector('thead')?.classList.contains('table-light')).toBe(
       true,
     );
+    expect(fixture.nativeElement.querySelector('table')?.classList.contains('table-striped'))
+      .toBe(true);
     expect(fixture.nativeElement.querySelectorAll('thead i.bi-arrow-down-up')).toHaveLength(2);
     expect(headers()[2].querySelector('i')).toBeNull();
     expect(headers()[0].querySelector('i')?.getAttribute('aria-hidden')).toBe('true');

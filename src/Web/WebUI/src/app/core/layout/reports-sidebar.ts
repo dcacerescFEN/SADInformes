@@ -12,10 +12,11 @@ import { ACADEMIC_ENROLLMENT_REPORTS } from '../../academic-enrollment/academic-
 import { REQUESTS_REPORTS } from '../../requests/requests-catalogue';
 import { REGULATION_REPORTS } from '../../regulation/regulation-catalogue';
 import { OTHER_REPORTS } from '../../others/others-catalogue';
+import { CEREMONY_REPORTS } from '../../ceremony/ceremony-catalogue';
 
 const ALL_REPORTS = [
   ...POSTGRADUATE_REPORTS, ...ACADEMIC_ENROLLMENT_REPORTS, ...REQUESTS_REPORTS, ...REGULATION_REPORTS,
-  ...OTHER_REPORTS,
+  ...OTHER_REPORTS, ...CEREMONY_REPORTS,
 ];
 
 const FAVORITE_ROUTES_STORAGE_KEY = 'sadinformes.sidebar.favorite-routes';

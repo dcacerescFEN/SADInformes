@@ -70,7 +70,7 @@ const AVAILABILITY_ROUTE = '/academic-enrollment/teacher-availability';
               <p class="mb-0">El profesor no tiene cursos en este período.</p>
             } @else {
               <div class="table-responsive">
-                <table class="table table-hover align-middle app-table">
+                <table class="table table-striped table-hover align-middle app-table">
                   <thead>
                     <tr>
                       <th>Código</th>
@@ -130,7 +130,7 @@ const AVAILABILITY_ROUTE = '/academic-enrollment/teacher-availability';
             </div>
 
             <div class="table-responsive mt-3">
-              <table class="table table-hover align-middle app-table">
+              <table class="table table-striped table-hover align-middle app-table">
                 <thead>
                   <tr>
                     <th>Tipo de módulo</th>

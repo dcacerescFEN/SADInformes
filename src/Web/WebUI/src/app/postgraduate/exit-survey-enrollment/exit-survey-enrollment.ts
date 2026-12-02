@@ -74,7 +74,7 @@ const DEFAULT_PHOTO = 'https://fotos.fen.uchile.cl/perfilNN.jpg';
         <div class="form-section">
           <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i>Resultados</h2>
           <div class="table-responsive">
-            <table class="table table-hover align-middle app-table" aria-label="Inscripción encuesta de salida">
+            <table class="table table-striped table-hover align-middle app-table" aria-label="Inscripción encuesta de salida">
               <thead class="table-light"><tr>
                 <th>Tipo Alumno</th><th>Modalidad</th><th>Foto</th><th>Rut</th><th>Nombre</th><th>Cod. Alumno</th>
                 <th>Semestre de Ingreso</th><th>Fecha Egreso</th><th>Fecha Titulación</th><th>Inscrito</th>

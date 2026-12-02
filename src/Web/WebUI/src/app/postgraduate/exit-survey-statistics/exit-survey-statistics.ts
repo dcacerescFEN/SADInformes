@@ -106,7 +106,7 @@ const TABS: readonly Tab[] = [
         <div class="form-section">
           <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i>Muestra</h2>
           <div class="table-responsive">
-            <table class="table table-hover align-middle app-table" aria-label="Muestra encuesta de salida">
+            <table class="table table-striped table-hover align-middle app-table" aria-label="Muestra encuesta de salida">
               <thead class="table-light"><tr><th>Tipo</th><th>Modalidad</th><th>Muestra</th><th>Incompletas</th><th>Contestadas</th></tr></thead>
               <tbody>
                 @for (row of rows(); track row.type + '|' + (row.modality ?? '')) {

@@ -126,7 +126,7 @@ function pageWindow(totalPages: number, currentPage: number): PageItem[] {
           <div class="d-flex justify-content-end mb-3"><div class="search-box"><app-search (search)="searchCoordination($event)" /></div></div>
           @if (filteredCoordination().length > 0) {
           <div class="table-responsive">
-            <table class="table table-hover align-middle app-table" aria-label="Reporte de comisiones formato Coordinación">
+            <table class="table table-striped table-hover align-middle app-table" aria-label="Reporte de comisiones formato Coordinación">
               <thead class="table-light"><tr>
                 <th>Cod_Alumno</th><th>Nombre</th><th>Programa</th><th>Modalidad</th><th>Año Ingreso</th>
                 <th>Fecha Examen</th><th>Periodo</th><th>Cod_Catedra</th><th>Cod_Seccion</th><th>Nota</th>
@@ -179,7 +179,7 @@ function pageWindow(totalPages: number, currentPage: number): PageItem[] {
           <div class="d-flex justify-content-end mb-3"><div class="search-box"><app-search (search)="searchTreasury($event)" /></div></div>
           @if (filteredTreasury().length > 0) {
           <div class="table-responsive">
-            <table class="table table-hover align-middle app-table" aria-label="Reporte de comisiones formato Tesorería">
+            <table class="table table-striped table-hover align-middle app-table" aria-label="Reporte de comisiones formato Tesorería">
               <thead class="table-light"><tr>
                 <th>Periodo</th><th>Cod_Catedra</th><th>Cod_Seccion</th><th>Cod_Profesor</th>
                 <th>Nombre Profesor</th><th>Tipo</th><th>Cod_Alumno</th><th>Nota</th><th>Estudiante</th>

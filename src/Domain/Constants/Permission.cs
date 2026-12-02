@@ -21,6 +21,8 @@ public static class Permission
     /// Consulta los informes de Aplicación de reglamento. Se evalúa en Keycloak
     /// como PERMISSION_REPORT_VIEW_REGULATION.
     /// </summary>
+    public const string REPORT_VIEW_CEREMONY = "REPORT_VIEW_CEREMONY";
+    public const string REPORT_EDIT_CEREMONY = "REPORT_EDIT_CEREMONY";
     public const string REPORT_VIEW_REGULATION = "REPORT_VIEW_REGULATION";
 
     /// <summary>

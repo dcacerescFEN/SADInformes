@@ -75,7 +75,7 @@ const PAGE_SIZE = 10;
           <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i>Resultados</h2>
           <div class="d-flex justify-content-end mb-3"><div class="search-box"><app-search (search)="applySearch($event)" /></div></div>
           <div class="table-responsive">
-            <table class="table table-hover align-middle app-table" aria-label="Reporte SAD Sigma">
+            <table class="table table-striped table-hover align-middle app-table" aria-label="Reporte SAD Sigma">
               <thead class="table-light">
                 <tr>
                   <th>ID</th><th>COD</th><th>descripcion</th><th>area</th><th>periodo</th>

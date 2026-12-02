@@ -1,0 +1,12 @@
+import { PostgraduateReport } from '../postgraduate/postgraduate-catalogue';
+
+export const CEREMONY_REPORTS: readonly PostgraduateReport[] = [
+  {
+    slug: 'registration-status',
+    title: 'Estado de Inscripción a la Ceremonia',
+    description: 'Consulta de alumnos inscritos en la ceremonia de titulación por período, estado y carrera.',
+    legacyPath: 'Informes/Ceremonia/InscripcionCeremoniaTitulo.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_CEREMONY',
+  },
+];

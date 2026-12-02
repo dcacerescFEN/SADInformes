@@ -108,13 +108,13 @@ describe('Sidebar de Informes', () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
-  it('incluye las 14 secciones del SAD como dropdowns sin activar funcionalidades', async () => {
+  it('incluye las secciones migrables del SAD como dropdowns sin activar funcionalidades', async () => {
     const root: HTMLElement = fixture.nativeElement;
     const toggles = [...root.querySelectorAll<HTMLButtonElement>('[data-section]')];
     expect(toggles.map(button => button.getAttribute('aria-label'))).toEqual([
-      'Inscripción académica', 'Solicitudes', 'Aplicación de reglamento', 'Certificados',
-      'Bienestar', 'Ceremonia', 'Acreditación', 'Postgrado', 'Gestión docente', 'Cadfpreg',
-      'Otros', 'NexoComunicacion', 'SEE', 'Híbridas y actividades extracurriculares',
+      'Inscripción académica', 'Solicitudes', 'Aplicación de reglamento',
+      'Ceremonia', 'Acreditación', 'Postgrado', 'Gestión docente', 'Cadfpreg',
+      'Otros', 'NexoComunicacion', 'SEE',
     ]);
     toggles[0].click();
     await settle();

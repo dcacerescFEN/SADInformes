@@ -15,7 +15,7 @@ const PAGE_SIZE = 10;
       <div class="d-flex justify-content-end mb-3"><div class="search-box"><app-search (search)="search($event)" /></div></div>
       @if (filteredRows().length > 0) {
       <div class="table-responsive">
-        <table class="table table-hover align-middle app-table" aria-label="Profesores con insatisfacción">
+        <table class="table table-striped table-hover align-middle app-table" aria-label="Profesores con insatisfacción">
           <thead class="table-light"><tr><th>Profesor</th><th class="text-center">Cantidad</th><th class="text-center">Detalle</th></tr></thead>
           <tbody>@for (row of pagedRows(); track row.professorCode) {
             <tr><td>{{ row.professor }}</td><td class="text-center">{{ row.count }}</td>

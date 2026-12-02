@@ -10,7 +10,7 @@ const LABELS = ['(1) Muy en desacuerdo', '(2) En desacuerdo', '(3) Ni de acuerdo
   template: `
     @if (rows().some(row => row.total > 0)) {
       <div class="table-responsive">
-        <table class="table table-hover align-middle app-table" aria-label="Resumen de dimensiones">
+        <table class="table table-striped table-hover align-middle app-table" aria-label="Resumen de dimensiones">
           <thead class="table-light"><tr><th>Dimensiones</th>@for (label of labels; track label) {<th class="text-center">{{ label }}</th>}<th class="text-center">Evaluación Dimensión</th></tr></thead>
           <tbody>@for (row of rows(); track row.section) {
             <tr><td>{{ row.title }}</td>

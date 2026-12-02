@@ -27,6 +27,8 @@ export interface TableColumn {
   editText?: TableEditText;
   select?: TableSelect;
   subText?: (row: object) => string;
+  /** A single colored badge for the cell value. */
+  cellBadge?: (row: object) => { text: string; cssClass: string } | null;
 }
 
 export interface TableSelectOption {
@@ -76,14 +78,14 @@ export interface TableAction {
   template: `
     <div class="table-container">
       <div class="table-responsive">
-        <table class="table table-hover align-middle app-table" [attr.aria-busy]="loading()">
+        <table class="table table-striped table-hover align-middle app-table" [attr.aria-busy]="loading()">
           <thead class="table-light">
             <tr>
               @if (selectionEnabled()) {
                 <th>{{ selectionLabel() }}</th>
               }
               @if (showRowNumber()) {
-                <th>#</th>
+                <th>{{ rowNumberLabel() }}</th>
               }
               @for (column of columns(); track column) {
                 <th [attr.aria-sort]="ariaSort(column)" [class.fw-bold]="column.emphasized">
@@ -339,6 +341,10 @@ export interface TableAction {
                           }
                           @if (!column.action.iconOnly) { {{ actionLabel(column.action, row) }} }
                         </button>
+                      </td>
+                    } @else if (column.cellBadge?.(row); as badge) {
+                      <td [ngClass]="column.cellClass">
+                        <span class="badge" [ngClass]="badge.cssClass">{{ badge.text }}</span>
                       </td>
                     } @else if (column.link?.(row); as href) {
                       <td [class.table-cell-multiline]="column.multiline">
@@ -610,6 +616,7 @@ export class Table {
   readonly searchTerm = input<string>('');
   readonly showSummary = input<boolean>(true);
   readonly showRowNumber = input<boolean>(true);
+  readonly rowNumberLabel = input<string>('#');
   readonly selectionEnabled = input<boolean>(false);
   readonly selectionLabel = input<string>('Seleccionar');
   readonly selectionVisible = input<((row: object) => boolean) | null>(null);

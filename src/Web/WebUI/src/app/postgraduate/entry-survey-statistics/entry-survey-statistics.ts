@@ -26,7 +26,7 @@ const BASE = '/api/reports/postgraduate/entry-survey-statistics';
       <div class="form-section">
         <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i>Resultados</h2>
         <div class="table-responsive">
-          <table class="table table-hover align-middle app-table" aria-label="Diccionario de preguntas de la encuesta de entrada">
+          <table class="table table-striped table-hover align-middle app-table" aria-label="Diccionario de preguntas de la encuesta de entrada">
             <thead class="table-light"><tr><th>Código</th><th>Descripción</th></tr></thead>
             <tbody>@for (question of questions; track question.code) {
               <tr><td>{{ question.code }}</td><td>{{ question.description }}</td></tr>

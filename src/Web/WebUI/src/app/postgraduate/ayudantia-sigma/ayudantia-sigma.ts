@@ -87,7 +87,7 @@ function pageWindow(totalPages: number, currentPage: number): PageItem[] {
           <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i>Resultados</h2>
           <div class="d-flex justify-content-end mb-3"><div class="search-box"><app-search (search)="applySearch($event)" /></div></div>
           <div class="table-responsive">
-            <table class="table table-hover align-middle app-table" aria-label="Ayudantías postgrado Sigma">
+            <table class="table table-striped table-hover align-middle app-table" aria-label="Ayudantías postgrado Sigma">
               <thead class="table-light"><tr>
                 <th>COD</th><th>Nombre1</th><th>Nombre2</th><th>Apellido1</th><th>Apellido2</th>
                 <th>Rut</th><th>Email</th><th>Cod Cátedra</th><th>Cátedra</th><th>Sección</th>

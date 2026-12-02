@@ -69,7 +69,7 @@ const DEFAULT_PHOTO = 'https://fotos.fen.uchile.cl/perfilNN.jpg';
         <div class="form-section">
           <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i>Resultados</h2>
           <div class="table-responsive">
-            <table class="table table-hover align-middle app-table" aria-label="Ranking notas ponderado">
+            <table class="table table-striped table-hover align-middle app-table" aria-label="Ranking notas ponderado">
               <thead class="table-light">
                 <tr>
                   <th>Posición</th><th>Foto</th><th>Nombre</th><th>Rut</th><th>Código Alumno</th>

@@ -139,6 +139,18 @@ export const routes: Routes = [
                                           : import('./postgraduate/postgraduate-placeholder').then((module) => module.PostgraduatePlaceholder),
   })),
   {
+    path: 'ceremony/registration-status',
+    canActivate: [authGuard],
+    loadComponent: () => import('./ceremony/registration-status/registration-status')
+      .then((module) => module.CeremonyRegistrationStatus),
+  },
+  {
+    path: 'ceremony/registration-status/edit',
+    canActivate: [authGuard],
+    loadComponent: () => import('./ceremony/registration-status/registration-status-edit')
+      .then((module) => module.CeremonyRegistrationStatusEdit),
+  },
+  {
     path: 'requests/print-detail',
     canActivate: [authGuard],
     loadComponent: () => import('./requests/print-detail/print-detail')

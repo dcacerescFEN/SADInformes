@@ -1,0 +1,38 @@
+# Estado de Inscripción a la Ceremonia
+
+`/ceremony/registration-status` migra la consulta read-only de
+`Informes/Ceremonia/InscripcionCeremoniaTitulo.aspx`.
+
+## Filtros
+
+- Período académico.
+- Estado: TODOS, PENDIENTE, PRE CONFIRMADO, CONFIRMADO, POSPUESTO, RENUNCIADO,
+  NO CONFIRMADO o SIN RESPUESTA.
+- Carreras: IC - MA, IC - ME, IICG y CA. Se pueden seleccionar varias.
+
+`SIN RESPUESTA` no existe en la tabla: se deriva de `PENDIENTE` cuando el año del
+período es anterior al año actual. La deduplicación usa período + código de alumno.
+
+## Tabla y exportación
+
+La tabla usa el mismo orden de columnas visibles del legacy: Id, Nombre, Rut,
+Tipo Alumno, Mención, Estado, Fecha Llenó Formulario, Correo Fen, Correo Personal,
+Celular, nota, Numero Actualizado, Fecha Resolucion, Promoción y Fecha Actualización
+Funcionario. El estado se muestra con un badge de color propio, y los contadores
+usan el mismo color para cada estado. Los contadores se calculan sobre las filas
+visibles. **Exportar Excel** descarga la misma tabla filtrada como
+`Informe de Ceremonia <periodo>.xlsx`.
+
+## API y permisos
+
+Base: `/api/reports/ceremony/registration-status`.
+
+- `GET /filters`
+- `GET /report?period=&careers=IC|MA,CA|NA&state=`
+- `GET /export`
+
+Las rutas de consulta exigen `PERMISSION_REPORT_ACCESS_REPORT_MODULE` y
+`PERMISSION_REPORT_VIEW_CEREMONY`. La columna **Acciones** abre la ruta separada
+`/ceremony/registration-status/edit`, que permite editar el estado y el número
+actualizado con `POST /update`. Esa escritura exige además
+`PERMISSION_REPORT_EDIT_CEREMONY` y conserva los demás datos del alumno.
