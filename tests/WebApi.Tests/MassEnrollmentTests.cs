@@ -83,6 +83,22 @@ public sealed class MassEnrollmentTests
     }
 
     [Fact]
+    public async Task Keycloak_email_identity_uses_the_normalized_audit_user()
+    {
+        var data = new FakeEnrollmentData();
+        var (factory, tokens) = Create(data);
+        using var f = factory; using var t = tokens;
+        using var client = factory.CreateClient();
+        client.SetBearer(tokens.CreateTokenWithUser(
+            "SADInformes", "usuario.prueba@fen.uchile.cl", View));
+
+        using var response = await client.GetAsync(Route + "/filters" + Query);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("usuario.prueba", data.CatalogueUser);
+    }
+
+    [Fact]
     public async Task Read_and_write_permissions_are_distinct_and_unauthenticated_requests_fail()
     {
         var data = new FakeEnrollmentData();

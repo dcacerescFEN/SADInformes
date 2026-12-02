@@ -25,6 +25,11 @@ interface FavoriteReport {
   readonly routePrefix: string;
 }
 
+interface NumberedReport {
+  readonly report: PostgraduateReport;
+  readonly number: number;
+}
+
 export function migrateFavoriteSlugs(slugs: readonly string[]): string[] {
   const migrated = slugs.map(slug =>
     LEGACY_POSTGRADUATE_SLUGS[slug as keyof typeof LEGACY_POSTGRADUATE_SLUGS] ?? slug);
@@ -101,13 +106,13 @@ export function migrateFavoriteSlugs(slugs: readonly string[]): string[] {
                   (focusout)="handleCollapsedSectionFocusOut($event)">
                   <div class="reports-flyout__header">{{ section.title }}</div>
                   <div class="reports-flyout__items">
-                    @for (report of section.reports; track report.slug) {
+                    @for (item of numberedReports(section.reports); track item.report.slug) {
                       <a class="reports-flyout__item"
-                        [routerLink]="reportRoute(report, section.routePrefix)"
+                        [routerLink]="reportRoute(item.report, section.routePrefix)"
                         routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-                        ariaCurrentWhenActive="page" [title]="report.title"
-                        [attr.aria-label]="report.title"
-                        (click)="closeCollapsedFlyout(); closeMobile()">{{ report.title }}</a>
+                        ariaCurrentWhenActive="page" [title]="item.number + '. ' + item.report.title"
+                        [attr.aria-label]="item.number + '. ' + item.report.title"
+                        (click)="closeCollapsedFlyout(); closeMobile()">{{ item.number }}. {{ item.report.title }}</a>
                     } @empty {
                       <p class="reports-flyout__empty">Pendiente de migración</p>
                     }
@@ -150,18 +155,19 @@ export function migrateFavoriteSlugs(slugs: readonly string[]): string[] {
       </div>
     </ng-template>
     <ng-template #sectionItems let-section>
-      @for (report of section.reports; track report.slug) {
+      @for (item of numberedReports(section.reports); track item.report.slug) {
         <div class="sidebar-report-row">
-          <a class="sidebar-link sidebar-report" [routerLink]="reportRoute(report, section.routePrefix)"
+          <a class="sidebar-link sidebar-report" [routerLink]="reportRoute(item.report, section.routePrefix)"
             routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
-            ariaCurrentWhenActive="page" [title]="report.title" [attr.aria-label]="report.title"
-            (click)="closeCollapsedFlyout(); closeMobile()">{{ report.title }}</a>
+            ariaCurrentWhenActive="page" [title]="item.number + '. ' + item.report.title"
+            [attr.aria-label]="item.number + '. ' + item.report.title"
+            (click)="closeCollapsedFlyout(); closeMobile()">{{ item.number }}. {{ item.report.title }}</a>
           <button class="sidebar-favorite-toggle" type="button"
-            [class.is-active]="isFavorite(report.slug)"
-            [attr.aria-label]="isFavorite(report.slug) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
-            (click)="toggleFavorite(report.slug)">
-            <i class="bi" [class.bi-star-fill]="isFavorite(report.slug)"
-              [class.bi-star]="!isFavorite(report.slug)" aria-hidden="true"></i>
+            [class.is-active]="isFavorite(item.report.slug)"
+            [attr.aria-label]="isFavorite(item.report.slug) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+            (click)="toggleFavorite(item.report.slug)">
+            <i class="bi" [class.bi-star-fill]="isFavorite(item.report.slug)"
+              [class.bi-star]="!isFavorite(item.report.slug)" aria-hidden="true"></i>
           </button>
         </div>
       } @empty {
@@ -302,6 +308,13 @@ export class ReportsSidebar {
 
   protected isCollapsedSectionOpen(id: string): boolean {
     return this.hoveredCollapsedSection() === id;
+  }
+
+  /** Each section numbers its reports alphabetically, starting at 1. */
+  protected numberedReports(reports: readonly PostgraduateReport[]): readonly NumberedReport[] {
+    return [...reports]
+      .sort((left, right) => left.title.localeCompare(right.title, 'es', { sensitivity: 'base' }))
+      .map((report, index) => ({ report, number: index + 1 }));
   }
 
   protected closeCollapsedFlyout(): void {

@@ -42,7 +42,10 @@ public sealed class TokenFactory : IDisposable
         });
     }
 
-    public string CreateToken(string clientId, params string[] roles)
+    public string CreateToken(string clientId, params string[] roles) =>
+        CreateTokenWithUser(clientId, "usuario-prueba", roles);
+
+    public string CreateTokenWithUser(string clientId, string username, params string[] roles)
     {
         var access = new Dictionary<string, object> { [clientId] = new { roles } };
         var now = DateTime.UtcNow;
@@ -52,7 +55,7 @@ public sealed class TokenFactory : IDisposable
             claims:
             [
                 new Claim("sub", "test-user"),
-                new Claim("preferred_username", "usuario-prueba"),
+                new Claim("preferred_username", username),
                 new Claim("resource_access", JsonSerializer.Serialize(access), JsonClaimValueTypes.Json),
             ],
             notBefore: now.AddMinutes(-10),

@@ -10,6 +10,15 @@ import { ACADEMIC_ENROLLMENT_REPORTS } from '../../academic-enrollment/academic-
 @Component({ template: '' })
 class TestPage {}
 
+function sortedReports(reports: readonly { slug: string; title: string }[]) {
+  return [...reports].sort((left, right) =>
+    left.title.localeCompare(right.title, 'es', { sensitivity: 'base' }));
+}
+
+function numberedTitles(reports: readonly { slug: string; title: string }[]): string[] {
+  return sortedReports(reports).map((report, index) => `${index + 1}. ${report.title}`);
+}
+
 describe('Sidebar de Informes', () => {
   it('migra slugs antiguos de favoritos y descarta opciones desconocidas', () => {
     expect(migrateFavoriteSlugs(['registro-tesis', 'encuesta-docente-por-curso', 'unknown'])).toEqual([
@@ -72,16 +81,18 @@ describe('Sidebar de Informes', () => {
     toggle.click();
     await settle();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    for (const report of POSTGRADUATE_REPORTS) {
+    const expectedTitles = numberedTitles(POSTGRADUATE_REPORTS);
+    const sorted = sortedReports(POSTGRADUATE_REPORTS);
+    for (const [index, report] of sorted.entries()) {
       const link = root.querySelector<HTMLAnchorElement>(`a[href="/postgraduate/${report.slug}"]`)!;
-      expect(link.textContent).toContain(report.title);
-      expect(link.getAttribute('aria-label')).toBe(report.title);
-      expect(link.title).toBe(report.title);
+      expect(link.textContent).toContain(expectedTitles[index]);
+      expect(link.getAttribute('aria-label')).toBe(expectedTitles[index]);
+      expect(link.title).toBe(expectedTitles[index]);
     }
-    await TestBed.inject(Router).navigateByUrl('/postgraduate/' + POSTGRADUATE_REPORTS[0].slug);
+    await TestBed.inject(Router).navigateByUrl('/postgraduate/' + sorted[0].slug);
     await settle();
     expect(root.querySelectorAll('a[aria-current="page"]')).toHaveLength(1);
-    expect(root.querySelector('a[aria-current="page"]')?.textContent).toContain(POSTGRADUATE_REPORTS[0].title);
+    expect(root.querySelector('a[aria-current="page"]')?.textContent).toContain(expectedTitles[0]);
   });
 
   it('navega a Postgrado desde el panel móvil y lo cierra', async () => {
@@ -111,8 +122,9 @@ describe('Sidebar de Informes', () => {
     const enrollmentLinks = [...root.querySelectorAll<HTMLAnchorElement>(
       '[data-section-content="academic-enrollment"] .sidebar-report')];
     expect(enrollmentLinks.map(link => link.textContent?.trim()))
-      .toEqual(ACADEMIC_ENROLLMENT_REPORTS.map(report => report.title));
-    expect(enrollmentLinks[0].getAttribute('href')).toBe('/academic-enrollment/' + ACADEMIC_ENROLLMENT_REPORTS[0].slug);
+      .toEqual(numberedTitles(ACADEMIC_ENROLLMENT_REPORTS));
+    expect(enrollmentLinks[0].getAttribute('href'))
+      .toBe('/academic-enrollment/' + sortedReports(ACADEMIC_ENROLLMENT_REPORTS)[0].slug);
     toggles[0].click();
     await settle();
     expect(toggles[0].getAttribute('aria-expanded')).toBe('false');
@@ -129,12 +141,13 @@ describe('Sidebar de Informes', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
     const menu = group.querySelector<HTMLElement>('.reports-flyout')!;
     expect(menu.querySelector('.reports-flyout__header')?.textContent?.trim()).toBe('Postgrado');
-    expect(menu.querySelectorAll('.reports-flyout__item')).toHaveLength(POSTGRADUATE_REPORTS.length);
-    expect(menu.querySelectorAll('a')).toHaveLength(POSTGRADUATE_REPORTS.length);
-    expect(menu.textContent).toContain(POSTGRADUATE_REPORTS[0].title);
+    const sorted = sortedReports(POSTGRADUATE_REPORTS);
+    expect(menu.querySelectorAll('.reports-flyout__item')).toHaveLength(sorted.length);
+    expect(menu.querySelectorAll('a')).toHaveLength(sorted.length);
+    expect(menu.textContent).toContain(`1. ${sorted[0].title}`);
     menu.querySelector<HTMLAnchorElement>('a')!.click();
     await settle();
-    expect(TestBed.inject(Router).url).toBe('/postgraduate/' + POSTGRADUATE_REPORTS[0].slug);
+    expect(TestBed.inject(Router).url).toBe('/postgraduate/' + sorted[0].slug);
     expect(group.querySelector('.reports-flyout')).toBeNull();
   });
 
@@ -151,7 +164,7 @@ describe('Sidebar de Informes', () => {
     await settle();
     const titles = [...root.querySelectorAll('.sidebar-submenu .sidebar-report')]
       .map(link => link.textContent?.trim());
-    expect(titles).toEqual(['Defensas de tesis Postgrado', 'Registro de tesis']);
+    expect(titles).toEqual(['1. Defensas de tesis Postgrado', '2. Registro de tesis']);
 
     search.value = 'zzzz';
     search.dispatchEvent(new Event('input'));
@@ -164,7 +177,8 @@ describe('Sidebar de Informes', () => {
     root.querySelector<HTMLButtonElement>('[data-section="postgrado"]')!.click();
     await settle();
     const star = root.querySelector<HTMLButtonElement>(
-      '.sidebar-submenu .sidebar-report-row .sidebar-favorite-toggle')!;
+      'a[href="/postgraduate/teacher-survey"]')!.parentElement!
+      .querySelector<HTMLButtonElement>('.sidebar-favorite-toggle')!;
     expect(star.getAttribute('aria-label')).toBe('Agregar a favoritos');
     star.click();
     await settle();

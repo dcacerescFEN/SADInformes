@@ -1,3 +1,4 @@
+using Application.Common.Interfaces;
 using Application.Common.Mediator;
 using Application.Reports.Postgraduate.MassEnrollment.Common;
 using Application.Reports.Postgraduate.MassEnrollment.Commands.CreateMassEnrollment;
@@ -23,27 +24,29 @@ public sealed class MassEnrollmentEndpoints : IEndpoint
             .WithSummary("Inscribir el lote confirmado de alumnos");
     }
 
-    private static Task<IResult> Filters(HttpContext context, IRequestDispatcher sender,
+    private static Task<IResult> Filters(IAuthService auth, IRequestDispatcher sender,
         string? studentType, string? modality, string? cohort,
         string? period, string? course, CancellationToken ct) =>
         Execute(async () => Results.Ok(await sender.Send(new GetMassEnrollmentFilters(
-            Selection(studentType, modality, cohort, period, course), User(context)), ct)));
+            Selection(studentType, modality, cohort, period, course), User(auth)), ct)));
 
-    private static Task<IResult> Candidates(HttpContext context, IRequestDispatcher sender,
+    private static Task<IResult> Candidates(IAuthService auth, IRequestDispatcher sender,
         string? studentType, string? modality, string? cohort,
         string? period, string? course, CancellationToken ct) =>
         Execute(async () => Results.Ok(await sender.Send(new GetMassEnrollmentCandidates(
-            Selection(studentType, modality, cohort, period, course), User(context)), ct)));
+            Selection(studentType, modality, cohort, period, course), User(auth)), ct)));
 
-    private static Task<IResult> Enroll(HttpContext context, IRequestDispatcher sender,
+    private static Task<IResult> Enroll(HttpContext context, IAuthService auth, IRequestDispatcher sender,
         MassEnrollmentRequestDTO request, CancellationToken ct) =>
         Execute(async () => Results.Ok(await sender.Send(new CreateMassEnrollment(request,
-            User(context), context.Connection.RemoteIpAddress?.ToString() ?? "desconocida"), ct)));
+            User(auth), context.Connection.RemoteIpAddress?.ToString() ?? "desconocida"), ct)));
 
     private static MassEnrollmentSelection Selection(string? type, string? modality, string? cohort, string? period, string? course) =>
         new(type ?? "", modality ?? "", cohort ?? "", period ?? "", course ?? "");
 
-    private static string User(HttpContext context) => context.User.Identity?.Name ?? "";
+    // Keycloak puede entregar el usuario con dominio o un actor de suplantación;
+    // se usa la identidad de auditoría ya normalizada, no el claim crudo.
+    private static string User(IAuthService auth) => auth.AuditUserName ?? "";
 
     private static async Task<IResult> Execute(Func<Task<IResult>> operation)
     {
