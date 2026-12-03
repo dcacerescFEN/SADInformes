@@ -162,6 +162,7 @@ public partial interface ISadContextProcedures
         CancellationToken? cancellationToken = default);
 
     Task<int> SpMod_CeremoniaTitulacionAlumnoAsync(string? cod_Alumno, string? periodo, string? estado, string? profesor1, string? txtOtroProfesor, string? txtNombreInvitado1, string? txtApellidoInvitado1, string? txtCorreoInvitado1, string? txtVinculoInvitado1, string? txtNombreInvitado2, string? txtApellidoInvitado2, string? txtCorreoInvitado2, string? txtVinculoInvitado2, string? txtNombreInvitado3, string? txtApellidoInvitado3, string? txtCorreoInvitado3, string? txtVinculoInvitado3, string? txtDireccion, string? txtComuna, string? txtCodPostal, string? periodoFuturo, string? pC, string? navegador, string? usuario, string? cod_Profesor1, string? cod_Profesor2, string? profesor2, int? txtNroTelefono, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+    Task<List<SpRecCeremoniaTitulacionAlumnosDisponiblesResult>?> SpRec_CeremoniaTitulacionAlumnosDisponiblesAsync(string? periodoPromocion, string? periodoCeremonia, string? tipo_Alumno, string? mencion, string? textoBusqueda, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
     Task<List<SpRecCeremoniaTitulacionEstadoAlumnosResult>?> SpRec_CeremoniaTitulacionEstadoAlumnosAsync(
         string? periodo, string? tipo_Alumno, string? mencion,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);

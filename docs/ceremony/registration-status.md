@@ -36,3 +36,8 @@ Las rutas de consulta exigen `PERMISSION_REPORT_ACCESS_REPORT_MODULE` y
 `/ceremony/registration-status/edit`, que permite editar el estado y el número
 actualizado con `POST /update`. Esa escritura exige además
 `PERMISSION_REPORT_EDIT_CEREMONY` y conserva los demás datos del alumno.
+
+El botón **Agregar alumno** abre la ruta separada
+`/ceremony/registration-status/add`, con búsqueda por período de promoción, carrera (incluye **Todos**) y texto. Los alumnos que ya tienen cualquier registro en la ceremonia no se listan, aunque el registro sea de un período anterior y esté NO CONFIRMADO. Usa `GET /students` para listar titulados disponibles y
+`POST /students` para insertarlos como `PENDIENTE`, con la misma validación de
+mínimo 3 caracteres y de no duplicar período + alumno del legacy.

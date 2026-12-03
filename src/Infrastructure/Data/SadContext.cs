@@ -37,6 +37,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<CausalEliminacionRevision> CausalEliminacionRevisiones => Set<CausalEliminacionRevision>();
     public DbSet<ComitePermanenciaObservacion> ComitePermanenciaObservaciones => Set<ComitePermanenciaObservacion>();
     public DbSet<ComitePermanenciaResolucion> ComitePermanenciaResoluciones => Set<ComitePermanenciaResolucion>();
+    public DbSet<CeremoniaTitulacionAlumno> CeremoniasTitulacionAlumnos => Set<CeremoniaTitulacionAlumno>();
 
     /// <summary>Starts a transaction on the connection also used by typed procedures.</summary>
     public virtual async Task<IDbContextTransaction> BeginTransactionAsync(
@@ -323,6 +324,18 @@ public partial class SadContext(DbContextOptions<SadContext> options)
                 .HasMaxLength(20).IsUnicode(false);
             entity.Property(row => row.UdReprobadas).HasColumnName("Ud_Reprobadas");
             entity.Property(row => row.CreditosReprobados).HasColumnName("Creditos_Reprobados");
+        });
+        modelBuilder.Entity<CeremoniaTitulacionAlumno>(entity =>
+        {
+            entity.ToTable("CeremoniasTitulacionAlumnos", "dbo");
+            entity.HasKey(row => new { row.Periodo, row.CodAlumno });
+            entity.Property(row => row.Periodo).HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.CodAlumno).HasColumnName("Cod_Alumno")
+                .HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.Estado).HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.Notas).HasMaxLength(6).IsUnicode(false);
+            entity.Property(row => row.UsuarioFuncionario).HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.FechaActualizacionFuncionario).HasColumnType("datetime");
         });
         modelBuilder.Entity<MovimientosInscripcion>(entity =>
         {

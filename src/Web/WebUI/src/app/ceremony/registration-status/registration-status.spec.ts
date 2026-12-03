@@ -14,6 +14,10 @@ const FILTERS = {
   ],
   states: ['TODOS', 'PENDIENTE', 'CONFIRMADO', 'SIN RESPUESTA'],
 };
+const STUDENT = {
+  studentCode: 'A9', name: 'ALUMNO NUEVO', rut: '9-9', email: 'a9@fen.uchile.cl',
+  studentType: 'IC', mention: 'MA', average: '5,5', promotion: '2024', ceremonyState: '',
+};
 const ROW = {
   studentCode: 'A1', name: 'ANA PEREZ', rut: '1-9', studentType: 'IC', mention: 'MA',
   state: 'SIN RESPUESTA', formDate: '01-01-2024 10:00', emailFen: 'ana@fen.uchile.cl',
@@ -58,6 +62,7 @@ describe('Estado de Inscripción a la Ceremonia', () => {
   it('muestra la tabla y los contadores del informe', () => {
     expect(root.textContent).toContain('Estado de Inscripción a la Ceremonia');
     expect(root.textContent).toContain('ANA PEREZ');
+    expect(root.querySelector('app-search input')).not.toBeNull();
     expect(root.querySelector('[data-counters]')?.textContent).toContain('SIN RESPUESTA: 1');
     expect(root.textContent).toContain('Total: 1');
     expect([...root.querySelectorAll('thead th')].map(th => th.textContent?.trim()))
@@ -70,6 +75,19 @@ describe('Estado de Inscripción a la Ceremonia', () => {
     const sinBadge = [...root.querySelectorAll('[data-counters] .badge')]
       .find(badge => badge.textContent?.includes('SIN RESPUESTA'));
     expect(sinBadge?.classList.contains('text-bg-primary')).toBe(true);
+  });
+
+  it('navega a la ruta de agregar alumno desde el encabezado', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    root.querySelector<HTMLButtonElement>('[data-action="open-add"]')!.click();
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(
+      ['/ceremony/registration-status/add'],
+      { queryParams: {
+        period: '2024', periodLabel: '2024 Primer Semestre',
+        careers: 'IC|MA,IC|ME,IICG|NA,CA|NA',
+      } },
+    );
+    http.expectNone(BASE + '/students');
   });
 
   it('navega a la ruta de edición desde la columna Acciones', () => {

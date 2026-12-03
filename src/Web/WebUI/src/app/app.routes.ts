@@ -151,6 +151,12 @@ export const routes: Routes = [
       .then((module) => module.CeremonyRegistrationStatusEdit),
   },
   {
+    path: 'ceremony/registration-status/add',
+    canActivate: [authGuard],
+    loadComponent: () => import('./ceremony/registration-status/registration-status-add')
+      .then((module) => module.CeremonyRegistrationStatusAdd),
+  },
+  {
     path: 'requests/print-detail',
     canActivate: [authGuard],
     loadComponent: () => import('./requests/print-detail/print-detail')

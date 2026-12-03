@@ -6,6 +6,7 @@ import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AuthService } from '../../core/auth/auth-service';
+import { Search } from '../../shared/components/search';
 import { Table, TableAction, TableColumn } from '../../shared/components/table';
 
 interface Option { value: string; text: string; }
@@ -56,9 +57,10 @@ const COLUMNS: readonly TableColumn[] = [
   { key: 'updatedAt', name: 'Fecha Actualización Funcionario', sortable: true },
 ];
 
+
 @Component({
   selector: 'app-ceremony-registration-status',
-  imports: [NgClass, ReactiveFormsModule, NgSelectModule, Table],
+  imports: [NgClass, ReactiveFormsModule, NgSelectModule, Search, Table],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-fluid px-0 py-4">
@@ -70,11 +72,17 @@ const COLUMNS: readonly TableColumn[] = [
             <p class="page-subtitle mb-0">Alumnos inscritos en la ceremonia de titulación por período,
               estado y carrera.</p>
           </div>
-          <button type="button" class="btn btn-create" data-action="export"
-            [disabled]="exporting() || loading() || !loaded()" (click)="download()">
-            <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
-            {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
-          </button>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-create" data-action="open-add"
+              [disabled]="!canEdit()" (click)="openAdd()">
+              <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Agregar alumno
+            </button>
+            <button type="button" class="btn btn-create" data-action="export"
+              [disabled]="exporting() || loading() || !loaded()" (click)="download()">
+              <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+              {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -119,19 +127,23 @@ const COLUMNS: readonly TableColumn[] = [
       @if (loaded()) {
         <div class="form-section">
           <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i>Resultados</h2>
+          <div class="d-flex justify-content-end mb-3">
+            <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+          </div>
           <div class="d-flex flex-wrap gap-2 mb-3" data-counters>
             @for (state of counterStates; track state) {
-              <span class="badge" [ngClass]="stateClass(state)">{{ state }}: {{ counts()[state] ?? 0 }}</span>
+              <span class="badge" [ngClass]="stateClass(state)">{{ state }}: {{ counts()[state] }}</span>
             }
           </div>
           <app-table [loading]="loading()" aria-label="Estado de Inscripción a la Ceremonia"
-            [data]="rows()" [columns]="columns()" [rowId]="rowId" [showSummary]="false"
-            [showRowNumber]="false" (actionEvent)="handleAction($event)" />
+            [data]="rows()" [columns]="columns()" [rowId]="rowId" [searchTerm]="searchTerm()"
+            [showSummary]="false" [showRowNumber]="false" (actionEvent)="handleAction($event)" />
           <p class="fw-semibold mt-3 mb-0">Total: {{ rows().length }}</p>
         </div>
       }
     </div>
   `,
+  styles: '.search-box { width: 20rem; max-width: 100%; }',
 })
 export class CeremonyRegistrationStatus implements OnInit {
   private readonly http = inject(HttpClient);
@@ -152,6 +164,7 @@ export class CeremonyRegistrationStatus implements OnInit {
   protected readonly canEdit = computed(() => this.auth.hasPermission('REPORT_EDIT_CEREMONY'));
   protected readonly error = signal('');
   protected readonly counterStates = COUNTER_STATES;
+  protected readonly searchTerm = signal('');
   protected readonly rowId = (row: object): string => (row as Row).studentCode;
   protected readonly columns = computed<readonly TableColumn[]>(() => [
     {
@@ -185,6 +198,17 @@ export class CeremonyRegistrationStatus implements OnInit {
         name: row.name,
         state: row.state,
         updateNumber: row.updateNumber,
+      },
+    });
+  }
+
+  protected openAdd(): void {
+    if (!this.canEdit()) return;
+    void this.router.navigate(['/ceremony/registration-status/add'], {
+      queryParams: {
+        period: this.reportState()?.period ?? '',
+        periodLabel: this.periodLabel(),
+        careers: this.filters().careers.map(option => option.value).join(','),
       },
     });
   }

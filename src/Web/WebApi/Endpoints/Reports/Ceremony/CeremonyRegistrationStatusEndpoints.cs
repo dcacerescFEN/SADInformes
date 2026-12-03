@@ -1,7 +1,9 @@
 using Application.Common.Interfaces;
 using Application.Common.Mediator;
 using Application.Reports.Ceremony.RegistrationStatus.Queries.GetCeremonyRegistrationFilters;
+using Application.Reports.Ceremony.RegistrationStatus.Commands.AddCeremonyStudent;
 using Application.Reports.Ceremony.RegistrationStatus.Commands.UpdateCeremonyRegistration;
+using Application.Reports.Ceremony.RegistrationStatus.Queries.GetCeremonyStudents;
 using Application.Reports.Ceremony.RegistrationStatus.Queries.GetCeremonyRegistrationStatus;
 using Domain.Constants;
 using Microsoft.Data.SqlClient;
@@ -20,6 +22,10 @@ public sealed class CeremonyRegistrationStatusEndpoints : IEndpoint
         group.MapGet("/filters", Filters).WithSummary("Filtros de inscripción a la ceremonia");
         group.MapGet("/report", Report).WithSummary("Estado de inscripción a la ceremonia");
         group.MapGet("/export", Export).WithSummary("Estado de inscripción a la ceremonia en Excel");
+        group.MapGet("/students", Students).WithSummary("Alumnos disponibles para agregar a la ceremonia");
+        group.MapPost("/students", AddStudent)
+            .RequireAuthorization(Permission.REPORT_EDIT_CEREMONY)
+            .WithSummary("Agrega un alumno a la ceremonia");
         group.MapPost("/update", Update)
             .RequireAuthorization(Permission.REPORT_EDIT_CEREMONY)
             .WithSummary("Actualiza el estado de inscripción a la ceremonia");
@@ -42,6 +48,34 @@ public sealed class CeremonyRegistrationStatusEndpoints : IEndpoint
         {
             return Results.Ok(await sender.Send(
                 new GetCeremonyRegistrationStatus(period, careers, state), ct));
+        }
+        catch (ArgumentException error) { return Invalid(error.Message); }
+        catch (Exception error) when (IsUnavailable(error)) { return Unavailable(); }
+    }
+
+    private static async Task<IResult> Students(
+        string? period, string? promotion, string? career, string? text,
+        IRequestDispatcher sender, HttpContext context, CancellationToken ct)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        try
+        {
+            return Results.Ok(await sender.Send(
+                new GetCeremonyStudents(period, promotion, career, text), ct));
+        }
+        catch (ArgumentException error) { return Invalid(error.Message); }
+        catch (Exception error) when (IsUnavailable(error)) { return Unavailable(); }
+    }
+
+    private static async Task<IResult> AddStudent(
+        AddCeremonyStudentRequestDTO request, IRequestDispatcher sender,
+        IAuthService auth, CancellationToken ct)
+    {
+        try
+        {
+            return Results.Ok(await sender.Send(new AddCeremonyStudent(
+                request.Period, request.Promotion, request.Career, request.StudentCode,
+                request.Text, auth.AuditUserName ?? ""), ct));
         }
         catch (ArgumentException error) { return Invalid(error.Message); }
         catch (Exception error) when (IsUnavailable(error)) { return Unavailable(); }

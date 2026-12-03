@@ -56,9 +56,14 @@ const NO_PERMISSION = 'No tiene permiso para editar la ceremonia.';
             </div>
             <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
               <button type="button" class="btn btn-clear" data-action="cancel"
-                [disabled]="saving()" (click)="back()">Cancelar</button>
+                [disabled]="saving()" (click)="back()">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancelar
+              </button>
               <button type="submit" class="btn btn-create" data-action="save"
-                [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar' }}</button>
+                [disabled]="saving()">
+                <i class="bi bi-save me-1" aria-hidden="true"></i>
+                {{ saving() ? 'Guardando…' : 'Guardar' }}
+              </button>
             </div>
           </form>
         </div>

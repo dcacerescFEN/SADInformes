@@ -248,4 +248,32 @@ public partial class SadContextProcedures
         }
 
 
+
+    public virtual async Task<List<SpRecCeremoniaTitulacionAlumnosDisponiblesResult>?>
+        SpRec_CeremoniaTitulacionAlumnosDisponiblesAsync(
+            string? periodoPromocion, string? periodoCeremonia, string? tipo_Alumno,
+            string? mencion, string? textoBusqueda, OutputParameter<int>? returnValue = null,
+            CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = System.Data.ParameterDirection.Output,
+            SqlDbType = System.Data.SqlDbType.Int,
+        };
+        var parameters = new object[]
+        {
+            parameterreturnValue,
+            new SqlParameter { ParameterName = "PeriodoPromocion", Size = 5, Value = periodoPromocion ?? (object)DBNull.Value, SqlDbType = System.Data.SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "PeriodoCeremonia", Size = 5, Value = periodoCeremonia ?? (object)DBNull.Value, SqlDbType = System.Data.SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Tipo_Alumno", Size = 10, Value = tipo_Alumno ?? (object)DBNull.Value, SqlDbType = System.Data.SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Mencion", Size = 10, Value = mencion ?? (object)DBNull.Value, SqlDbType = System.Data.SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "TextoBusqueda", Size = 1000, Value = textoBusqueda ?? (object)DBNull.Value, SqlDbType = System.Data.SqlDbType.VarChar },
+        };
+        var result = await context.SqlQueryAsync<SpRecCeremoniaTitulacionAlumnosDisponiblesResult>(
+            "EXEC @returnValue = [dbo].[spRec_CeremoniaTitulacionAlumnosDisponibles] @PeriodoPromocion = @PeriodoPromocion, @PeriodoCeremonia = @PeriodoCeremonia, @Tipo_Alumno = @Tipo_Alumno, @Mencion = @Mencion, @TextoBusqueda = @TextoBusqueda",
+            parameters, cancellationToken ?? default, commandTimeoutSeconds: 120);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
 }

@@ -24,3 +24,11 @@ L4. Ajuste visual: badges de estado con colores distintos, mismo badge en la col
 L5. Se agregó columna Acciones al inicio con edición de estado y Numero Actualizado; POST /update usa spMod_CeremoniaTitulacionAlumno conservando los demás campos. Permiso REPORT_EDIT_CEREMONY. Backend 789/789, Angular 592/592.
 
 L6. La edición se movió a ruta separada /ceremony/registration-status/edit, igual que Comité de Permanencia; la columna Acciones navega con los datos de la fila. Angular 594/594.
+
+L7. Se agregó Agregar alumno: panel de búsqueda por promoción/carrera/texto, GET/POST /students y alta PENDIENTE con permiso REPORT_EDIT_CEREMONY. Backend 789/789, Angular 595/595.
+
+L8. Agregar alumno se movió a ruta separada /ceremony/registration-status/add; el botón está junto a Exportar. Se verificó el SP real de candidatos con SQL Server (10 filas) y el mapeo EF de Promedio decimal.
+
+L9. Agregar alumno: carrera Todos|NA, filtros con título y lupa; se excluyen alumnos ya presentes en el período de ceremonia.
+
+L10. Agregar alumno excluye a cualquier alumno con registro previo de ceremonia (cualquier período/estado), evitando que reaparezca al cambiar el período.
