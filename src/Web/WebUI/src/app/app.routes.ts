@@ -163,6 +163,12 @@ export const routes: Routes = [
       .then((module) => module.CeremonyRegistrationSummary),
   },
   {
+    path: 'ceremony/part-time-professors',
+    canActivate: [authGuard],
+    loadComponent: () => import('./ceremony/part-time-professors/part-time-professors')
+      .then((module) => module.PartTimeProfessors),
+  },
+  {
     path: 'requests/print-detail',
     canActivate: [authGuard],
     loadComponent: () => import('./requests/print-detail/print-detail')

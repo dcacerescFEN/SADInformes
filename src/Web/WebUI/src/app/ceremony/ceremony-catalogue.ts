@@ -17,4 +17,12 @@ export const CEREMONY_REPORTS: readonly PostgraduateReport[] = [
     available: true,
     permission: 'REPORT_VIEW_CEREMONY',
   },
+  {
+    slug: 'part-time-professors',
+    title: 'Profesores Part-Time',
+    description: 'Listado de profesores part-time registrados en el SAD.',
+    legacyPath: 'Informes/Ceremonia/ProfesoresPartTime.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_CEREMONY',
+  },
 ];

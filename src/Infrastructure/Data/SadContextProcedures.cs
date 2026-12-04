@@ -2669,4 +2669,20 @@ public virtual async Task<List<SpRecCeremoniaTitulacionEstadoAlumnosResult>?>
         returnValue?.SetValue(parameterreturnValue.Value);
         return result;
     }
+
+    public virtual async Task<List<SpRecDocentesPartTimeResult>?> SpRec_Docentes_PartTimeAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = System.Data.ParameterDirection.Output,
+            SqlDbType = SqlDbType.Int,
+        };
+        var result = await context.SqlQueryAsync<SpRecDocentesPartTimeResult>(
+            "EXEC @returnValue = [dbo].[spRec_Docentes_PartTime]", [parameterreturnValue],
+            cancellationToken ?? default, commandTimeoutSeconds: 120);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
 }

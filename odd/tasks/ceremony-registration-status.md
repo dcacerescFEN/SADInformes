@@ -36,3 +36,5 @@ L10. Agregar alumno excluye a cualquier alumno con registro previo de ceremonia 
 L11. Resumen de ceremonia implementado en /ceremony/registration-summary con período, tabla Carrera/Mención/Estado/Alumnos, total y buscador. Backend 790/790, Angular 597/597.
 
 L12. Resumen: período movido al page-title con carga automática; pie separa Total filas y Alumnos para evitar confundir 12 filas agrupadas con 388 alumnos.
+
+L13. Profesores Part-Time migrado en /ceremony/part-time-professors con buscador y export; SP fijo a 2014. Backend 790/790, Angular 598/598.

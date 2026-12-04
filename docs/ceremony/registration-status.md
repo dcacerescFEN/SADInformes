@@ -51,3 +51,10 @@ total y buscador. Usa `spRec_CeremoniaTitulacionEstadisticas` mediante
 
 El período del resumen está en el encabezado y recarga automáticamente al cambiarlo.
 El pie muestra por separado la cantidad de filas y el total de alumnos.
+
+## Profesores Part-Time
+
+`/ceremony/part-time-professors` migra `ProfesoresPartTime.aspx`: lista Rut, Nombre,
+Uname, Mail Fen y Mail Personal desde `spRec_Docentes_PartTime`, con buscador y
+exportación `Docentes_PartTime.xlsx`. Usa `REPORT_VIEW_CEREMONY`. El SP sigue
+fijando el año 2014, por lo que el informe es histórico.
