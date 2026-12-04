@@ -9,4 +9,12 @@ export const CEREMONY_REPORTS: readonly PostgraduateReport[] = [
     available: true,
     permission: 'REPORT_VIEW_CEREMONY',
   },
+  {
+    slug: 'registration-summary',
+    title: 'Resumen de Inscripción a la Ceremonia',
+    description: 'Cantidad de alumnos por carrera, mención y estado en la ceremonia.',
+    legacyPath: 'Informes/Ceremonia/InscripcionCeremoniaEstadisticas.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_CEREMONY',
+  },
 ];

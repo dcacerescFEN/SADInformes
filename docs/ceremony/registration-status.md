@@ -41,3 +41,13 @@ El botón **Agregar alumno** abre la ruta separada
 `/ceremony/registration-status/add`, con búsqueda por período de promoción, carrera (incluye **Todos**) y texto. Los alumnos que ya tienen cualquier registro en la ceremonia no se listan, aunque el registro sea de un período anterior y esté NO CONFIRMADO. Usa `GET /students` para listar titulados disponibles y
 `POST /students` para insertarlos como `PENDIENTE`, con la misma validación de
 mínimo 3 caracteres y de no duplicar período + alumno del legacy.
+
+## Resumen de ceremonia
+
+`/ceremony/registration-summary` migra `InscripcionCeremoniaEstadisticas.aspx`.
+Filtra por período y muestra carrera, mención, estado y cantidad de alumnos, con
+total y buscador. Usa `spRec_CeremoniaTitulacionEstadisticas` mediante
+`GET /api/reports/ceremony/registration-summary/report`.
+
+El período del resumen está en el encabezado y recarga automáticamente al cambiarlo.
+El pie muestra por separado la cantidad de filas y el total de alumnos.

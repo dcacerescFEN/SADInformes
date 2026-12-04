@@ -32,3 +32,7 @@ L8. Agregar alumno se movió a ruta separada /ceremony/registration-status/add; 
 L9. Agregar alumno: carrera Todos|NA, filtros con título y lupa; se excluyen alumnos ya presentes en el período de ceremonia.
 
 L10. Agregar alumno excluye a cualquier alumno con registro previo de ceremonia (cualquier período/estado), evitando que reaparezca al cambiar el período.
+
+L11. Resumen de ceremonia implementado en /ceremony/registration-summary con período, tabla Carrera/Mención/Estado/Alumnos, total y buscador. Backend 790/790, Angular 597/597.
+
+L12. Resumen: período movido al page-title con carga automática; pie separa Total filas y Alumnos para evitar confundir 12 filas agrupadas con 388 alumnos.

@@ -1,6 +1,7 @@
 using Application.Common.Interfaces;
 using Application.Reports.Ceremony.RegistrationStatus.Queries.GetCeremonyRegistrationFilters;
 using Application.Reports.Ceremony.RegistrationStatus.Queries.GetCeremonyRegistrationStatus;
+using Application.Reports.Ceremony.RegistrationSummary.Queries.GetCeremonyRegistrationSummary;
 using Domain.Common;
 using Domain.Entities.Sad.Sp;
 using Infrastructure.Data;
@@ -55,6 +56,20 @@ public sealed class CeremonyRegistrationStatusTests
         Assert.Equal(0, response.Data.Counts["SIN RESPUESTA"]);
     }
 
+    [Fact]
+    public async Task Summary_groups_students_and_totals_the_period()
+    {
+        var response = await new GetCeremonyRegistrationSummaryHandler(
+                new Procedures(), new ApiResponseService())
+            .Handle(new GetCeremonyRegistrationSummary("2024"), default);
+
+        Assert.Equal(3, response.Data.Rows.Count);
+        Assert.Equal(5, response.Data.Total);
+        Assert.Equal(("IC", "MA", "PENDIENTE", 2),
+            (response.Data.Rows[0].Career, response.Data.Rows[0].Mention,
+                response.Data.Rows[0].State, response.Data.Rows[0].Students));
+    }
+
     private sealed class Procedures : SadContextProcedures
     {
         public Procedures() : base(new SadContext(
@@ -66,6 +81,17 @@ public sealed class CeremonyRegistrationStatusTests
             OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
             Task.FromResult<List<SpRecPeriodosAcademicosResult>?>(
                 [new() { Periodo = "2024", PeriodoLargo = "2024 Primer Semestre" }]);
+
+        public override Task<List<SpRecCeremoniaTitulacionEstadisticasResult>?>
+            SpRec_CeremoniaTitulacionEstadisticasAsync(
+                string? periodo, OutputParameter<int>? returnValue = null,
+                CancellationToken? cancellationToken = default) =>
+            Task.FromResult<List<SpRecCeremoniaTitulacionEstadisticasResult>?>(
+            [
+                new() { Carrera = "IC", Mencion = "MA", Estado = "PENDIENTE", Alumnos = 2 },
+                new() { Carrera = "IC", Mencion = "ME", Estado = "CONFIRMADO", Alumnos = 1 },
+                new() { Carrera = "IICG", Mencion = "", Estado = "CONFIRMADO", Alumnos = 2 },
+            ]);
 
         public override Task<List<SpRecCeremoniaTitulacionEstadoAlumnosResult>?>
             SpRec_CeremoniaTitulacionEstadoAlumnosAsync(
