@@ -58,3 +58,12 @@ El pie muestra por separado la cantidad de filas y el total de alumnos.
 Uname, Mail Fen y Mail Personal desde `spRec_Docentes_PartTime`, con buscador y
 exportación `Docentes_PartTime.xlsx`. Usa `REPORT_VIEW_CEREMONY`. El SP sigue
 fijando el año 2014, por lo que el informe es histórico.
+
+## Flujo Expedientes de Licenciatura
+
+`/ceremony/license-files` migra `FlujosLicenciatura.aspx`. Filtra por flujo
+(Pueden Abrir Expediente, Expedientes en Proceso, Licenciaturas con Resolución),
+carrera, mención y período (incluye Todos). Usa `spRec_EstadosLicenciatura` y
+permite buscar y exportar a Excel. La columna **Solicitud Apertura** queda vacía:
+en el legacy se completaba llamando a la API externa GestionTitulación por cada
+alumno; esa integración queda pendiente.

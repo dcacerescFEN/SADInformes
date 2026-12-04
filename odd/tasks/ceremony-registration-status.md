@@ -38,3 +38,5 @@ L11. Resumen de ceremonia implementado en /ceremony/registration-summary con per
 L12. Resumen: período movido al page-title con carga automática; pie separa Total filas y Alumnos para evitar confundir 12 filas agrupadas con 388 alumnos.
 
 L13. Profesores Part-Time migrado en /ceremony/part-time-professors con buscador y export; SP fijo a 2014. Backend 790/790, Angular 598/598.
+
+L14. Flujo Expedientes de Licenciatura migrado en /ceremony/license-files con filtros, columnas dinámicas, buscador y export. Solicitud Apertura queda pendiente de la API GestionTitulación. Backend 791/791, Angular 599/599.

@@ -25,4 +25,12 @@ export const CEREMONY_REPORTS: readonly PostgraduateReport[] = [
     available: true,
     permission: 'REPORT_VIEW_CEREMONY',
   },
+  {
+    slug: 'license-files',
+    title: 'Flujo Expedientes de Licenciatura',
+    description: 'Alumnos detectados, con expediente en proceso o con licenciatura resuelta.',
+    legacyPath: 'Informes/Ceremonia/FlujosLicenciatura.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_CEREMONY',
+  },
 ];

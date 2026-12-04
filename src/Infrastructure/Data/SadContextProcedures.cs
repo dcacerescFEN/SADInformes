@@ -2685,4 +2685,25 @@ public virtual async Task<List<SpRecCeremoniaTitulacionEstadoAlumnosResult>?>
         return result;
     }
 
+
+    public virtual async Task<List<SpRecEstadosLicenciaturaResult>?> SpRec_EstadosLicenciaturaAsync(
+        string? tipoCarrera, int? expediente, string? mencion, string? periodo,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter { ParameterName = "returnValue", Direction = System.Data.ParameterDirection.Output, SqlDbType = SqlDbType.Int };
+        var parameters = new object[]
+        {
+            new SqlParameter { ParameterName = "TipoCarrera", Size = 10, Value = tipoCarrera ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Expediente", Value = expediente ?? (object)DBNull.Value, SqlDbType = SqlDbType.Int },
+            new SqlParameter { ParameterName = "Mencion", Size = 10, Value = mencion ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Periodo", Size = 10, Value = periodo ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            parameterreturnValue,
+        };
+        var result = await context.SqlQueryAsync<SpRecEstadosLicenciaturaResult>(
+            "EXEC @returnValue = [dbo].[spRec_EstadosLicenciatura] @TipoCarrera = @TipoCarrera, @Expediente = @Expediente, @Mencion = @Mencion, @Periodo = @Periodo",
+            parameters, cancellationToken ?? default, commandTimeoutSeconds: 300);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
 }

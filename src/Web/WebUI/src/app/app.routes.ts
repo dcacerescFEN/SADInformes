@@ -169,6 +169,12 @@ export const routes: Routes = [
       .then((module) => module.PartTimeProfessors),
   },
   {
+    path: 'ceremony/license-files',
+    canActivate: [authGuard],
+    loadComponent: () => import('./ceremony/license-files/license-files')
+      .then((module) => module.LicenseFiles),
+  },
+  {
     path: 'requests/print-detail',
     canActivate: [authGuard],
     loadComponent: () => import('./requests/print-detail/print-detail')

@@ -2,6 +2,7 @@ using Application.Common.Interfaces;
 using Application.Reports.Ceremony.RegistrationStatus.Queries.GetCeremonyRegistrationFilters;
 using Application.Reports.Ceremony.RegistrationStatus.Queries.GetCeremonyRegistrationStatus;
 using Application.Reports.Ceremony.RegistrationSummary.Queries.GetCeremonyRegistrationSummary;
+using Application.Reports.Ceremony.LicenseFiles.Queries.GetLicenseFiles;
 using Domain.Common;
 using Domain.Entities.Sad.Sp;
 using Infrastructure.Data;
@@ -70,6 +71,19 @@ public sealed class CeremonyRegistrationStatusTests
                 response.Data.Rows[0].State, response.Data.Rows[0].Students));
     }
 
+    [Fact]
+    public async Task License_files_map_the_sp_and_dates()
+    {
+        var response = await new GetLicenseFilesHandler(
+                new Procedures(), new ApiResponseService())
+            .Handle(new GetLicenseFiles(2, "IC", "MA", "99999"), default);
+
+        Assert.Equal(1, response.Data.Rows.Count);
+        Assert.Equal(("A1", "ANA PEREZ", "01-02-2024"),
+            (response.Data.Rows[0].StudentCode, response.Data.Rows[0].Name,
+                response.Data.Rows[0].DetectionDate));
+    }
+
     private sealed class Procedures : SadContextProcedures
     {
         public Procedures() : base(new SadContext(
@@ -81,6 +95,18 @@ public sealed class CeremonyRegistrationStatusTests
             OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
             Task.FromResult<List<SpRecPeriodosAcademicosResult>?>(
                 [new() { Periodo = "2024", PeriodoLargo = "2024 Primer Semestre" }]);
+
+        public override Task<List<SpRecEstadosLicenciaturaResult>?>
+            SpRec_EstadosLicenciaturaAsync(string? tipoCarrera, int? expediente, string? mencion,
+                string? periodo, OutputParameter<int>? returnValue = null,
+                CancellationToken? cancellationToken = default) =>
+            Task.FromResult<List<SpRecEstadosLicenciaturaResult>?>(
+            [
+                new() { Cod_Alumno = "A1", Cod_Persona = "1-9", Nombre = "ANA PEREZ",
+                    Tipo_Alumno = "IC", Decreto = "D1", Cod_Mencion = "MA",
+                    FechaDeteccion = new DateTime(2024, 2, 1), Nota = 5.5m,
+                    FechaAperturaExpediente = new DateTime(2024, 3, 1) },
+            ]);
 
         public override Task<List<SpRecCeremoniaTitulacionEstadisticasResult>?>
             SpRec_CeremoniaTitulacionEstadisticasAsync(
