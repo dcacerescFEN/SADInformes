@@ -175,6 +175,12 @@ export const routes: Routes = [
       .then((module) => module.LicenseFiles),
   },
   {
+    path: 'ceremony/title-files',
+    canActivate: [authGuard],
+    loadComponent: () => import('./ceremony/title-files/title-files')
+      .then((module) => module.TitleFiles),
+  },
+  {
     path: 'requests/print-detail',
     canActivate: [authGuard],
     loadComponent: () => import('./requests/print-detail/print-detail')

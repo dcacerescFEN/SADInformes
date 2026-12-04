@@ -3,6 +3,7 @@ using Application.Reports.Ceremony.RegistrationStatus.Queries.GetCeremonyRegistr
 using Application.Reports.Ceremony.RegistrationStatus.Queries.GetCeremonyRegistrationStatus;
 using Application.Reports.Ceremony.RegistrationSummary.Queries.GetCeremonyRegistrationSummary;
 using Application.Reports.Ceremony.LicenseFiles.Queries.GetLicenseFiles;
+using Application.Reports.Ceremony.TitleFiles.Queries.GetTitleFiles;
 using Domain.Common;
 using Domain.Entities.Sad.Sp;
 using Infrastructure.Data;
@@ -84,6 +85,20 @@ public sealed class CeremonyRegistrationStatusTests
                 response.Data.Rows[0].DetectionDate));
     }
 
+    [Fact]
+    public async Task Title_files_map_ceremony_and_title_promotion()
+    {
+        var response = await new GetTitleFilesHandler(
+                new Procedures(), new ApiResponseService())
+            .Handle(new GetTitleFiles(3, "TODAS", "TODAS", "99999"), default);
+
+        Assert.Single(response.Data.Rows);
+        Assert.Equal(("A1", "ANA PEREZ", "2024B", "2024", "CONFIRMADO"),
+            (response.Data.Rows[0].StudentCode, response.Data.Rows[0].Name,
+                response.Data.Rows[0].TitlePromotion, response.Data.Rows[0].CeremonyPeriod,
+                response.Data.Rows[0].CeremonyState));
+    }
+
     private sealed class Procedures : SadContextProcedures
     {
         public Procedures() : base(new SadContext(
@@ -95,6 +110,19 @@ public sealed class CeremonyRegistrationStatusTests
             OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
             Task.FromResult<List<SpRecPeriodosAcademicosResult>?>(
                 [new() { Periodo = "2024", PeriodoLargo = "2024 Primer Semestre" }]);
+
+        public override Task<List<SpRecEstadosTituloResult>?>
+            SpRec_EstadosTituloAsync(string? tipoCarrera, int? expediente, string? mencion,
+                string? periodo, OutputParameter<int>? returnValue = null,
+                CancellationToken? cancellationToken = default) =>
+            Task.FromResult<List<SpRecEstadosTituloResult>?>(
+            [
+                new() { Cod_Alumno = "A1", Cod_Persona = "1-9", Nombre = "ANA PEREZ",
+                    Tipo_Alumno = "IC", Decreto = "D1", Cod_Mencion = "MA",
+                    FechaDeteccion = new DateTime(2024, 2, 1), PromocionCursos = "2024",
+                    PromocionTitulo = "2024B", Nota = "5,5", PeriodoCeremonia = "2024",
+                    EstadoCeremonia = "CONFIRMADO", PeriodoExamen = "2024" },
+            ]);
 
         public override Task<List<SpRecEstadosLicenciaturaResult>?>
             SpRec_EstadosLicenciaturaAsync(string? tipoCarrera, int? expediente, string? mencion,

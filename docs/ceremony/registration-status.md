@@ -67,3 +67,10 @@ carrera, mención y período (incluye Todos). Usa `spRec_EstadosLicenciatura` y
 permite buscar y exportar a Excel. La columna **Solicitud Apertura** queda vacía:
 en el legacy se completaba llamando a la API externa GestionTitulación por cada
 alumno; esa integración queda pendiente.
+
+## Flujo Expedientes de Título
+
+`/ceremony/title-files` migra `FlujosTitulo.aspx`. Filtra por flujo, carrera,
+mención y período; muestra detección de título, promociones, nota, apertura,
+resolución y ceremonia, con buscador y exportación. Usa `spRec_EstadosTitulo`.
+La columna **Solicitud Apertura** sigue pendiente de la API GestionTitulación.

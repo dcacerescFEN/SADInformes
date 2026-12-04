@@ -33,4 +33,12 @@ export const CEREMONY_REPORTS: readonly PostgraduateReport[] = [
     available: true,
     permission: 'REPORT_VIEW_CEREMONY',
   },
+  {
+    slug: 'title-files',
+    title: 'Flujo Expedientes de Título',
+    description: 'Alumnos detectados, con expediente en proceso o titulados.',
+    legacyPath: 'Informes/Ceremonia/FlujosTitulo.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_CEREMONY',
+  },
 ];
