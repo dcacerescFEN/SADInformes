@@ -23,7 +23,7 @@ describe('Catálogo de Otros', () => {
 
   it('incluye el informe en las opciones que el sidebar conoce', () => {
     expect(migrateFavoriteSlugs(OTHER_REPORTS.map(report => report.slug)))
-      .toEqual(['pending-grades', 'selective-student-lists', 'honor-roll']);
+      .toEqual(['pending-grades', 'selective-student-lists', 'graduate-survey-statistics', 'honor-roll']);
   });
 
   it('publica Alumnos con Notas Pendientes con los permisos del informe, la sección y el módulo', async () => {

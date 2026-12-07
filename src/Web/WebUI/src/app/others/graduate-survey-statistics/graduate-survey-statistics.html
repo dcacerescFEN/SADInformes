@@ -1,0 +1,99 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-bar-chart" aria-hidden="true"></i> Estadísticas Encuesta de Egresados
+    </h1>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+    <div class="row g-3" [formGroup]="scope">
+      <div class="col-lg-4 col-md-6">
+        <div class="ng-select-container-custom">
+          <label class="floating-label" for="graduate-survey-period">Período</label>
+          <ng-select labelForId="graduate-survey-period" formControlName="period"
+            [items]="filters()?.periods ?? []" bindLabel="text" bindValue="value"
+            [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <div class="ng-select-container-custom">
+          <label class="floating-label" for="graduate-survey-career">Carrera</label>
+          <ng-select labelForId="graduate-survey-career" formControlName="career"
+            [items]="filters()?.careers ?? []"
+            [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando filtros…</p> }
+  @if (filterError()) { <div class="alert alert-warning" role="alert">{{ filterError() }}</div> }
+
+  @if (loadingSample() || sample() || sampleError()) {
+    <section class="form-section mb-3">
+      <h2 class="section-title">Muestra</h2>
+      @if (loadingSample()) { <p role="status">Cargando muestra…</p> }
+      @if (sampleError()) { <p role="alert">{{ sampleError() }}</p> }
+      @if (sample(); as result) {
+        @if (result.rows.length) {
+          <div class="table-responsive">
+            <table class="table table-striped align-middle app-table mb-0" aria-label="Muestra de la encuesta">
+              <thead class="table-light">
+                <tr><th scope="col">Tipo</th><th scope="col">Muestra</th><th scope="col">Incompletas</th><th scope="col">Contestadas</th></tr>
+              </thead>
+              <tbody>
+                @for (row of result.rows; track row) {
+                  <tr><td>{{ row.type }}</td><td>{{ row.sample }}</td><td>{{ row.incomplete }}</td><td>{{ row.completed }}</td></tr>
+                }
+              </tbody>
+              <tfoot class="table-light">
+                <tr><th scope="row">Total</th><td>{{ result.totals.sample }}</td><td>{{ result.totals.incomplete }}</td><td>{{ result.totals.completed }}</td></tr>
+              </tfoot>
+            </table>
+          </div>
+        } @else {
+          <p class="mb-0" role="status">No hay una muestra para el período y la carrera seleccionados.</p>
+        }
+      }
+    </section>
+  }
+
+  @if (filters()?.periods?.length) {
+    <section class="form-section">
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-lg-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="graduate-survey-section">Sección</label>
+            <ng-select labelForId="graduate-survey-section" [formControl]="sectionControl"
+              [items]="filters()?.sections ?? []" bindLabel="name" bindValue="key" groupBy="group"
+              [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+          </div>
+        </div>
+        @if (tables(); as results) {
+          @if (results.some(hasRows)) {
+            <div class="col d-flex justify-content-end">
+              <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+            </div>
+          }
+        }
+      </div>
+
+      @if (loadingSection()) { <p role="status">Cargando sección…</p> }
+      @if (sectionError()) { <p role="alert">{{ sectionError() }}</p> }
+      @if (tables(); as results) {
+        @for (table of results; track table) {
+          <div class="mb-3">
+            @if (table.title) { <h3 class="fs-6 fw-semibold">{{ table.title }}</h3> }
+            @if (table.rows.length) {
+              <app-table [data]="table.rows" [columns]="table.columns" [searchTerm]="searchTerm()"
+                [showRowNumber]="false" [pageSize]="10" />
+            } @else {
+              <p role="status">No hay respuestas para esta sección.</p>
+            }
+          </div>
+        }
+      }
+    </section>
+  }
+</div>

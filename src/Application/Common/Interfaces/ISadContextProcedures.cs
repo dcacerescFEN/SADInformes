@@ -6,6 +6,37 @@ namespace Application.Common.Interfaces;
 /// <summary>Procedimientos del SAD consumidos por los informes, al estilo de SADAlumnos.</summary>
 public partial interface ISadContextProcedures
 {
+    Task<List<SpRecGraduateSurveyPeriodResult>?> SpRec_EncuestaEgresados_PeriodosAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecGraduateSurveySampleResult>?> SpRec_EncuestaEgresados_EstadisticasAsync(
+        string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecGraduateSurveyRatingResult>?> ReadGraduateSurveyRatingsAsync(
+        GraduateSurveyRating rating, string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecGraduateSurveyRankingResult>?> ReadGraduateSurveyRankingAsync(
+        GraduateSurveyRanking ranking, string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecGraduateSurveyDissatisfactionResult>?> SpRec_EncuestaEgresadosEstadisticasPregunta4Async(
+        string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecGraduateSurveyStudyPlanResult>?> ReadGraduateSurveyStudyPlanAsync(
+        bool remove, string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecGraduateSurveyCommunicationResult>?> SpRec_EncuestaEgresadosEstadisticasPregunta13Async(
+        string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecGraduateSurveyCommentResult>?> SpRec_EncuestaEgresadosEstadisticasPregunta18Async(
+        string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
     Task<List<SpRecSituacionesAcademicasXTipoAlumnoResult>?> SpRec_SituacionesAcademicasXTipoAlumnoAsync(
         string? tipoAlumno, string? incluirTodos,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);

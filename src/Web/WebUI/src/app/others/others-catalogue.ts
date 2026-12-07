@@ -20,6 +20,15 @@ export const OTHER_REPORTS: readonly PostgraduateReport[] = [
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
   },
   {
+    slug: 'graduate-survey-statistics',
+    title: 'Estadísticas Encuesta de Egresados',
+    description: 'Muestra y resultados de la encuesta de egresados por período y carrera.',
+    legacyPath: 'Informes/EncuestaEgresados/Estadisticas.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_GRADUATE_SURVEY_STATISTICS',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
+  },
+  {
     slug: 'honor-roll',
     title: 'Cuadro de Honor',
     description: 'Alumnos destacados por carrera y año de ingreso, con su promedio y percentil hasta el período consultado.',

@@ -50,6 +50,7 @@ public static class Permission
     public const string REPORT_VIEW_HONOR_ROLL = "REPORT_VIEW_HONOR_ROLL";
 
     public const string REPORT_VIEW_PENDING_GRADES = "REPORT_VIEW_PENDING_GRADES";
+    public const string REPORT_VIEW_GRADUATE_SURVEY_STATISTICS = "REPORT_VIEW_GRADUATE_SURVEY_STATISTICS";
     public const string REPORT_VIEW_SELECTIVE_STUDENT_LISTS = "REPORT_VIEW_SELECTIVE_STUDENT_LISTS";
 
     /// <summary>

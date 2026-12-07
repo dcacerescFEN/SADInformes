@@ -1149,6 +1149,97 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return result;
     }
 
+    public virtual Task<List<SpRecGraduateSurveyPeriodResult>?> SpRec_EncuestaEgresados_PeriodosAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
+        ReadGraduateSurveyAsync<SpRecGraduateSurveyPeriodResult>(
+            "[dbo].[spRec_EncuestaEgresados_Periodos]", null, null, returnValue, cancellationToken, withFilters: false);
+
+    public virtual Task<List<SpRecGraduateSurveySampleResult>?> SpRec_EncuestaEgresados_EstadisticasAsync(
+        string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
+        ReadGraduateSurveyAsync<SpRecGraduateSurveySampleResult>(
+            "[dbo].[spRec_EncuestaEgresados_Estadisticas]", periodo, tipoAlumno, returnValue, cancellationToken);
+
+    public virtual Task<List<SpRecGraduateSurveyRatingResult>?> ReadGraduateSurveyRatingsAsync(
+        GraduateSurveyRating rating, string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var procedure = rating switch
+        {
+            GraduateSurveyRating.TeachingAbility => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta1]",
+            GraduateSurveyRating.AcademicQualifications => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta2]",
+            GraduateSurveyRating.PartTimeTeachers => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta3]",
+            GraduateSurveyRating.TeachingAssistants => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta6]",
+            GraduateSurveyRating.EconomicsAssistants => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta6ME]",
+            GraduateSurveyRating.AdministrationAssistants => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta6MA]",
+            GraduateSurveyRating.Faculty => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta8]",
+            GraduateSurveyRating.Infrastructure => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta9]",
+            GraduateSurveyRating.Education => "[dbo].[spRec_EncuestaEgresadosEstadisticasPreguntaGenerales]",
+            GraduateSurveyRating.Tools => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta12]",
+            GraduateSurveyRating.Comparisons => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta14]",
+            _ => throw new ArgumentOutOfRangeException(nameof(rating)),
+        };
+        return ReadGraduateSurveyAsync<SpRecGraduateSurveyRatingResult>(procedure, periodo, tipoAlumno, returnValue, cancellationToken);
+    }
+
+    public virtual Task<List<SpRecGraduateSurveyRankingResult>?> ReadGraduateSurveyRankingAsync(
+        GraduateSurveyRanking ranking, string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var procedure = ranking switch
+        {
+            GraduateSurveyRanking.Theory => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta5_G1_Conocimientos]",
+            GraduateSurveyRanking.ProfessionalPractice => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta5_G2_Conocimientos]",
+            GraduateSurveyRanking.Teaching => "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta5_G3_Conocimientos]",
+            _ => throw new ArgumentOutOfRangeException(nameof(ranking)),
+        };
+        return ReadGraduateSurveyAsync<SpRecGraduateSurveyRankingResult>(procedure, periodo, tipoAlumno, returnValue, cancellationToken);
+    }
+
+    public virtual Task<List<SpRecGraduateSurveyDissatisfactionResult>?> SpRec_EncuestaEgresadosEstadisticasPregunta4Async(
+        string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
+        ReadGraduateSurveyAsync<SpRecGraduateSurveyDissatisfactionResult>(
+            "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta4]", periodo, tipoAlumno, returnValue, cancellationToken);
+
+    public virtual Task<List<SpRecGraduateSurveyStudyPlanResult>?> ReadGraduateSurveyStudyPlanAsync(
+        bool remove, string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
+        ReadGraduateSurveyAsync<SpRecGraduateSurveyStudyPlanResult>(
+            remove ? "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta7_Elimina]"
+                : "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta7]", periodo, tipoAlumno, returnValue, cancellationToken);
+
+    public virtual Task<List<SpRecGraduateSurveyCommunicationResult>?> SpRec_EncuestaEgresadosEstadisticasPregunta13Async(
+        string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
+        ReadGraduateSurveyAsync<SpRecGraduateSurveyCommunicationResult>(
+            "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta13]", periodo, tipoAlumno, returnValue, cancellationToken);
+
+    public virtual Task<List<SpRecGraduateSurveyCommentResult>?> SpRec_EncuestaEgresadosEstadisticasPregunta18Async(
+        string? periodo, string? tipoAlumno,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
+        ReadGraduateSurveyAsync<SpRecGraduateSurveyCommentResult>(
+            "[dbo].[spRec_EncuestaEgresadosEstadisticasPregunta18]", periodo, tipoAlumno, returnValue, cancellationToken);
+
+    private async Task<List<T>?> ReadGraduateSurveyAsync<T>(
+        string procedure, string? periodo, string? tipoAlumno, OutputParameter<int>? returnValue,
+        CancellationToken? cancellationToken, bool withFilters = true) where T : class
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        object[] parameters = withFilters
+            ? [
+                resultParameter,
+                new SqlParameter("Periodo", SqlDbType.VarChar, 5) { Value = periodo ?? (object)DBNull.Value },
+                new SqlParameter("Tipo_Alumno", SqlDbType.VarChar, 30) { Value = tipoAlumno ?? (object)DBNull.Value },
+            ]
+            : [resultParameter];
+        var arguments = withFilters ? " @Periodo = @Periodo, @Tipo_Alumno = @Tipo_Alumno" : "";
+        var rows = await context.SqlQueryAsync<T>(
+            $"EXEC @returnValue = {procedure}{arguments}", parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecSituacionesAcademicasXTipoAlumnoResult>?> SpRec_SituacionesAcademicasXTipoAlumnoAsync(
         string? tipoAlumno, string? incluirTodos,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)

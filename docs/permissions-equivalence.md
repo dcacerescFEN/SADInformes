@@ -39,6 +39,7 @@ roles ni asignaciones**.
 | `solo informes` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Solo ocultaba botones del encabezado; el nuevo shell no los tiene. |
 | `informes acreditación` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Era un requisito adicional en varias páginas de Postgrado. |
 | `cuadro de honor` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | En Postgrado era requisito adicional de rankings; allí lo cubre el permiso del informe (`PERMISSION_REPORT_VIEW_POSTGRADUATE`). En Pregrado lo reemplaza `PERMISSION_REPORT_VIEW_HONOR_ROLL`. |
+| `encuesta egresados` (Otros · Estadísticas Encuesta de Egresados) | `PERMISSION_REPORT_VIEW_GRADUATE_SURVEY_STATISTICS` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `ver Postgrado` + `encuesta egresados` (Estadísticas encuesta salida) | `PERMISSION_REPORT_VIEW_POSTGRADUATE` | Implementado; requiere asignación en Keycloak |
 | `reporte proximas licenciaturas` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Solo controlaba la visibilidad del enlace. |
 | `INFORMES - MANTENEDORES POSTGRADO` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | El acceso real lo define cada sistema externo. |
