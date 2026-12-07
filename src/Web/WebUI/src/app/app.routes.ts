@@ -4,7 +4,7 @@ import { POSTGRADUATE_REPORTS } from './postgraduate/postgraduate-catalogue';
 import { ACADEMIC_ENROLLMENT_REPORTS } from './academic-enrollment/academic-enrollment-catalogue';
 import { REQUESTS_REPORTS } from './requests/requests-catalogue';
 import {
-  PROFESSOR_ATTENDANCE_REPORT, ROOM_USAGE_REPORT, TEACHING_LOAD_REPORT,
+  CLASS_ATTENDANCE_REPORT, PROFESSOR_ATTENDANCE_REPORT, ROOM_USAGE_REPORT, TEACHING_LOAD_REPORT,
 } from './teaching-management/teaching-management-catalogue';
 
 export const routes: Routes = [
@@ -295,6 +295,13 @@ export const routes: Routes = [
     data: { report: TEACHING_LOAD_REPORT },
     loadComponent: () => import('./teaching-management/teaching-load/teaching-load')
       .then((module) => module.TeachingLoad),
+  },
+  {
+    path: 'teaching-management/' + CLASS_ATTENDANCE_REPORT.slug,
+    canActivate: [authGuard],
+    data: { report: CLASS_ATTENDANCE_REPORT },
+    loadComponent: () => import('./teaching-management/class-attendance/class-attendance')
+      .then((module) => module.ClassAttendance),
   },
   { path: '**', redirectTo: '/academic-enrollment/electives-without-common-plan' },
 ];

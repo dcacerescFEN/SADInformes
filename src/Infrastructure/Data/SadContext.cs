@@ -38,6 +38,69 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<ComitePermanenciaObservacion> ComitePermanenciaObservaciones => Set<ComitePermanenciaObservacion>();
     public DbSet<ComitePermanenciaResolucion> ComitePermanenciaResoluciones => Set<ComitePermanenciaResolucion>();
     public DbSet<CeremoniaTitulacionAlumno> CeremoniasTitulacionAlumnos => Set<CeremoniaTitulacionAlumno>();
+    public DbSet<Actividade> Actividades => Set<Actividade>();
+    public DbSet<Sala> Salas => Set<Sala>();
+    public DbSet<Sector> Sectores => Set<Sector>();
+    public DbSet<UnidadesResponsablesCurso> UnidadesResponsablesCursos => Set<UnidadesResponsablesCurso>();
+    public DbSet<AsistenciaClase> AsistenciaClases => Set<AsistenciaClase>();
+    public DbSet<AsistenciaClasesAuditorium> AsistenciaClasesAuditoria => Set<AsistenciaClasesAuditorium>();
+
+    private static void ConfigureClassAttendanceMappings(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Curso>().Property(row => row.Coordinacion).HasMaxLength(10).IsUnicode(false);
+        modelBuilder.Entity<Curso>().Property(row => row.Termino).HasColumnType("datetime");
+        modelBuilder.Entity<Actividade>(entity =>
+        {
+            entity.ToTable("Actividades", "dbo");
+            entity.HasKey(row => row.Id);
+            entity.Property(row => row.Tipo).HasMaxLength(30).IsUnicode(false);
+            entity.Property(row => row.Desde).HasColumnType("datetime");
+            entity.Property(row => row.Hasta).HasColumnType("datetime");
+            entity.Property(row => row.Periodo).HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.CodCatedra).HasColumnName("Cod_Catedra").HasMaxLength(30).IsUnicode(false);
+            entity.Property(row => row.CodSeccion).HasColumnName("Cod_Seccion").HasMaxLength(2).IsUnicode(false);
+        });
+        modelBuilder.Entity<Sala>(entity =>
+        {
+            entity.ToTable("Salas", "dbo");
+            entity.HasKey(row => row.CodSala);
+            entity.Property(row => row.CodSala).HasColumnName("Cod_Sala").HasMaxLength(15).IsUnicode(false);
+            entity.Property(row => row.Sector).HasMaxLength(50).IsUnicode(false);
+        });
+        modelBuilder.Entity<Sector>(entity =>
+        {
+            entity.ToTable("Sector", "dbo");
+            entity.HasKey(row => row.IdSector);
+            entity.Property(row => row.CodSector).HasMaxLength(50).IsUnicode(false);
+            entity.Property(row => row.NombreSector).HasMaxLength(300).IsUnicode(false);
+        });
+        modelBuilder.Entity<UnidadesResponsablesCurso>(entity =>
+        {
+            entity.ToTable("UnidadesResponsablesCursos", "dbo");
+            entity.HasKey(row => row.Coordinacion);
+            entity.Property(row => row.Coordinacion).HasMaxLength(10).IsUnicode(false);
+            entity.Property(row => row.Escuela).HasMaxLength(100).IsUnicode(false);
+        });
+        modelBuilder.Entity<AsistenciaClase>(entity =>
+        {
+            entity.ToTable("AsistenciaClases", "dbo");
+            entity.HasKey(row => row.IdActividad);
+            entity.Property(row => row.IdActividad).HasColumnName("Id_Actividad").ValueGeneratedNever();
+            entity.Property(row => row.Observaciones).HasMaxLength(500).IsUnicode(false);
+            entity.Property(row => row.Usuario).HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.Fecha).HasColumnType("datetime");
+        });
+        modelBuilder.Entity<AsistenciaClasesAuditorium>(entity =>
+        {
+            entity.ToTable("AsistenciaClases_Auditoria", "dbo", table => table.ExcludeFromMigrations());
+            // Tracking identity for inserts in this batch. The legacy table has no primary key.
+            entity.HasKey(row => new { row.IdActividad, row.Fecha });
+            entity.Property(row => row.IdActividad).HasColumnName("Id_Actividad").ValueGeneratedNever();
+            entity.Property(row => row.Fecha).HasColumnType("datetime").ValueGeneratedNever();
+            entity.Property(row => row.Observaciones).HasMaxLength(500).IsUnicode(false);
+            entity.Property(row => row.Usuario).HasMaxLength(20).IsUnicode(false);
+        });
+    }
 
     /// <summary>Starts a transaction on the connection also used by typed procedures.</summary>
     public virtual async Task<IDbContextTransaction> BeginTransactionAsync(
@@ -60,6 +123,8 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        ConfigureFunctions(modelBuilder);
+        ConfigureClassAttendanceMappings(modelBuilder);
         modelBuilder.Entity<PostgradoAyudanteSigmaSinHistorial>(entity =>
         {
             entity.ToView("POSTGRADO_Ayudantes_Sigma_SinHistorial", "dbo");

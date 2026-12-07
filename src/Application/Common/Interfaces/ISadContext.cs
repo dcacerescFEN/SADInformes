@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Application.Common.Interfaces;
 
-public partial interface ISadContext
+public partial interface ISadContext : ISadContextFunctions
 {
     DbSet<AudiPostgradoAlumnosGuia> AudiPostgradoAlumnosGuia { get; }
     DbSet<AudiEstadoPostgradoAlumnosGuia> AudiEstadoPostgradoAlumnosGuia { get; }
@@ -32,6 +32,12 @@ public partial interface ISadContext
     DbSet<ComitePermanenciaObservacion> ComitePermanenciaObservaciones { get; }
     DbSet<ComitePermanenciaResolucion> ComitePermanenciaResoluciones { get; }
     DbSet<CeremoniaTitulacionAlumno> CeremoniasTitulacionAlumnos { get; }
+    DbSet<Actividade> Actividades { get; }
+    DbSet<Sala> Salas { get; }
+    DbSet<Sector> Sectores { get; }
+    DbSet<UnidadesResponsablesCurso> UnidadesResponsablesCursos { get; }
+    DbSet<AsistenciaClase> AsistenciaClases { get; }
+    DbSet<AsistenciaClasesAuditorium> AsistenciaClasesAuditoria { get; }
 
 
     Task<IDbContextTransaction> BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken = default);

@@ -63,6 +63,7 @@
 }
 body {
   margin: 0;
+  overflow: hidden;
   font-family: system-ui, sans-serif;
   color: var(--layout-text);
   background: var(--layout-background);

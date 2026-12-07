@@ -27,6 +27,15 @@ export const TEACHING_LOAD_REPORT = {
   permission: 'REPORT_VIEW_TEACHING_MANAGEMENT',
 } satisfies PostgraduateReport;
 
+export const CLASS_ATTENDANCE_REPORT = {
+  slug: 'class-attendance',
+  title: 'Asistencia de Clases',
+  description: 'Registro de asistencia y observaciones por actividad.',
+  legacyPath: 'Informes/GestionDocente/AsistenciaClases.aspx',
+  available: true,
+  permission: 'REPORT_VIEW_TEACHING_MANAGEMENT',
+} satisfies PostgraduateReport;
+
 export const TEACHING_MANAGEMENT_REPORTS: readonly PostgraduateReport[] = [
-  TEACHING_LOAD_REPORT, ROOM_USAGE_REPORT, PROFESSOR_ATTENDANCE_REPORT,
+  CLASS_ATTENDANCE_REPORT, TEACHING_LOAD_REPORT, ROOM_USAGE_REPORT, PROFESSOR_ATTENDANCE_REPORT,
 ];

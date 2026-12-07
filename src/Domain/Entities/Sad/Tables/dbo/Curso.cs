@@ -10,4 +10,6 @@ public sealed class Curso
     public string? TipoAlumnoPostgrado { get; set; }
     public string? ModalidadPostgrado { get; set; }
     public string? DecretoPostgrado { get; set; }
+    public string? Coordinacion { get; set; }
+    public DateTime? Termino { get; set; }
 }

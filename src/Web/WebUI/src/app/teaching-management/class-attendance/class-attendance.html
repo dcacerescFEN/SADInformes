@@ -1,0 +1,131 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="bi bi-calendar-check" aria-hidden="true"></i> Asistencia de Clases</h1>
+      <p class="page-subtitle mb-0">Asistencia y observaciones por actividad.</p>
+    </div>
+    <button type="button" class="btn btn-create" [disabled]="total() === 0 || exporting() || loading()"
+      (click)="download()">
+      <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+      {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="filter()">
+      <div class="row g-3 align-items-end">
+        <div class="col-xl-4 col-sm-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="class-attendance-sector">Sector</label>
+            <ng-select labelForId="class-attendance-sector" class="form-select ng-select-custom"
+              [items]="sectors()" formControlName="sector" bindLabel="text" bindValue="value"
+              [clearable]="false" [searchable]="true" appendTo="body" />
+          </div>
+        </div>
+        <div class="col-xl-4 col-sm-6">
+          <div class="form-floating">
+            <input id="class-attendance-from" type="date" class="form-control" formControlName="from"
+              min="1753-01-01" placeholder="Desde" required />
+            <label for="class-attendance-from">Desde</label>
+          </div>
+        </div>
+        <div class="col-xl-4 col-sm-6">
+          <div class="form-floating">
+            <input id="class-attendance-to" type="date" class="form-control" formControlName="to"
+              min="1753-01-01" placeholder="Hasta" required />
+            <label for="class-attendance-to">Hasta</label>
+          </div>
+        </div>
+        <div class="col-xl-4 col-sm-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="class-attendance-school">Escuela</label>
+            <ng-select labelForId="class-attendance-school" class="form-select ng-select-custom"
+              [items]="schools" formControlName="school" bindLabel="text" bindValue="value"
+              [clearable]="false" [searchable]="true" appendTo="body" />
+          </div>
+        </div>
+        <div class="col-xl-4 col-sm-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="class-attendance-course-status">Cursos</label>
+            <ng-select labelForId="class-attendance-course-status" class="form-select ng-select-custom"
+              [items]="courseStatuses" formControlName="courseStatus" bindLabel="text" bindValue="value"
+              [clearable]="false" [searchable]="true" appendTo="body" />
+          </div>
+        </div>
+        <div class="col-xl-4 col-sm-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="class-attendance-status">Estado de asistencia</label>
+            <ng-select labelForId="class-attendance-status" class="form-select ng-select-custom"
+              [items]="attendanceStatuses" formControlName="pendingOnly" bindLabel="text" bindValue="value"
+              [clearable]="false" [searchable]="true" appendTo="body" />
+          </div>
+        </div>
+        <div class="col-12 d-flex flex-wrap justify-content-end gap-2">
+          <button type="button" class="btn btn-clear" [disabled]="loadingFilters() || !!filterError() || busy()"
+            (click)="reset()"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i> Limpiar</button>
+          <button type="submit" class="btn btn-search"
+            [disabled]="form.invalid || loadingFilters() || !!filterError() || busy()">
+            <i class="bi bi-funnel me-1" aria-hidden="true"></i> Filtrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando filtros…</p> }
+  @if (filterError()) { <div class="alert alert-warning" role="alert">{{ filterError() }}</div> }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  @if (applied()) {
+    <div class="form-section">
+      <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i> Resultados</h2>
+      <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
+        <div class="search-box"><app-search (search)="updateSearch($event)" /></div>
+        @if (canEdit()) {
+          <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
+            @if (drafts().size) { <span role="status">{{ drafts().size }} cambios pendientes</span> }
+            <div class="attendance-actions gap-2">
+              <button type="button" class="btn btn-clear" [disabled]="drafts().size === 0 || busy()"
+                (click)="cancelEdits()">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i> Cancelar
+              </button>
+              <button type="button" class="btn btn-create" [disabled]="drafts().size === 0 || busy()" (click)="save()">
+                <i class="bi bi-save me-1" aria-hidden="true"></i> {{ saving() ? 'Guardando…' : 'Guardar' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+      <app-table mode="server" [page]="page()" [pageSize]="pageSize" [total]="total()" [loading]="loading()"
+        [data]="displayRows()" [columns]="columns()" [rowId]="rowId" [showRowNumber]="false"
+        (sortChange)="sortBy($event)" (pageChange)="changePage($event)" aria-label="Resultados de Asistencia de Clases" />
+    </div>
+  }
+
+  <ng-template #attendCell let-row>
+    @if (canEdit()) {
+      <input type="checkbox" class="form-check-input" [checked]="row.attended" [disabled]="busy()"
+        [attr.aria-label]="'Asistencia de ' + row.course + ', ' + row.date + ' ' + row.time"
+        (change)="changeAttendance(row, $any($event.target).checked)" />
+    } @else {
+      {{ row.attended ? 'Sí' : 'No' }}
+    }
+  </ng-template>
+  <ng-template #observationCell let-row>
+    @if (row.attended) {
+      <span>Sí asistió</span>
+    } @else if (canEdit()) {
+      <div class="attendance-observation">
+        <label class="visually-hidden" [for]="'class-attendance-observation-' + row.id">Observación de {{ row.course }}</label>
+        <ng-select [labelForId]="'class-attendance-observation-' + row.id"
+          class="ng-select-custom ng-select-custom-plain" [items]="observations" bindLabel="text" bindValue="value"
+          [placeholder]="observationLabel(row.observation)" [ngModel]="observationValue(row.observation)"
+          [clearable]="false" [searchable]="true" [readonly]="busy()" appendTo="body"
+          (ngModelChange)="changeObservation(row, $event)" />
+      </div>
+    } @else {
+      {{ observationLabel(row.observation) }}
+    }
+  </ng-template>
+</div>

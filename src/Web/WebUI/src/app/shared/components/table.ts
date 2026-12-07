@@ -1,11 +1,12 @@
-import { NgClass } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { NgbPopover } from '@ng-bootstrap/ng-bootstrap';
-import { Component, computed, effect, input, output, signal } from '@angular/core';
+import { Component, TemplateRef, computed, effect, input, output, signal } from '@angular/core';
 
 export interface TableColumn {
   key: string;
   name: string;
   group?: string;
+  template?: TemplateRef<unknown>;
   searchable?: boolean;
   sortable?: boolean;
   multiline?: boolean;
@@ -75,7 +76,7 @@ export interface TableAction {
 
 @Component({
   selector: 'app-table',
-  imports: [NgClass, NgbPopover],
+  imports: [NgClass, NgTemplateOutlet, NgbPopover],
   template: `
     <div class="table-container">
       <div class="table-responsive">
@@ -169,7 +170,7 @@ export interface TableAction {
             @for (row of getPaginatedData(); track row; let i = $index) {
               <tr
                 [class.row-clickable]="enableRowClick()"
-                (click)="enableRowClick() && rowClick.emit(row)"
+                (click)="enableRowClick() ? rowClick.emit(row) : null"
               >
                 @if (selectionEnabled()) {
                   <td>
@@ -189,7 +190,11 @@ export interface TableAction {
                 }
                 @for (column of columns(); track column) {
                   @if (column.key !== 'Actions') {
-                    @if (column.additionalActions || column.alternateAction) {
+                    @if (column.template) {
+                      <td [ngClass]="column.cellClass">
+                        <ng-container [ngTemplateOutlet]="column.template" [ngTemplateOutletContext]="{ $implicit: row }" />
+                      </td>
+                    } @else if (column.additionalActions || column.alternateAction) {
                       <td class="table-action-cell">
                         @if (column.alternateAction && column.alternateActionVisible?.(row)) {
                           <button
