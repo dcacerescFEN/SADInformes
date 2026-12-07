@@ -347,4 +347,11 @@ public partial interface ISadContextProcedures
     Task<List<SpRecInscritasSinRequisitosResult>?> SpRec_InscritasSinRequisitosAsync(string? periodo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
 
     Task<List<SpRecObligatoriasReprobadasNoInscritasSinSolicitudResult>?> SpRec_ObligatoriasReprobadasNoInscritasSinSolicitudAsync(string? periodo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecSalasResult>?> SpRec_SalasAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecUsoDeSalasResult>?> SpRec_UsodeSalasAsync(
+        string? desde, string? hasta, string? sala, string? escuela,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
 }

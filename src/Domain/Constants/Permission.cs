@@ -24,6 +24,7 @@ public static class Permission
     public const string REPORT_VIEW_CEREMONY = "REPORT_VIEW_CEREMONY";
     public const string REPORT_EDIT_CEREMONY = "REPORT_EDIT_CEREMONY";
     public const string REPORT_VIEW_REGULATION = "REPORT_VIEW_REGULATION";
+    public const string REPORT_VIEW_TEACHING_MANAGEMENT = "REPORT_VIEW_TEACHING_MANAGEMENT";
 
     /// <summary>
     /// Confirma o edita la causal de eliminación de un alumno en Aplicación de

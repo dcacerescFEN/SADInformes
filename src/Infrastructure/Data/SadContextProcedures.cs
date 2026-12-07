@@ -2727,4 +2727,40 @@ public virtual async Task<List<SpRecCeremoniaTitulacionEstadoAlumnosResult>?>
         return result;
     }
 
+    public virtual async Task<List<SpRecSalasResult>?> SpRec_SalasAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
+        };
+        var result = await context.SqlQueryAsync<SpRecSalasResult>(
+            "EXEC @returnValue = [dbo].[spRec_Salas]", [parameterreturnValue], cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
+    public virtual async Task<List<SpRecUsoDeSalasResult>?> SpRec_UsodeSalasAsync(
+        string? desde, string? hasta, string? sala, string? escuela,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
+        };
+        var sqlParameters = new object[]
+        {
+            new SqlParameter { ParameterName = "Desde", Size = 20, Value = desde ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Hasta", Size = 20, Value = hasta ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Sala", Size = 20, Value = sala ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Escuela", Size = 20, Value = escuela ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            parameterreturnValue,
+        };
+        var result = await context.SqlQueryAsync<SpRecUsoDeSalasResult>(
+            "EXEC @returnValue = [dbo].[spRec_UsodeSalas] @Desde = @Desde, @Hasta = @Hasta, @Sala = @Sala, @Escuela = @Escuela",
+            sqlParameters, cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
 }

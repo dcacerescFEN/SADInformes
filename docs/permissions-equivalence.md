@@ -27,6 +27,7 @@ roles ni asignaciones**.
 | `ICP - EDITAR CONFIRMACION CAUSAL ELIMINACION` | `PERMISSION_REPORT_EDIT_CAUSAL_CONFIRMATION` | Confirma, rechaza o edita la causal de eliminación (Aplicación de reglamento). Exige además `PERMISSION_REPORT_VIEW_REGULATION` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `IECP - EDITAR EVALUACION COMITE PERMANENCIA` | `PERMISSION_REPORT_EDIT_PERMANENCE_COMMITTEE` | Graba y edita la evaluación del Comité de Permanencia (Aplicación de reglamento). Exige además `PERMISSION_REPORT_VIEW_REGULATION` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `informes ceremonia` | `PERMISSION_REPORT_VIEW_CEREMONY` | Sección Ceremonia; habilita la consulta del estado de inscripción. Exige además `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
+| `informes gestion docente` | `PERMISSION_REPORT_VIEW_TEACHING_MANAGEMENT` | Gestión Docente, incluido Uso de Salas. La consulta y exportación exigen además `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `editar ceremonia` | `PERMISSION_REPORT_EDIT_CEREMONY` | Edita estado y número actualizado del alumno en la ceremonia. Exige además `PERMISSION_REPORT_VIEW_CEREMONY` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `informes otros` | `PERMISSION_REPORT_VIEW_OTHER` | Sección Otros del menú legacy. |
 | `cuadro de honor` (Cuadro de Honor) | `PERMISSION_REPORT_VIEW_HONOR_ROLL` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |

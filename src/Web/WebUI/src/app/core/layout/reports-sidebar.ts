@@ -7,17 +7,9 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { NgbOffcanvas, NgbOffcanvasRef } from '@ng-bootstrap/ng-bootstrap';
 import { AuthService } from '../auth/auth-service';
 import { REPORT_SECTIONS, ReportSection } from './report-sections';
-import { LEGACY_POSTGRADUATE_SLUGS, POSTGRADUATE_REPORTS, PostgraduateReport } from '../../postgraduate/postgraduate-catalogue';
-import { ACADEMIC_ENROLLMENT_REPORTS } from '../../academic-enrollment/academic-enrollment-catalogue';
-import { REQUESTS_REPORTS } from '../../requests/requests-catalogue';
-import { REGULATION_REPORTS } from '../../regulation/regulation-catalogue';
-import { OTHER_REPORTS } from '../../others/others-catalogue';
-import { CEREMONY_REPORTS } from '../../ceremony/ceremony-catalogue';
+import { LEGACY_POSTGRADUATE_SLUGS, PostgraduateReport } from '../../postgraduate/postgraduate-catalogue';
 
-const ALL_REPORTS = [
-  ...POSTGRADUATE_REPORTS, ...ACADEMIC_ENROLLMENT_REPORTS, ...REQUESTS_REPORTS, ...REGULATION_REPORTS,
-  ...OTHER_REPORTS, ...CEREMONY_REPORTS,
-];
+const ALL_REPORTS = REPORT_SECTIONS.flatMap(section => section.reports);
 
 const FAVORITE_ROUTES_STORAGE_KEY = 'sadinformes.sidebar.favorite-routes';
 

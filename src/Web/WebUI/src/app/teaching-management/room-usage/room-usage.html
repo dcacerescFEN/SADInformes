@@ -1,0 +1,76 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="bi bi-door-open" aria-hidden="true"></i> Uso de Salas</h1>
+      <p class="page-subtitle mb-0">Clases programadas y asistencia por sala y escuela.</p>
+    </div>
+    <button type="button" class="btn btn-create" [disabled]="rows().length === 0 || exporting()"
+      (click)="download()">
+      <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+      {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="loadReport()">
+      <div class="row g-3 align-items-end">
+        <div class="col-xl-2 col-sm-6">
+          <div class="form-floating">
+            <input id="room-usage-from" type="date" class="form-control" formControlName="from"
+              min="1753-01-01" placeholder="Desde" required />
+            <label for="room-usage-from">Desde</label>
+          </div>
+        </div>
+        <div class="col-xl-2 col-sm-6">
+          <div class="form-floating">
+            <input id="room-usage-to" type="date" class="form-control" formControlName="to"
+              min="1753-01-01" placeholder="Hasta" required />
+            <label for="room-usage-to">Hasta</label>
+          </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="room-usage-room">Sala</label>
+            <ng-select labelForId="room-usage-room" formControlName="room" [items]="rooms()"
+              bindLabel="text" bindValue="value" [clearable]="false" [searchable]="true"
+              appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-xl-3 col-sm-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="room-usage-school">Escuela</label>
+            <ng-select labelForId="room-usage-school" formControlName="school" [items]="schools()"
+              bindLabel="text" bindValue="value" [clearable]="false" [searchable]="true"
+              appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-xl-2 d-flex justify-content-end">
+          <button type="submit" class="btn btn-search"
+            [disabled]="form.invalid || loadingFilters() || !!filterError() || loading()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i> Filtrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando filtros…</p> }
+  @if (filterError()) {
+    <div class="alert alert-warning" role="alert">{{ filterError() }}</div>
+  }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  @if (loading() || loaded()) {
+    <div class="form-section">
+      <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i> Resultados</h2>
+      @if (loaded()) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+      }
+      <app-table [loading]="loading()" [data]="rows()" [columns]="columns" [searchTerm]="searchTerm()"
+        [showRowNumber]="false" aria-label="Resultados de Uso de Salas" />
+    </div>
+  }
+</div>
