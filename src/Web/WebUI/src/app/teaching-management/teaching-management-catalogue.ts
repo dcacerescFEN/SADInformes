@@ -9,4 +9,15 @@ export const ROOM_USAGE_REPORT = {
   permission: 'REPORT_VIEW_TEACHING_MANAGEMENT',
 } satisfies PostgraduateReport;
 
-export const TEACHING_MANAGEMENT_REPORTS: readonly PostgraduateReport[] = [ROOM_USAGE_REPORT];
+export const PROFESSOR_ATTENDANCE_REPORT = {
+  slug: 'professor-attendance',
+  title: 'Asistencia Profesor',
+  description: 'Clases programadas y asistencia por profesor y cátedra.',
+  legacyPath: 'Informes/GestionDocente/AsistenciaProfesor.aspx',
+  available: true,
+  permission: 'REPORT_VIEW_TEACHING_MANAGEMENT',
+} satisfies PostgraduateReport;
+
+export const TEACHING_MANAGEMENT_REPORTS: readonly PostgraduateReport[] = [
+  ROOM_USAGE_REPORT, PROFESSOR_ATTENDANCE_REPORT,
+];

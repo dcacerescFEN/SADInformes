@@ -3,7 +3,7 @@ import { authGuard } from './core/auth/auth-guard';
 import { POSTGRADUATE_REPORTS } from './postgraduate/postgraduate-catalogue';
 import { ACADEMIC_ENROLLMENT_REPORTS } from './academic-enrollment/academic-enrollment-catalogue';
 import { REQUESTS_REPORTS } from './requests/requests-catalogue';
-import { ROOM_USAGE_REPORT } from './teaching-management/teaching-management-catalogue';
+import { PROFESSOR_ATTENDANCE_REPORT, ROOM_USAGE_REPORT } from './teaching-management/teaching-management-catalogue';
 
 export const routes: Routes = [
   {
@@ -279,6 +279,13 @@ export const routes: Routes = [
     data: { report: ROOM_USAGE_REPORT },
     loadComponent: () => import('./teaching-management/room-usage/room-usage')
       .then((module) => module.RoomUsage),
+  },
+  {
+    path: 'teaching-management/' + PROFESSOR_ATTENDANCE_REPORT.slug,
+    canActivate: [authGuard],
+    data: { report: PROFESSOR_ATTENDANCE_REPORT },
+    loadComponent: () => import('./teaching-management/professor-attendance/professor-attendance')
+      .then((module) => module.ProfessorAttendance),
   },
   { path: '**', redirectTo: '/academic-enrollment/electives-without-common-plan' },
 ];

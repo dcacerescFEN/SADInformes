@@ -1,0 +1,83 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="bi bi-person-check" aria-hidden="true"></i> Asistencia Profesor</h1>
+      <p class="page-subtitle mb-0">Clases programadas y asistencia por profesor y cátedra.</p>
+    </div>
+    <button type="button" class="btn btn-create" [disabled]="rows().length === 0 || exporting()"
+      (click)="download()">
+      <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+      {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="loadReport()">
+      <div class="row g-3 align-items-end">
+        <div class="col-xl-4 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="professor-attendance-school">Escuela</label>
+            <ng-select labelForId="professor-attendance-school" formControlName="school" [items]="schools"
+              bindLabel="text" bindValue="value" [clearable]="false" [searchable]="true"
+              appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="professor-attendance-period">Período</label>
+            <ng-select labelForId="professor-attendance-period" formControlName="period" [items]="periods()"
+              bindLabel="text" bindValue="value" [clearable]="false" [searchable]="true"
+              [readonly]="periods().length === 0" appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="professor-attendance-teacher">Profesor</label>
+            <ng-select labelForId="professor-attendance-teacher" formControlName="teacher" [items]="teachers()"
+              bindLabel="text" bindValue="value" [clearable]="false" [searchable]="true"
+              [readonly]="loadingFilters() || periods().length === 0"
+              appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="form-floating">
+            <input id="professor-attendance-from" type="date" class="form-control" formControlName="from"
+              min="1753-01-01" placeholder="Desde" required />
+            <label for="professor-attendance-from">Desde</label>
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="form-floating">
+            <input id="professor-attendance-to" type="date" class="form-control" formControlName="to"
+              min="1753-01-01" placeholder="Hasta" required />
+            <label for="professor-attendance-to">Hasta</label>
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6 d-flex justify-content-end">
+          <button type="submit" class="btn btn-search"
+            [disabled]="form.invalid || loadingFilters() || !!filterError() || loading()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i> Filtrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando filtros…</p> }
+  @if (filterError()) { <div class="alert alert-warning" role="alert">{{ filterError() }}</div> }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  @if (loading() || loaded()) {
+    <div class="form-section">
+      <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i> Resultados</h2>
+      @if (loaded()) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+      }
+      <app-table [loading]="loading()" [data]="rows()" [columns]="columns" [searchTerm]="searchTerm()"
+        [showRowNumber]="false" aria-label="Resultados de Asistencia Profesor" />
+    </div>
+  }
+</div>

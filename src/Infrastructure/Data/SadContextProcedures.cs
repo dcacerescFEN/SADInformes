@@ -2763,4 +2763,72 @@ public virtual async Task<List<SpRecCeremoniaTitulacionEstadoAlumnosResult>?>
         return result;
     }
 
+    public virtual async Task<List<SpRecAsistenciaProfesorResult>?> SpRec_AsistenciaProfesorAsync(
+        string? desde, string? hasta, string? profesor, string? escuela,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
+        };
+        var sqlParameters = new object[]
+        {
+            new SqlParameter { ParameterName = "Desde", Size = 20, Value = desde ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Hasta", Size = 20, Value = hasta ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Profesor", Size = 20, Value = profesor ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Escuela", Size = 20, Value = escuela ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            parameterreturnValue,
+        };
+        var result = await context.SqlQueryAsync<SpRecAsistenciaProfesorResult>(
+            "EXEC @returnValue = [dbo].[spRec_AsistenciaProfesor] @Desde = @Desde, @Hasta = @Hasta, @Profesor = @Profesor, @Escuela = @Escuela",
+            sqlParameters, cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
+    public virtual async Task<List<SpRecDocentesResult>?> SpRec_DocentesAsync(
+        bool? conSeleccionar, string? periodo,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
+        };
+        var sqlParameters = new object[]
+        {
+            new SqlParameter { ParameterName = "ConSeleccionar", Value = conSeleccionar ?? (object)DBNull.Value, SqlDbType = SqlDbType.Bit },
+            new SqlParameter { ParameterName = "Periodo", Size = 5, Value = periodo ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            parameterreturnValue,
+        };
+        var result = await context.SqlQueryAsync<SpRecDocentesResult>(
+            "EXEC @returnValue = [dbo].[spRec_Docentes] @ConSeleccionar = @ConSeleccionar, @Periodo = @Periodo",
+            sqlParameters, cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
+    public virtual async Task<List<SpRecPeriodosAcademicosIntegralResult>?> SpRec_PeriodosAcademicosIntegralAsync(
+        string? limite, string? tipo, string? periodoExtraordinario, int? incluirTodosLosPeriodos, string? conTodos,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
+        };
+        var sqlParameters = new object[]
+        {
+            new SqlParameter { ParameterName = "Limite", Size = 20, Value = limite ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Tipo", Size = 100, Value = tipo ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "PeriodoExtraordinario", Size = 2, Value = periodoExtraordinario ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "IncluirTodosLosPeriodos", Value = incluirTodosLosPeriodos ?? (object)DBNull.Value, SqlDbType = SqlDbType.Int },
+            new SqlParameter { ParameterName = "ConTodos", Size = 2, Value = conTodos ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            parameterreturnValue,
+        };
+        var result = await context.SqlQueryAsync<SpRecPeriodosAcademicosIntegralResult>(
+            "EXEC @returnValue = [dbo].[spRec_PeriodosAcademicosIntegral] @Limite = @Limite, @Tipo = @Tipo, @PeriodoExtraordinario = @PeriodoExtraordinario, @IncluirTodosLosPeriodos = @IncluirTodosLosPeriodos, @ConTodos = @ConTodos",
+            sqlParameters, cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
 }
