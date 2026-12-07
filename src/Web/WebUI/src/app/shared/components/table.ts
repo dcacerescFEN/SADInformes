@@ -13,6 +13,7 @@ export interface TableColumn {
   searchable?: boolean;
   sortable?: boolean;
   multiline?: boolean;
+  renderUrlAsText?: boolean;
   action?: TableAction;
   actionVisible?: (row: object) => boolean;
   actionDisabled?: (row: object) => boolean;
@@ -495,7 +496,7 @@ let nextDetailId = 0;
                           }
                         </ul>
                       </td>
-                    } @else if (getValueType(getCellValue(row, column.key)) === 'url') {
+                    } @else if (!column.renderUrlAsText && getValueType(getCellValue(row, column.key)) === 'url') {
                       <td>
                         <img
                           [src]="getCellValue(row, column.key)"

@@ -245,6 +245,12 @@ export const routes: Routes = [
       .then((module) => module.PendingGrades),
   },
   {
+    path: 'others/selective-student-lists',
+    canActivate: [authGuard],
+    loadComponent: () => import('./others/selective-student-lists/selective-student-lists')
+      .then((module) => module.SelectiveStudentLists),
+  },
+  {
     path: 'others/honor-roll',
     canActivate: [authGuard],
     loadComponent: () => import('./others/honor-roll/honor-roll')

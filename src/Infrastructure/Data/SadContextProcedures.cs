@@ -1149,6 +1149,50 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return result;
     }
 
+    public virtual async Task<List<SpRecSituacionesAcademicasXTipoAlumnoResult>?> SpRec_SituacionesAcademicasXTipoAlumnoAsync(
+        string? tipoAlumno, string? incluirTodos,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            resultParameter,
+            new SqlParameter("Tipo_Alumno", SqlDbType.VarChar, 30) { Value = tipoAlumno ?? (object)DBNull.Value },
+            new SqlParameter("IncluirTodos", SqlDbType.VarChar, 2) { Value = incluirTodos ?? (object)DBNull.Value },
+        };
+        var rows = await context.SqlQueryAsync<SpRecSituacionesAcademicasXTipoAlumnoResult>(
+            "EXEC @returnValue = [dbo].[spRec_SituacionesAcademicasXTipoAlumno] @Tipo_Alumno = @Tipo_Alumno, @IncluirTodos = @IncluirTodos",
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
+    public virtual async Task<List<SpRecAlumnosTodoResult>?> SpRec_AlumnosTodoAsync(
+        string? tipoAlumno, string? situacion, string? motivo, string? mencion,
+        string? periodoIngreso, string? periodoCursado, string? periodoEgreso, string? decreto,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            resultParameter,
+            new SqlParameter("TipoAlumno", SqlDbType.VarChar, 30) { Value = tipoAlumno ?? (object)DBNull.Value },
+            new SqlParameter("Situacion", SqlDbType.VarChar, 25) { Value = situacion ?? (object)DBNull.Value },
+            new SqlParameter("Motivo", SqlDbType.VarChar, 50) { Value = motivo ?? (object)DBNull.Value },
+            new SqlParameter("Mencion", SqlDbType.VarChar, 2) { Value = mencion ?? (object)DBNull.Value },
+            new SqlParameter("PeriodoIngreso", SqlDbType.VarChar, 5) { Value = periodoIngreso ?? (object)DBNull.Value },
+            new SqlParameter("PeriodoCursado", SqlDbType.VarChar, 5) { Value = periodoCursado ?? (object)DBNull.Value },
+            new SqlParameter("PeriodoEgreso", SqlDbType.VarChar, 5) { Value = periodoEgreso ?? (object)DBNull.Value },
+            new SqlParameter("Decreto", SqlDbType.VarChar, 30) { Value = decreto ?? (object)DBNull.Value },
+        };
+        var rows = await context.SqlQueryAsync<SpRecAlumnosTodoResult>(
+            "EXEC @returnValue = [dbo].[spRec_AlumnosTodo] @TipoAlumno = @TipoAlumno, @Situacion = @Situacion, @Motivo = @Motivo, @Mencion = @Mencion, "
+                + "@PeriodoIngreso = @PeriodoIngreso, @PeriodoCursado = @PeriodoCursado, @PeriodoEgreso = @PeriodoEgreso, @Decreto = @Decreto",
+            parameters, cancellationToken ?? default, commandTimeoutSeconds: 300);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecEjecutivosResult>?> SpRec_EjecutivosAsync(
         int? modo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
     {

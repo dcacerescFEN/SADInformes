@@ -1,0 +1,104 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-list-check" aria-hidden="true"></i> Listas de Alumnos Selectivas
+    </h1>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="list()">
+    <div class="form-section mb-3">
+      <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+      <div class="row g-3 mb-3">
+        <div class="col-lg-4 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="selective-student-type">Tipo de alumno</label>
+            <ng-select labelForId="selective-student-type" formControlName="studentType"
+              [items]="filters()?.studentTypes ?? []" bindLabel="text" bindValue="value"
+              [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="selective-student-situation">Situación académica</label>
+            <ng-select labelForId="selective-student-situation" formControlName="situation"
+              [items]="loadingFilters() ? [] : filters()?.situations ?? []" bindLabel="text" bindValue="value"
+              [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+          </div>
+        </div>
+        @if (!loadingFilters() && filters()?.showsMajor) {
+          <div class="col-lg-4 col-md-6">
+            <div class="ng-select-container-custom">
+              <label class="floating-label" for="selective-student-major">Mención</label>
+              <ng-select labelForId="selective-student-major" formControlName="major"
+                [items]="filters()?.majors ?? []" bindLabel="text" bindValue="value"
+                [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+            </div>
+          </div>
+        }
+        @for (period of periodFields; track period.key) {
+          <div class="col-lg-4 col-md-6">
+            <div class="ng-select-container-custom">
+              <label class="floating-label" [for]="'selective-student-' + period.key">{{ period.label }}</label>
+              <ng-select [labelForId]="'selective-student-' + period.key" [formControlName]="period.key"
+                [items]="filters()?.periods ?? []" bindLabel="text" bindValue="value"
+                [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="form-section mb-3">
+      <h2 class="section-title"><i class="bi bi-layout-three-columns" aria-hidden="true"></i>Columnas</h2>
+      <div class="row mb-3">
+        <div class="col-lg-5 col-md-7">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="selective-student-name">Formato del nombre</label>
+            <ng-select labelForId="selective-student-name" formControlName="nameFormat"
+              [items]="nameFormats" bindLabel="text" bindValue="value"
+              [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+          </div>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend class="fs-6 fw-semibold">Campos adicionales</legend>
+        <div class="row g-2">
+          @for (field of filters()?.fields ?? []; track field.value) {
+            <div class="col-xl-3 col-md-6">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" [id]="'student-field-' + field.value"
+                  [checked]="selectedFields().has(field.value)" (change)="setField(field.value, $event)" />
+                <label class="form-check-label" [for]="'student-field-' + field.value">{{ field.text }}</label>
+              </div>
+            </div>
+          }
+        </div>
+      </fieldset>
+      <div class="d-flex justify-content-end mt-3">
+        <button type="submit" class="btn btn-search" [disabled]="form.invalid || loadingFilters() || loadingReport()">
+          <i class="bi bi-search me-1" aria-hidden="true"></i>Listar
+        </button>
+      </div>
+    </div>
+  </form>
+
+  @if (loadingFilters()) { <p role="status">Cargando filtros…</p> }
+  @if (loadingReport()) { <p role="status">Generando la lista de alumnos…</p> }
+  @if (filterError()) { <div class="alert alert-warning" role="alert">{{ filterError() }}</div> }
+  @if (reportError()) { <div class="alert alert-warning" role="alert">{{ reportError() }}</div> }
+
+  @if (report(); as result) {
+    <div class="form-section">
+      @if (result.rows.length > 0) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+        <app-table aria-label="Lista de alumnos" [data]="result.rows" [columns]="columns()"
+          [searchTerm]="searchTerm()" [pageSize]="10" [showRowNumber]="false" />
+      } @else {
+        <p class="fw-semibold mb-0" role="status">No se encontraron alumnos que cumplan los filtros.</p>
+      }
+    </div>
+  }
+</div>
