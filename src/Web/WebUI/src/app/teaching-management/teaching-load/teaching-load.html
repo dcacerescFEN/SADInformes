@@ -1,0 +1,143 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="bi bi-person-workspace" aria-hidden="true"></i> Profesores Cargas Docentes</h1>
+      <p class="page-subtitle mb-0">Carga, evaluaciones y publicaciones por profesor.</p>
+    </div>
+    <button type="button" class="btn btn-create" [disabled]="!report()?.rows?.length || exporting()"
+      (click)="download()">
+      <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+      {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="loadReport()">
+      <div class="row g-3 align-items-end">
+        <div class="col-xl-3 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="teaching-load-from">Período desde</label>
+            <ng-select labelForId="teaching-load-from" formControlName="from" [items]="options()?.periods ?? []"
+              bindLabel="text" bindValue="value" [clearable]="false" [searchable]="true"
+              appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="teaching-load-to">Período hasta</label>
+            <ng-select labelForId="teaching-load-to" formControlName="to" [items]="options()?.periods ?? []"
+              bindLabel="text" bindValue="value" [clearable]="false" [searchable]="true"
+              appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-xl-4 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="teaching-load-department">Departamento</label>
+            <ng-select labelForId="teaching-load-department" formControlName="department"
+              [items]="options()?.departments ?? []" bindLabel="text" bindValue="value"
+              [clearable]="false" [searchable]="true" appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-xl-2 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="teaching-load-hours">Horas</label>
+            <ng-select labelForId="teaching-load-hours" formControlName="hours" [items]="hours"
+              bindLabel="text" bindValue="value" [clearable]="false" [searchable]="true"
+              appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-xl-9 col-md-8">
+          <div class="form-check mb-2">
+            <input type="checkbox" id="teaching-load-all-ranks" class="form-check-input" formControlName="allRanks" />
+            <label for="teaching-load-all-ranks" class="form-check-label">Todas las jerarquías</label>
+          </div>
+          @if (!form.controls.allRanks.value) {
+            <div class="ng-select-container-custom">
+              <label class="floating-label" for="teaching-load-ranks">Jerarquías</label>
+              <ng-select labelForId="teaching-load-ranks" formControlName="ranks" [items]="options()?.ranks ?? []"
+                bindLabel="text" bindValue="value" groupBy="category" [multiple]="true" [closeOnSelect]="false"
+                [searchable]="true" appendTo="body" class="form-select ng-select-custom" />
+            </div>
+          }
+        </div>
+        <div class="col-xl-3 col-md-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-search"
+            [disabled]="form.invalid || loadingFilters() || !!filterError() || loading()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i> Filtrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando filtros…</p> }
+  @if (filterError()) { <div class="alert alert-warning" role="alert">{{ filterError() }}</div> }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  @if (loading() || report()) {
+    <div class="form-section">
+      <ul ngbNav #reportNav="ngbNav" class="nav nav-tabs app-tabs" aria-label="Cargas docentes"
+        [activeId]="activeTab()" (activeIdChange)="activeTab.set($event)"
+        [destroyOnHide]="false" [animation]="false" keyboard="changeWithArrows">
+        <li ngbNavItem="results">
+          <button type="button" ngbNavLink>Resultados</button>
+          <ng-template ngbNavContent>
+            @if (report()) {
+              <div class="d-flex justify-content-end mb-3">
+                <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+              </div>
+            }
+            <app-table [loading]="loading()" [data]="report()?.rows ?? []" [columns]="columns"
+              [searchTerm]="searchTerm()" [showRowNumber]="false" aria-label="Resultados de Profesores Cargas Docentes" />
+          </ng-template>
+        </li>
+        <li ngbNavItem="summary" [disabled]="!report()">
+          <button type="button" ngbNavLink>Resumen</button>
+          <ng-template ngbNavContent>
+            @if (report(); as result) {
+              <div class="table-responsive">
+                <table class="table align-middle app-table" aria-label="Resumen de cargas docentes">
+                  <thead>
+                    <tr>
+                      <th scope="col">Escuela</th>
+                      <th scope="col" class="text-end">Cursos en carga docente</th>
+                      <th scope="col" class="text-end">Cursos fuera de carga docente</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (school of result.schools; track school.school) {
+                      <tr>
+                        <th scope="row">{{ school.school }}</th>
+                        <td class="text-end">{{ school.load | number:'1.0-2' }}</td>
+                        <td class="text-end">{{ school.outsideLoad | number:'1.0-2' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                  <tfoot>
+                    <tr><th scope="rowgroup" colspan="3">Indicadores generales</th></tr>
+                    <tr>
+                      <th id="teaching-load-accreditation-ratio" scope="row" colspan="2">(AQ + PQ) / (AQ + PQ + O)</th>
+                      <td headers="teaching-load-accreditation-ratio" class="text-end">
+                        {{ (result.accreditationRatio | number:'1.2-2') ?? '—' }}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th id="teaching-load-ranked-professor-ratio" scope="row" colspan="2">
+                        Titulares, asociados y asistentes / Total de profesores
+                      </th>
+                      <td headers="teaching-load-ranked-professor-ratio" class="text-end">
+                        {{ (result.rankedProfessorRatio | number:'1.2-2') ?? '—' }}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            }
+          </ng-template>
+        </li>
+      </ul>
+      <div [ngbNavOutlet]="reportNav" class="app-tab-content"></div>
+    </div>
+  }
+</div>

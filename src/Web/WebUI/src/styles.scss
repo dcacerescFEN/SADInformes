@@ -409,10 +409,13 @@ body {
   --bs-table-hover-color: var(--layout-text);
 }
 
-.app-table thead th {
+.app-table thead :is(th, td) {
   background-color: var(--table-header-background);
   color: var(--layout-text);
   border-bottom-color: var(--layout-border-color);
+}
+
+.app-table thead th {
   font-size: 0.78rem;
   white-space: nowrap;
 }
@@ -619,18 +622,18 @@ body {
   color: var(--layout-text);
 }
 
-.ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+.ng-dropdown-panel .ng-dropdown-panel-items :is(.ng-option, .ng-optgroup) {
   background-color: var(--layout-surface-strong);
   color: var(--layout-text);
 }
 
-.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked {
+.ng-dropdown-panel .ng-dropdown-panel-items :is(.ng-option, .ng-optgroup).ng-option-marked {
   background-color: var(--dropdown-option-hover-background);
   color: var(--layout-text);
 }
 
-.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected,
-.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected.ng-option-marked {
+.ng-dropdown-panel .ng-dropdown-panel-items :is(.ng-option, .ng-optgroup).ng-option-selected,
+.ng-dropdown-panel .ng-dropdown-panel-items :is(.ng-option, .ng-optgroup).ng-option-selected.ng-option-marked {
   background-color: var(--dropdown-option-selected-background);
   color: var(--layout-text);
 }

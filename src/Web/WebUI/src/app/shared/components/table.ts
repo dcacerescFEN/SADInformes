@@ -1,10 +1,11 @@
 import { NgClass } from '@angular/common';
 import { NgbPopover } from '@ng-bootstrap/ng-bootstrap';
-import { Component, effect, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 
 export interface TableColumn {
   key: string;
   name: string;
+  group?: string;
   searchable?: boolean;
   sortable?: boolean;
   multiline?: boolean;
@@ -79,7 +80,20 @@ export interface TableAction {
     <div class="table-container">
       <div class="table-responsive">
         <table class="table table-striped table-hover align-middle app-table" [attr.aria-busy]="loading()">
-          <thead class="table-light">
+          <thead>
+            @if (columnGroups().length > 0) {
+              <tr>
+                @if (selectionEnabled()) { <td></td> }
+                @if (showRowNumber()) { <td></td> }
+                @for (group of columnGroups(); track $index) {
+                  @if (group.name) {
+                    <th scope="colgroup" [attr.colspan]="group.span" class="text-center">{{ group.name }}</th>
+                  } @else {
+                    <td [attr.colspan]="group.span"></td>
+                  }
+                }
+              </tr>
+            }
             <tr>
               @if (selectionEnabled()) {
                 <th>{{ selectionLabel() }}</th>
@@ -612,6 +626,19 @@ export class Table {
   readonly data = input<readonly object[]>([]);
   readonly rowId = input<((row: object) => string | number | null | undefined) | null>(null);
   readonly columns = input<readonly TableColumn[]>([]);
+  protected readonly columnGroups = computed(() => {
+    const columns = this.columns();
+    const groups: { name: string; span: number }[] = [];
+    if (!columns.some(column => column.group)) return groups;
+
+    for (const column of columns) {
+      const name = column.group ?? '';
+      const previous = groups.at(-1);
+      if (previous?.name === name) previous.span++;
+      else groups.push({ name, span: 1 });
+    }
+    return groups;
+  });
   readonly actions = input<readonly TableAction[]>([]);
   readonly searchTerm = input<string>('');
   readonly showSummary = input<boolean>(true);

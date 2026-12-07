@@ -2831,4 +2831,48 @@ public virtual async Task<List<SpRecCeremoniaTitulacionEstadoAlumnosResult>?>
         return result;
     }
 
+    public virtual async Task<List<SpRecDocentesCargasResult>?> SpRec_Docentes_CargasAsync(
+        string? desde, string? hasta, string? departamento, int? horas,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
+        };
+        var sqlParameters = new object[]
+        {
+            new SqlParameter { ParameterName = "Desde", Size = 5, Value = desde ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Hasta", Size = 5, Value = hasta ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Departamento", Size = 100, Value = departamento ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Horas", Value = horas ?? (object)DBNull.Value, SqlDbType = SqlDbType.Int },
+            parameterreturnValue,
+        };
+        var result = await context.SqlQueryAsync<SpRecDocentesCargasResult>(
+            "EXEC @returnValue = [dbo].[spRec_Docentes_Cargas] @Desde = @Desde, @Hasta = @Hasta, @Departamento = @Departamento, @Horas = @Horas",
+            sqlParameters, cancellationToken ?? default, commandTimeoutSeconds: 300);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
+    public virtual async Task<List<SpRecDocentesDepartamentosSinDecanatoResult>?> SpRec_DocentesDepartamentosSinDecanatoAsync(
+        string? incluirTodos, string? usuario,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
+        };
+        var sqlParameters = new object[]
+        {
+            new SqlParameter { ParameterName = "IncluirTodos", Size = 2, Value = incluirTodos ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "Usuario", Size = 20, Value = usuario ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            parameterreturnValue,
+        };
+        var result = await context.SqlQueryAsync<SpRecDocentesDepartamentosSinDecanatoResult>(
+            "EXEC @returnValue = [dbo].[spRec_DocentesDepartamentosSinDecanato] @IncluirTodos = @IncluirTodos, @Usuario = @Usuario",
+            sqlParameters, cancellationToken ?? default);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
 }

@@ -366,4 +366,12 @@ public partial interface ISadContextProcedures
     Task<List<SpRecPeriodosAcademicosIntegralResult>?> SpRec_PeriodosAcademicosIntegralAsync(
         string? limite, string? tipo, string? periodoExtraordinario, int? incluirTodosLosPeriodos, string? conTodos,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecDocentesCargasResult>?> SpRec_Docentes_CargasAsync(
+        string? desde, string? hasta, string? departamento, int? horas,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecDocentesDepartamentosSinDecanatoResult>?> SpRec_DocentesDepartamentosSinDecanatoAsync(
+        string? incluirTodos, string? usuario,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
 }

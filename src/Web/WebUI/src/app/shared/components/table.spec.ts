@@ -42,9 +42,7 @@ describe('Table sorting and filtering', () => {
       'none',
       'none',
     ]);
-    expect(fixture.nativeElement.querySelector('thead')?.classList.contains('table-light')).toBe(
-      true,
-    );
+    expect(fixture.nativeElement.querySelector('thead.table-light')).toBeNull();
     expect(fixture.nativeElement.querySelector('table')?.classList.contains('table-striped'))
       .toBe(true);
     expect(fixture.nativeElement.querySelectorAll('thead i.bi-arrow-down-up')).toHaveLength(2);

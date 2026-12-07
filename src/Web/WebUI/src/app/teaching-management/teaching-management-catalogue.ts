@@ -18,6 +18,15 @@ export const PROFESSOR_ATTENDANCE_REPORT = {
   permission: 'REPORT_VIEW_TEACHING_MANAGEMENT',
 } satisfies PostgraduateReport;
 
+export const TEACHING_LOAD_REPORT = {
+  slug: 'teaching-load',
+  title: 'Profesores Cargas Docentes',
+  description: 'Carga, evaluaciones y publicaciones por profesor.',
+  legacyPath: 'Informes/GestionDocente/CargasDocente.aspx',
+  available: true,
+  permission: 'REPORT_VIEW_TEACHING_MANAGEMENT',
+} satisfies PostgraduateReport;
+
 export const TEACHING_MANAGEMENT_REPORTS: readonly PostgraduateReport[] = [
-  ROOM_USAGE_REPORT, PROFESSOR_ATTENDANCE_REPORT,
+  TEACHING_LOAD_REPORT, ROOM_USAGE_REPORT, PROFESSOR_ATTENDANCE_REPORT,
 ];
