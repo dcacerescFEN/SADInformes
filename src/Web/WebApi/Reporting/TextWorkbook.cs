@@ -71,7 +71,7 @@ public static class TextWorkbook
         for (var index = 0; index < cells.Count; index++)
         {
             xml.WriteStartElement("c", Spreadsheet);
-            xml.WriteAttributeString("r", $"{(char)('A' + index)}{number}");
+            xml.WriteAttributeString("r", $"{ColumnName(index + 1)}{number}");
             xml.WriteAttributeString("t", "inlineStr");
             xml.WriteStartElement("is", Spreadsheet);
             xml.WriteStartElement("t", Spreadsheet);
@@ -82,5 +82,17 @@ public static class TextWorkbook
             xml.WriteEndElement();
         }
         xml.WriteEndElement();
+    }
+
+    private static string ColumnName(int column)
+    {
+        var name = "";
+        while (column > 0)
+        {
+            column--;
+            name = (char)('A' + column % 26) + name;
+            column /= 26;
+        }
+        return name;
     }
 }

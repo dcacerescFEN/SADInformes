@@ -7,6 +7,7 @@ public sealed class Curso
     public string CodCatedra { get; set; } = null!;
     public string CodSeccion { get; set; } = null!;
     public bool Eliminado { get; set; }
+    public bool? Pdcore { get; set; }
     public string? TipoAlumnoPostgrado { get; set; }
     public string? ModalidadPostgrado { get; set; }
     public string? DecretoPostgrado { get; set; }

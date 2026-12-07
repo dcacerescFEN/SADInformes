@@ -15,6 +15,15 @@ public partial interface ISadContext : ISadContextFunctions
     DbSet<EncuestaSalidaGraduado> EncuestaSalidaGraduados { get; }
     DbSet<Catedra> Catedras { get; }
     DbSet<Curso> Cursos { get; }
+    DbSet<CursoProfesor> CursosProfesores { get; }
+    DbSet<Clase> Clases { get; }
+    DbSet<Docente> Docentes { get; }
+    DbSet<AreaCatedra> AreasCatedras { get; }
+    DbSet<CurriculumFormacionAcademica> FormacionesAcademicas { get; }
+    DbSet<CurriculumFormacionAcademicaCargoTipo> TiposCargoAcademico { get; }
+    DbSet<CatedraPlanEstudio> CatedrasPlanEstudio { get; }
+    DbSet<PlanEstudioCatedra> PlanesEstudioCatedras { get; }
+    DbSet<Area> Areas { get; }
     DbSet<PlanesFormacionCatedra> PlanesFormacionCatedras { get; }
     DbSet<VacantesCurso> VacantesCursos { get; }
     DbSet<AlumnosCatedra> AlumnosCatedras { get; }

@@ -143,6 +143,7 @@ body {
 // Botones compartidos con SADAlumnos y SADAdministracion.
 .btn-create,
 .btn-search,
+.btn-export-csv,
 .btn-export-excel,
 .btn-export-pdf,
 .btn-clear,
@@ -156,6 +157,7 @@ body {
 
 .btn-create,
 .btn-search,
+.btn-export-csv,
 .btn-export-excel,
 .btn-export-pdf {
   border: none;
@@ -171,6 +173,18 @@ body {
   background: #16a34a;
   box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
   text-decoration: none;
+  color: var(--button-text);
+  transform: translateY(-1px);
+}
+
+.btn-export-csv {
+  background: var(--primary-blue);
+  font-weight: 600;
+}
+
+.btn-export-csv:hover {
+  background: var(--primary-blue-deep);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary-blue) 30%, transparent);
   color: var(--button-text);
   transform: translateY(-1px);
 }
@@ -224,6 +238,7 @@ body {
 }
 
 .btn-search:disabled,
+.btn-export-csv:disabled,
 .btn-export-excel:disabled,
 .btn-export-pdf:disabled,
 .btn-clear:disabled,

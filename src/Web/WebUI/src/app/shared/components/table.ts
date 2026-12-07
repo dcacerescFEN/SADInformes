@@ -1,11 +1,14 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { NgbPopover } from '@ng-bootstrap/ng-bootstrap';
-import { Component, TemplateRef, computed, effect, input, output, signal } from '@angular/core';
+import { Component, ElementRef, TemplateRef, computed, effect, input, output, signal, viewChild } from '@angular/core';
 
 export interface TableColumn {
   key: string;
   name: string;
   group?: string;
+  responsiveWidth?: number;
+  responsivePriority?: number;
+  responsiveDetail?: { group: string; label: string };
   template?: TemplateRef<unknown>;
   searchable?: boolean;
   sortable?: boolean;
@@ -74,16 +77,29 @@ export interface TableAction {
   visible?: (row: object) => boolean;
 }
 
+const DETAIL_CONTROL_WIDTH = 44;
+const DEFAULT_COLUMN_WIDTH = 128;
+let nextDetailId = 0;
+
 @Component({
   selector: 'app-table',
   imports: [NgClass, NgTemplateOutlet, NgbPopover],
   template: `
     <div class="table-container">
-      <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle app-table" [attr.aria-busy]="loading()">
+      <div #tableViewport class="table-responsive">
+        <table class="table table-hover align-middle app-table" [class.table-striped]="!responsive()"
+          [class.table-adaptive]="responsive()"
+          [attr.aria-busy]="loading()">
+          @if (hasHiddenColumns()) {
+            <colgroup>
+              <col class="table-detail-control" />
+              @for (column of visibleColumns(); track column.key) { <col /> }
+            </colgroup>
+          }
           <thead>
             @if (columnGroups().length > 0) {
               <tr>
+                @if (hasHiddenColumns()) { <td></td> }
                 @if (selectionEnabled()) { <td></td> }
                 @if (showRowNumber()) { <td></td> }
                 @for (group of columnGroups(); track $index) {
@@ -96,21 +112,22 @@ export interface TableAction {
               </tr>
             }
             <tr>
+              @if (hasHiddenColumns()) { <th scope="col"><span class="visually-hidden">Detalle</span></th> }
               @if (selectionEnabled()) {
                 <th>{{ selectionLabel() }}</th>
               }
               @if (showRowNumber()) {
                 <th>{{ rowNumberLabel() }}</th>
               }
-              @for (column of columns(); track column) {
+              @for (column of visibleColumns(); track column) {
                 <th [attr.aria-sort]="ariaSort(column)" [class.fw-bold]="column.emphasized">
                   @if (column.sortable) {
                     <button
-                      class="btn btn-link p-0 text-reset text-decoration-none fw-bold"
+                      class="btn btn-link p-0 text-reset text-decoration-none fw-bold table-sort-button"
                       type="button"
                       (click)="toggleSort(column)"
                     >
-                      {{ column.name }}
+                      <span>{{ column.name }}</span>
                       <i
                         class="bi ms-1"
                         [ngClass]="
@@ -138,13 +155,14 @@ export interface TableAction {
             @if (loading()) {
               @for (skeleton of skeletonRows; track skeleton) {
                 <tr class="table-skeleton-row" aria-hidden="true">
+                  @if (hasHiddenColumns()) { <td></td> }
                   @if (selectionEnabled()) {
                     <td><span class="skeleton skeleton--check"></span></td>
                   }
                   @if (showRowNumber()) {
                     <td><span class="skeleton skeleton--number"></span></td>
                   }
-                  @for (column of columns(); track column; let i = $index) {
+                  @for (column of visibleColumns(); track column; let i = $index) {
                     <td><span class="skeleton" [style.width.%]="skeletonWidth(i)"></span></td>
                   }
                   @if (actions().length > 0) {
@@ -157,7 +175,8 @@ export interface TableAction {
               <tr>
                 <td
                   [attr.colspan]="
-                    columns().length + (selectionEnabled() ? 1 : 0) + (showRowNumber() ? 1 : 0)
+                    visibleColumns().length + (selectionEnabled() ? 1 : 0) + (showRowNumber() ? 1 : 0)
+                      + (hasHiddenColumns() ? 1 : 0)
                   "
                   class="text-center empty-state py-4"
                 >
@@ -168,10 +187,25 @@ export interface TableAction {
             }
 
             @for (row of getPaginatedData(); track row; let i = $index) {
+              @let details = hasHiddenColumns() ? hiddenDetails(row) : [];
+              @let expanded = expandedDetails().has(row);
               <tr
+                [class.table-adaptive-stripe]="responsive() && i % 2 === 0"
                 [class.row-clickable]="enableRowClick()"
                 (click)="enableRowClick() ? rowClick.emit(row) : null"
               >
+                @if (hasHiddenColumns()) {
+                  <td class="table-detail-toggle-cell">
+                    @if (details.length > 0) {
+                      <button type="button" class="btn table-detail-toggle"
+                        [attr.aria-label]="(expanded ? 'Ocultar detalle' : 'Mostrar detalle') + ' de ' + (getRowId(row) ?? ('fila ' + (i + 1)))"
+                        [attr.aria-expanded]="expanded" [attr.aria-controls]="detailId + '-' + i"
+                        (click)="$event.stopPropagation(); toggleDetail(row)">
+                        <i class="bi" [ngClass]="expanded ? 'bi-caret-down-fill' : 'bi-caret-right-fill'" aria-hidden="true"></i>
+                      </button>
+                    }
+                  </td>
+                }
                 @if (selectionEnabled()) {
                   <td>
                     @if (!selectionVisible() || selectionVisible()!(row)) {
@@ -188,7 +222,7 @@ export interface TableAction {
                 @if (showRowNumber()) {
                   <td>{{ (currentPage() - 1) * itemsPerPage + i + 1 }}</td>
                 }
-                @for (column of columns(); track column) {
+                @for (column of visibleColumns(); track column) {
                   @if (column.key !== 'Actions') {
                     @if (column.template) {
                       <td [ngClass]="column.cellClass">
@@ -516,6 +550,27 @@ export interface TableAction {
                   </td>
                 }
               </tr>
+              @if (details.length > 0) {
+                <tr class="table-detail-row" [id]="detailId + '-' + i" [hidden]="!expanded">
+                  <td [attr.colspan]="visibleColumns().length + (selectionEnabled() ? 1 : 0) + (showRowNumber() ? 1 : 0)
+                    + (actions().length > 0 ? 1 : 0) + 1">
+                    @if (expanded) {
+                      <div class="table-detail-content">
+                        @for (group of details; track group.name) {
+                          <section>
+                            @if (group.name) { <p class="table-detail-heading">{{ group.name }}</p> }
+                            <dl class="table-detail-fields">
+                              @for (field of group.fields; track field.key) {
+                                <div><dt>{{ field.label }}</dt><dd>{{ field.value }}</dd></div>
+                              }
+                            </dl>
+                          </section>
+                        }
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
             }
             }
           </tbody>
@@ -569,6 +624,55 @@ export interface TableAction {
     </div>
   `,
   styles: `
+    .table-adaptive {
+      table-layout: fixed;
+      width: 100%;
+    }
+    .table-adaptive th,
+    .table-adaptive td,
+    .table-adaptive th .btn {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .table-adaptive .table-sort-button {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      text-align: start;
+    }
+    .table-adaptive .table-sort-button > span { min-width: 0; }
+    .table-adaptive .table-sort-button > i { flex: none; }
+    .table-adaptive-stripe > * { --bs-table-bg-type: var(--bs-table-striped-bg); }
+    .table-detail-control { width: ${DETAIL_CONTROL_WIDTH}px; }
+    .table-adaptive .table-detail-toggle-cell { padding: 0; text-align: center; }
+    .table-detail-toggle {
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      color: var(--layout-text);
+    }
+    .table-detail-toggle:hover,
+    .table-detail-toggle:focus-visible {
+      color: var(--layout-text);
+      background-color: var(--table-row-hover-background);
+    }
+    .table-detail-toggle:focus-visible { outline: 2px solid var(--secondary-blue); }
+    .table-detail-row[hidden] { display: none; }
+    .table-adaptive .table-detail-row td {
+      --bs-table-bg: var(--table-header-background);
+      --bs-table-bg-type: var(--table-header-background);
+      --bs-table-color: var(--layout-text);
+    }
+    .table-detail-content { display: grid; gap: 0.75rem; padding: 0.5rem; }
+    .table-detail-heading { font-weight: 600; margin-bottom: 0.375rem; }
+    .table-detail-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      gap: 0.375rem 1rem;
+      margin: 0;
+    }
+    .table-detail-fields dt { color: var(--layout-muted-text); font-weight: 500; }
+    .table-detail-fields dd { margin: 0; }
     .table-cell-multiline {
       white-space: pre-line;
     }
@@ -631,8 +735,40 @@ export class Table {
   readonly data = input<readonly object[]>([]);
   readonly rowId = input<((row: object) => string | number | null | undefined) | null>(null);
   readonly columns = input<readonly TableColumn[]>([]);
-  protected readonly columnGroups = computed(() => {
+  readonly responsive = input(false);
+  private readonly tableViewport = viewChild<ElementRef<HTMLElement>>('tableViewport');
+  private readonly viewportWidth = signal(0);
+  protected readonly detailId = 'table-row-details-' + nextDetailId++;
+  protected readonly expandedDetails = signal<ReadonlySet<object>>(new Set());
+  protected readonly visibleColumns = computed(() => {
     const columns = this.columns();
+    const width = this.viewportWidth();
+    if (!this.responsive() || width <= 0 || columns.length < 2) return columns;
+
+    const fixedWidth = (this.selectionEnabled() ? DETAIL_CONTROL_WIDTH : 0)
+      + (this.showRowNumber() ? DETAIL_CONTROL_WIDTH : 0)
+      + (this.actions().length ? DEFAULT_COLUMN_WIDTH : 0);
+    const columnWidth = (column: TableColumn) => column.responsiveWidth ?? DEFAULT_COLUMN_WIDTH;
+    if (fixedWidth + columns.reduce((total, column) => total + columnWidth(column), 0) <= width) return columns;
+
+    const prioritized = [...columns].sort((a, b) => (a.responsivePriority ?? 0) - (b.responsivePriority ?? 0));
+    const visible = new Set<TableColumn>();
+    let remaining = width - fixedWidth - DETAIL_CONTROL_WIDTH;
+    for (const column of prioritized) {
+      if (visible.size > 0 && columnWidth(column) > remaining) continue;
+      visible.add(column);
+      remaining -= columnWidth(column);
+    }
+    return columns.filter(column => visible.has(column));
+  });
+  private readonly hiddenColumns = computed(() => {
+    if (!this.responsive()) return [];
+    const visible = new Set(this.visibleColumns());
+    return this.columns().filter(column => !visible.has(column));
+  });
+  protected readonly hasHiddenColumns = computed(() => this.hiddenColumns().length > 0);
+  protected readonly columnGroups = computed(() => {
+    const columns = this.visibleColumns();
     const groups: { name: string; span: number }[] = [];
     if (!columns.some(column => column.group)) return groups;
 
@@ -678,11 +814,48 @@ export class Table {
     effect(() => {
       this.data();
       this.searchTerm();
+      if (this.responsive()) this.expandedDetails.set(new Set());
       if (this.mode() === 'server') {
         this.currentPage.set(Math.max(1, this.page()));
       } else {
         this.currentPage.set(1);
       }
+    });
+    effect(onCleanup => {
+      const viewport = this.tableViewport()?.nativeElement;
+      if (!this.responsive() || !viewport || typeof ResizeObserver === 'undefined') return;
+
+      this.viewportWidth.set(viewport.clientWidth);
+      const observer = new ResizeObserver(([entry]) => {
+        if (entry && entry.contentRect.width > 0) this.viewportWidth.set(entry.contentRect.width);
+      });
+      observer.observe(viewport);
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
+  protected hiddenDetails(row: object) {
+    const groups = new Map<string, { name: string; fields: { key: string; label: string; value: string | number }[] }>();
+    for (const column of this.hiddenColumns()) {
+      const value = this.getCellValue(row, column.key);
+      if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) continue;
+
+      const name = column.responsiveDetail?.group ?? column.group ?? '';
+      let group = groups.get(name);
+      if (!group) {
+        group = { name, fields: [] };
+        groups.set(name, group);
+      }
+      group.fields.push({ key: column.key, label: column.responsiveDetail?.label ?? column.name, value });
+    }
+    return [...groups.values()];
+  }
+
+  protected toggleDetail(row: object): void {
+    this.expandedDetails.update(current => {
+      const next = new Set(current);
+      if (!next.delete(row)) next.add(row);
+      return next;
     });
   }
 

@@ -1,0 +1,69 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="bi bi-clipboard-data" aria-hidden="true"></i> {{ report.title }}</h1>
+      <p class="page-subtitle mb-0">{{ report.description }}</p>
+    </div>
+    @if (loaded() && rows().length > 0) {
+      <div class="d-flex flex-wrap justify-content-end gap-2 ms-auto" role="group" aria-label="Exportar nómina">
+        <button type="button" class="btn btn-export-csv" [disabled]="!!exporting()" (click)="download('csv')">
+          <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i> CSV
+        </button>
+        <button type="button" class="btn btn-create" [disabled]="!!exporting()" (click)="download('xlsx')">
+          <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i> Excel
+        </button>
+        <button type="button" class="btn btn-export-pdf" [disabled]="!!exporting()" (click)="download('pdf')">
+          <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i> PDF
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="loadReport()">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5 col-xl-4">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="teacher-payroll-period">Período</label>
+            <ng-select labelForId="teacher-payroll-period" formControlName="period" [items]="periods()"
+              bindLabel="text" bindValue="value" [clearable]="false" [searchable]="true"
+              appendTo="body" class="form-select ng-select-custom" />
+          </div>
+        </div>
+        <div class="col-md-7 col-xl-8 d-flex justify-content-end">
+          <button type="submit" class="btn btn-search"
+            [disabled]="period.invalid || loadingFilters() || !!filterError() || loading() || !!exporting()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i> Consultar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando períodos…</p> }
+  @if (filterError()) {
+    <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2" role="alert">
+      <span>{{ filterError() }}</span>
+      <button type="button" class="btn btn-clear" (click)="loadPeriods()">Reintentar</button>
+    </div>
+  }
+  @if (!loadingFilters() && !filterError() && periods().length === 0) {
+    <p role="status">No hay períodos académicos disponibles.</p>
+  }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  @if (loading() || loaded()) {
+    <div class="form-section">
+      <h2 class="section-title"><i class="bi bi-table" aria-hidden="true"></i> Resultados</h2>
+      @if (loaded() && rows().length > 0) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+      }
+      @if (exporting()) { <p role="status">Preparando descarga…</p> }
+      <app-table [loading]="loading()" [data]="rows()" [columns]="columns()" [searchTerm]="searchTerm()" [responsive]="true"
+        [showRowNumber]="false" aria-label="Resultados de Nómina Pago Docentes" />
+    </div>
+  }
+</div>

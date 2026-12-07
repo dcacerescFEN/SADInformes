@@ -25,6 +25,7 @@ public static class Permission
     public const string REPORT_EDIT_CEREMONY = "REPORT_EDIT_CEREMONY";
     public const string REPORT_VIEW_REGULATION = "REPORT_VIEW_REGULATION";
     public const string REPORT_VIEW_TEACHING_MANAGEMENT = "REPORT_VIEW_TEACHING_MANAGEMENT";
+    public const string REPORT_VIEW_CADFPREG = "REPORT_VIEW_CADFPREG";
     public const string REPORT_EDIT_CLASS_ATTENDANCE = "REPORT_EDIT_CLASS_ATTENDANCE";
 
     /// <summary>

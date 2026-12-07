@@ -21,6 +21,15 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<EncuestaSalidaGraduado> EncuestaSalidaGraduados => Set<EncuestaSalidaGraduado>();
     public DbSet<Catedra> Catedras => Set<Catedra>();
     public DbSet<Curso> Cursos => Set<Curso>();
+    public DbSet<CursoProfesor> CursosProfesores => Set<CursoProfesor>();
+    public DbSet<Clase> Clases => Set<Clase>();
+    public DbSet<Docente> Docentes => Set<Docente>();
+    public DbSet<AreaCatedra> AreasCatedras => Set<AreaCatedra>();
+    public DbSet<CurriculumFormacionAcademica> FormacionesAcademicas => Set<CurriculumFormacionAcademica>();
+    public DbSet<CurriculumFormacionAcademicaCargoTipo> TiposCargoAcademico => Set<CurriculumFormacionAcademicaCargoTipo>();
+    public DbSet<CatedraPlanEstudio> CatedrasPlanEstudio => Set<CatedraPlanEstudio>();
+    public DbSet<PlanEstudioCatedra> PlanesEstudioCatedras => Set<PlanEstudioCatedra>();
+    public DbSet<Area> Areas => Set<Area>();
     public DbSet<PlanesFormacionCatedra> PlanesFormacionCatedras => Set<PlanesFormacionCatedra>();
     public DbSet<VacantesCurso> VacantesCursos => Set<VacantesCurso>();
     public DbSet<AlumnosCatedra> AlumnosCatedras => Set<AlumnosCatedra>();
@@ -252,10 +261,83 @@ public partial class SadContext(DbContextOptions<SadContext> options)
             entity.Property(row => row.Genero).HasMaxLength(100).IsUnicode(false);
         });
         // Keys, column names, lengths and collations follow MappingDB/Models/SadContext.cs.
+        modelBuilder.Entity<CursoProfesor>(entity =>
+        {
+            entity.ToTable("Cursos_Profesores", "dbo");
+            entity.HasKey(row => new { row.Periodo, row.CodCatedra, row.CodSeccion, row.CodProfesor, row.Tipo });
+            entity.Property(row => row.Periodo).HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.CodCatedra).HasColumnName("Cod_Catedra").HasMaxLength(30).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.CodSeccion).HasColumnName("Cod_Seccion").HasMaxLength(2).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.CodProfesor).HasColumnName("Cod_Profesor").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.Tipo).HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+        });
+        modelBuilder.Entity<Clase>(entity =>
+        {
+            entity.ToTable("Clases", "dbo");
+            entity.HasKey(row => new { row.Periodo, row.CodCatedra, row.CodSeccion, row.CodDia, row.CodModulo });
+            entity.Property(row => row.Periodo).HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.CodCatedra).HasColumnName("Cod_Catedra").HasMaxLength(30).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.CodSeccion).HasColumnName("Cod_Seccion").HasMaxLength(2).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.CodDia).HasColumnName("Cod_Dia").HasMaxLength(1).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.CodModulo).HasColumnName("Cod_Modulo").HasMaxLength(10).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.Tipo).HasMaxLength(10).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+        });
+        modelBuilder.Entity<Docente>(entity =>
+        {
+            entity.ToTable("Docentes", "dbo");
+            entity.HasKey(row => row.CodPersona);
+            entity.Property(row => row.CodPersona).HasColumnName("Cod_Persona").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.Jerarquia).HasMaxLength(50).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.Departamento).HasMaxLength(100).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.DepartamentoVigente).HasMaxLength(100).IsUnicode(false);
+        });
+        modelBuilder.Entity<AreaCatedra>(entity =>
+        {
+            entity.ToTable("Areas_Catedras", "dbo");
+            entity.HasKey(row => row.Area);
+            entity.Property(row => row.Area).HasMaxLength(50).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.Descripcion).HasMaxLength(255).IsUnicode(false);
+        });
+        modelBuilder.Entity<CurriculumFormacionAcademica>(entity =>
+        {
+            entity.ToTable("Curriculum_Formacion_Academica", "dbo");
+            entity.HasKey(row => row.FormacionAcademicaId);
+            entity.Property(row => row.FormacionAcademicaId).HasColumnName("Formacion_Academica_ID");
+            entity.Property(row => row.CodPersona).HasColumnName("Cod_Persona").HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.CargoNombre).HasColumnName("Cargo_Nombre").HasMaxLength(255).IsUnicode(false);
+            entity.Property(row => row.CargoTipoId).HasColumnName("Cargo_Tipo_ID");
+            entity.Property(row => row.EstadoId).HasColumnName("Estado_ID");
+        });
+        modelBuilder.Entity<CurriculumFormacionAcademicaCargoTipo>(entity =>
+        {
+            entity.ToTable("Curriculum_Formacion_Academica_Cargo_Tipo", "dbo");
+            entity.HasKey(row => row.CargoTipoId);
+            entity.Property(row => row.CargoTipoId).HasColumnName("Cargo_Tipo_ID");
+            entity.Property(row => row.Jerarquia).HasMaxLength(30).IsUnicode(false);
+        });
+        modelBuilder.Entity<CatedraPlanEstudio>(entity =>
+        {
+            entity.ToTable("Catedra", "SAD");
+            entity.HasKey(row => row.IdCatedra);
+            entity.Property(row => row.CodCatedra).HasColumnName("Cod_Catedra").HasMaxLength(30).IsUnicode(false);
+            entity.Property(row => row.Nombre).HasColumnName("Catedra").HasMaxLength(300).IsUnicode(false);
+        });
+        modelBuilder.Entity<PlanEstudioCatedra>(entity =>
+        {
+            entity.ToTable("PlanEstudioCatedra", "SAD");
+            entity.HasKey(row => row.IdPlanEstudioCatedra);
+        });
+        modelBuilder.Entity<Area>(entity =>
+        {
+            entity.ToTable("Area", "SAD");
+            entity.HasKey(row => row.IdArea);
+            entity.Property(row => row.Descripcion).HasMaxLength(255).IsUnicode(false);
+        });
         modelBuilder.Entity<Catedra>(entity =>
         {
             entity.ToTable("Catedras", "dbo");
             entity.HasKey(row => row.CodCatedra);
+            entity.Property(row => row.Area).HasMaxLength(50).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
             entity.Property(row => row.CodCatedra)
                 .HasColumnName("Cod_Catedra")
                 .HasMaxLength(30)
@@ -270,6 +352,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
         {
             entity.ToTable("Cursos", "dbo");
             entity.HasKey(row => new { row.Periodo, row.CodCatedra, row.CodSeccion });
+            entity.Property(row => row.Pdcore).HasColumnName("PDCore");
             entity.Property(row => row.Periodo)
                 .HasMaxLength(20)
                 .IsUnicode(false)
