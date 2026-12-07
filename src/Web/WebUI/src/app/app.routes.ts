@@ -257,6 +257,12 @@ export const routes: Routes = [
       .then((module) => module.GraduateSurveyStatistics),
   },
   {
+    path: 'others/graduate-survey-teachers',
+    canActivate: [authGuard],
+    loadComponent: () => import('./others/graduate-survey-teachers/graduate-survey-teachers')
+      .then((module) => module.GraduateSurveyTeachers),
+  },
+  {
     path: 'others/honor-roll',
     canActivate: [authGuard],
     loadComponent: () => import('./others/honor-roll/honor-roll')

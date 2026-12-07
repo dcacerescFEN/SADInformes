@@ -29,6 +29,15 @@ export const OTHER_REPORTS: readonly PostgraduateReport[] = [
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
   },
   {
+    slug: 'graduate-survey-teachers',
+    title: 'Estadísticas de Profesores de la Encuesta de Egresados',
+    description: 'Muestra y menciones de profesores por carrera y rango de períodos.',
+    legacyPath: 'Informes/EncuestaEgresadosProfesores/default.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_GRADUATE_SURVEY_TEACHERS',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
+  },
+  {
     slug: 'honor-roll',
     title: 'Cuadro de Honor',
     description: 'Alumnos destacados por carrera y año de ingreso, con su promedio y percentil hasta el período consultado.',

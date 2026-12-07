@@ -1,0 +1,92 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-bar-chart" aria-hidden="true"></i> Estadísticas de Profesores de la Encuesta de Egresados
+    </h1>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="show()">
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-4 col-md-6">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="graduate-survey-teacher-career">Carrera</label>
+            <ng-select labelForId="graduate-survey-teacher-career" formControlName="career"
+              [items]="filters()?.careers ?? []" bindLabel="text" bindValue="value"
+              [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+          </div>
+        </div>
+        @for (field of periodFields; track field.key) {
+          <div class="col-lg-3 col-md-6">
+            <div class="ng-select-container-custom">
+              <label class="floating-label" [for]="'graduate-survey-teacher-' + field.key">{{ field.label }}</label>
+              <ng-select [labelForId]="'graduate-survey-teacher-' + field.key" [formControlName]="field.key"
+                [items]="filters()?.periods ?? []" bindLabel="text" bindValue="value"
+                [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+            </div>
+          </div>
+        }
+        <div class="col-auto">
+          <button type="submit" class="btn btn-search" [disabled]="form.invalid || loadingFilters() || loadingReport()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i>Mostrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando filtros…</p> }
+  @if (loadingReport()) { <p role="status">Cargando estadísticas de profesores…</p> }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  @if (sample(); as result) {
+    <section class="form-section mb-3">
+      <h2 class="section-title">Muestra</h2>
+      @if (result.rows.length) {
+        <div class="table-responsive">
+          <table class="table table-striped align-middle app-table mb-0" aria-label="Muestra por período">
+            <thead class="table-light">
+              <tr><th scope="col">Período</th><th scope="col">Muestra</th><th scope="col">Contestadas</th></tr>
+            </thead>
+            <tbody>
+              @for (row of result.rows; track row.period) {
+                <tr><td>{{ row.period }}</td><td>{{ row.sample }}</td><td>{{ row.completed }}</td></tr>
+              }
+            </tbody>
+            <tfoot class="table-light">
+              <tr><th scope="row">Totales</th><td>{{ result.totals.sample }}</td><td>{{ result.totals.completed }}</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      } @else {
+        <p class="mb-0" role="status">No hay datos de muestra para los períodos seleccionados.</p>
+      }
+    </section>
+  }
+
+  @if (rankings().length) {
+    <section class="form-section">
+      <ul ngbNav #rankingNav="ngbNav" class="nav nav-tabs app-tabs" aria-label="Estadísticas de profesores"
+        [activeId]="activeRanking()" (activeIdChange)="selectRanking($event)">
+        @for (ranking of rankings(); track ranking.key) {
+          <li [ngbNavItem]="ranking.key">
+            <button type="button" ngbNavLink>{{ ranking.name }}</button>
+            <ng-template ngbNavContent>
+              @if (ranking.rows.length) {
+                <div class="d-flex justify-content-end mb-3">
+                  <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+                </div>
+                <app-table [attr.aria-label]="ranking.name" [data]="ranking.rows" [columns]="ranking.columns"
+                  [searchTerm]="searchTerm()" [showRowNumber]="false" [pageSize]="10" />
+              } @else {
+                <p class="mb-0" role="status">No se registraron menciones para esta categoría.</p>
+              }
+            </ng-template>
+          </li>
+        }
+      </ul>
+      <div [ngbNavOutlet]="rankingNav" class="app-tab-content"></div>
+    </section>
+  }
+</div>

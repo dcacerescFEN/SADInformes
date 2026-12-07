@@ -18,6 +18,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<AudiEstadoPostgradoAlumnosGuia> AudiEstadoPostgradoAlumnosGuia => Set<AudiEstadoPostgradoAlumnosGuia>();
     public DbSet<Alumno> Alumnos => Set<Alumno>();
     public DbSet<Persona> Personas => Set<Persona>();
+    public DbSet<EncuestaEgresado> EncuestaEgresados => Set<EncuestaEgresado>();
     public DbSet<EncuestaSalidaGraduado> EncuestaSalidaGraduados => Set<EncuestaSalidaGraduado>();
     public DbSet<Catedra> Catedras => Set<Catedra>();
     public DbSet<Curso> Cursos => Set<Curso>();
@@ -245,6 +246,22 @@ public partial class SadContext(DbContextOptions<SadContext> options)
                 .HasMaxLength(50).IsUnicode(false);
             entity.Property(row => row.FechaGraba).HasColumnName("FechaGraba")
                 .HasColumnType("datetime");
+        });
+        modelBuilder.Entity<EncuestaEgresado>(entity =>
+        {
+            entity.ToTable("Encuesta_Egresados", "dbo");
+            entity.HasKey(row => new { row.CodAlumno, row.Periodo });
+            entity.Property(row => row.CodAlumno).HasColumnName("Cod_Alumno").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.Periodo).HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.P5A1).HasColumnName("P5_A1").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.P5B1).HasColumnName("P5_B1").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.P5C1).HasColumnName("P5_C1").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.P5A2).HasColumnName("P5_A2").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.P5B2).HasColumnName("P5_B2").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.P5C2).HasColumnName("P5_C2").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.P5A3).HasColumnName("P5_A3").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.P5B3).HasColumnName("P5_B3").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+            entity.Property(row => row.P5C3).HasColumnName("P5_C3").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
         });
         modelBuilder.Entity<Persona>(entity =>
         {
