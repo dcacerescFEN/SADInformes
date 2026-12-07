@@ -33,6 +33,7 @@ roles ni asignaciones**.
 | `editar ceremonia` | `PERMISSION_REPORT_EDIT_CEREMONY` | Edita estado y número actualizado del alumno en la ceremonia. Exige además `PERMISSION_REPORT_VIEW_CEREMONY` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `informes otros` | `PERMISSION_REPORT_VIEW_OTHER` | Sección Otros del menú legacy. |
 | `cuadro de honor` (Cuadro de Honor) | `PERMISSION_REPORT_VIEW_HONOR_ROLL` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
+| `alumnos notas pendientes` (Alumnos con Notas Pendientes) | `PERMISSION_REPORT_VIEW_PENDING_GRADES` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `consulta alumnos` | — | En el SAD expulsaba al módulo de alumnos. No se migra como permiso de informes. |
 | `solo informes` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Solo ocultaba botones del encabezado; el nuevo shell no los tiene. |
 | `informes acreditación` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Era un requisito adicional en varias páginas de Postgrado. |

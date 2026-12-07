@@ -5,8 +5,7 @@ import { OTHER_REPORTS } from './others-catalogue';
 
 describe('Catálogo de Otros', () => {
   it('registra Cuadro de Honor en Otros, no en Aplicación de reglamento', () => {
-    expect(OTHER_REPORTS).toHaveLength(1);
-    expect(OTHER_REPORTS[0]).toMatchObject({
+    expect(OTHER_REPORTS.find(report => report.slug === 'honor-roll')).toMatchObject({
       slug: 'honor-roll',
       title: 'Cuadro de Honor',
       legacyPath: 'Informes/AplicacionReglamento/CuadroHonor.aspx',
@@ -24,7 +23,19 @@ describe('Catálogo de Otros', () => {
 
   it('incluye el informe en las opciones que el sidebar conoce', () => {
     expect(migrateFavoriteSlugs(OTHER_REPORTS.map(report => report.slug)))
-      .toEqual(['honor-roll']);
+      .toEqual(['pending-grades', 'honor-roll']);
+  });
+
+  it('publica Alumnos con Notas Pendientes con los permisos del informe, la sección y el módulo', async () => {
+    expect(OTHER_REPORTS[0]).toMatchObject({
+      slug: 'pending-grades',
+      available: true,
+      permission: 'REPORT_VIEW_PENDING_GRADES',
+      additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
+    });
+    const route = routes.find(item => item.path === 'others/pending-grades');
+    const { PendingGrades } = await import('./pending-grades/pending-grades');
+    expect(await route?.loadComponent?.()).toBe(PendingGrades);
   });
 
   it('declara la ruta perezosa de Cuadro de Honor bajo Otros', async () => {

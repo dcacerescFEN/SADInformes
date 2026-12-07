@@ -1149,6 +1149,40 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return result;
     }
 
+    public virtual async Task<List<SpRecEjecutivosResult>?> SpRec_EjecutivosAsync(
+        int? modo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            resultParameter,
+            new SqlParameter("Modo", SqlDbType.Int) { Value = modo ?? (object)DBNull.Value },
+        };
+        var rows = await context.SqlQueryAsync<SpRecEjecutivosResult>(
+            "EXEC @returnValue = [dbo].[spRec_Ejecutivos] @Modo = @Modo",
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
+    public virtual async Task<List<SpRecAlumnosConNotasPendientesResult>?> SpRec_AlumnosConNotasPendientesAsync(
+        string? periodo, string? ejecutivo,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            resultParameter,
+            new SqlParameter("Periodo", SqlDbType.VarChar, 5) { Value = periodo ?? (object)DBNull.Value },
+            new SqlParameter("Ejecutivo", SqlDbType.VarChar, 30) { Value = ejecutivo ?? (object)DBNull.Value },
+        };
+        var rows = await context.SqlQueryAsync<SpRecAlumnosConNotasPendientesResult>(
+            "EXEC @returnValue = [dbo].[spRec_AlumnosConNotasPendientes] @Periodo = @Periodo, @Ejecutivo = @Ejecutivo",
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecPeriodosAcademicosResult>?> SpRec_PeriodosAcademicosAsync(
         string? limite, int? modo, string? conTodos, string? tipo,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)

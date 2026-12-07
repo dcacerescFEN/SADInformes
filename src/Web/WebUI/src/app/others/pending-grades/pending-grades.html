@@ -1,0 +1,55 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-journal-check" aria-hidden="true"></i> Alumnos con Notas Pendientes
+    </h1>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="detect()">
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-4 col-md-5">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="pending-grades-period">Periodo</label>
+            <ng-select labelForId="pending-grades-period" formControlName="period"
+              [items]="periods()" bindLabel="text" bindValue="value" [searchable]="true"
+              [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-5">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="pending-grades-executive">Ejecutivo</label>
+            <ng-select labelForId="pending-grades-executive" formControlName="executive"
+              [items]="executives()" bindLabel="text" bindValue="value" [searchable]="true"
+              [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+          </div>
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-search"
+            [disabled]="form.invalid || loadingFilters() || loadingReport()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i>Detectar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando filtros…</p> }
+  @if (loadingReport()) { <p role="status">Detectando alumnos con notas pendientes…</p> }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  @if (rows(); as reportRows) {
+    <div class="form-section">
+      @if (reportRows.length > 0) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+        <app-table aria-label="Alumnos con Notas Pendientes" [data]="reportRows"
+          [columns]="columns" [searchTerm]="searchTerm()" [pageSize]="10" [showRowNumber]="false" />
+      } @else {
+        <p class="fw-semibold mb-0" role="status">No se detectaron alumnos con notas pendientes.</p>
+      }
+    </div>
+  }
+</div>

@@ -6,6 +6,13 @@ namespace Application.Common.Interfaces;
 /// <summary>Procedimientos del SAD consumidos por los informes, al estilo de SADAlumnos.</summary>
 public partial interface ISadContextProcedures
 {
+    Task<List<SpRecEjecutivosResult>?> SpRec_EjecutivosAsync(
+        int? modo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
+    Task<List<SpRecAlumnosConNotasPendientesResult>?> SpRec_AlumnosConNotasPendientesAsync(
+        string? periodo, string? ejecutivo,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
     Task<List<SpRecRegistroTesisPostgradoResult>?> SpRec_RegistroTesisPostgradoAsync(
         string? tipo_Alumno, string? modalidad, string? ingreso,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);

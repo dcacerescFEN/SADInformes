@@ -262,7 +262,8 @@ export class ReportsSidebar {
   });
 
   private canView(report: PostgraduateReport): boolean {
-    return !report.permission || this.auth.hasPermission(report.permission);
+    return (!report.permission || this.auth.hasPermission(report.permission))
+      && (report.additionalPermissions?.every(permission => this.auth.hasPermission(permission)) ?? true);
   }
 
   protected reportRoute(report: PostgraduateReport, routePrefix?: string): string {

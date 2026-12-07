@@ -49,6 +49,8 @@ public static class Permission
     /// </summary>
     public const string REPORT_VIEW_HONOR_ROLL = "REPORT_VIEW_HONOR_ROLL";
 
+    public const string REPORT_VIEW_PENDING_GRADES = "REPORT_VIEW_PENDING_GRADES";
+
     /// <summary>
     /// Consulta los informes de la sección Otros. Se evalúa en Keycloak como
     /// PERMISSION_REPORT_VIEW_OTHER y reemplaza al permiso SAD legado «informes otros».

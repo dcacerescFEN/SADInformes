@@ -239,6 +239,12 @@ export const routes: Routes = [
       .then((module) => module.PermanenceCommitteeEdit),
   },
   {
+    path: 'others/pending-grades',
+    canActivate: [authGuard],
+    loadComponent: () => import('./others/pending-grades/pending-grades')
+      .then((module) => module.PendingGrades),
+  },
+  {
     path: 'others/honor-roll',
     canActivate: [authGuard],
     loadComponent: () => import('./others/honor-roll/honor-roll')
