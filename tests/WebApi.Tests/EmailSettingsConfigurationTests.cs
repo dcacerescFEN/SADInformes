@@ -48,7 +48,7 @@ public sealed class EmailSettingsConfigurationTests
         }).Build();
         var initialiser = new ConfigurationInitialiser(
             context, new SiteSettings(), new PostgraduateSettings(), new StudentPhotoSettings(),
-            NullLogger<ConfigurationInitialiser>.Instance, new ReportingSettings());
+            NullLogger<ConfigurationInitialiser>.Instance, new ReportingSettings(), new PublicationDocumentSettings());
 
         await initialiser.InitialiseAsync(configuration);
 

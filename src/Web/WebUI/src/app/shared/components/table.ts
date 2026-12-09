@@ -481,7 +481,7 @@ let nextDetailId = 0;
                         </div>
                       </td>
                     } @else if (getValueType(getCellValue(row, column.key)) === 'boolean') {
-                      <td [class.table-cell-multiline]="column.multiline">
+                      <td [class.table-cell-multiline]="column.multiline" [ngClass]="column.cellClass">
                         @if (getCellValue(row, column.key)) {
                           <i class="bi bi-check-circle-fill"></i>
                         } @else {
@@ -728,8 +728,20 @@ let nextDetailId = 0;
     .table-icon-list__label {
       white-space: pre-line;
     }
-    .table-icon-success { color: var(--success-green); }
-    .table-icon-danger { color: var(--danger-red); }
+    .table-icon-success,
+    .table-boolean-status .bi-check-circle-fill { color: var(--success-green); }
+    .table-icon-danger,
+    .table-boolean-status .bi-x-circle-fill { color: var(--danger-red); }
+    .table-action-cell .btn-outline-danger {
+      --bs-btn-color: var(--danger-red);
+      --bs-btn-border-color: var(--danger-red);
+      --bs-btn-hover-bg: var(--danger-red);
+      --bs-btn-hover-border-color: var(--danger-red);
+      --bs-btn-active-bg: var(--danger-red);
+      --bs-btn-active-border-color: var(--danger-red);
+      --bs-btn-disabled-color: var(--danger-red);
+      --bs-btn-disabled-border-color: var(--danger-red);
+    }
     .table-icon-warning { color: var(--warning-yellow); }
     .table-edit-text {
       min-width: 14rem;

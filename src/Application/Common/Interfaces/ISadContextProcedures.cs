@@ -10,6 +10,9 @@ public partial interface ISadContextProcedures
         string? desde, string? hasta, string? area,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
 
+    Task<List<SpRecPublicationMasterResult>?> SpRec_PublicacionesAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
+
     Task<List<SpRecAccreditationYearResult>?> SpRec_AcreditacionAñosAsync(
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
 

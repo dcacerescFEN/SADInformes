@@ -1168,6 +1168,17 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return rows;
     }
 
+    public virtual async Task<List<SpRecPublicationMasterResult>?> SpRec_PublicacionesAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var rows = await context.SqlQueryAsync<SpRecPublicationMasterResult>(
+            "EXEC @returnValue = [dbo].[spRec_Publicaciones]", [resultParameter],
+            cancellationToken ?? default, commandTimeoutSeconds: 90);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecAccreditationYearResult>?> SpRec_AcreditacionAñosAsync(
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
     {

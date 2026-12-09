@@ -1,0 +1,31 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="bi bi-journals" aria-hidden="true"></i> Maestro de Publicaciones</h1>
+      <p class="page-subtitle mb-0">Catálogo de publicaciones y sus archivos PDF.</p>
+    </div>
+    <button type="button" class="btn btn-create" [disabled]="rows().length === 0 || exporting()"
+      (click)="downloadExcel()">
+      <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+      {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  @if (report()?.documentsVerified === false) {
+    <div class="alert alert-warning" role="status">No se pudo verificar la disponibilidad de los PDFs.</div>
+  }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  @if (loading() || report()) {
+    <section class="form-section">
+      @if (rows().length) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+      }
+      <app-table [loading]="loading()" [columns]="columns" [data]="rows()"
+        [searchTerm]="searchTerm()" [rowId]="rowId" [showRowNumber]="false"
+        (actionEvent)="downloadPdf($event)" aria-label="Maestro de Publicaciones" />
+    </section>
+  }
+</div>

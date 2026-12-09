@@ -18,6 +18,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<AudiEstadoPostgradoAlumnosGuia> AudiEstadoPostgradoAlumnosGuia => Set<AudiEstadoPostgradoAlumnosGuia>();
     public DbSet<Alumno> Alumnos => Set<Alumno>();
     public DbSet<Persona> Personas => Set<Persona>();
+    public DbSet<PublicationDetail> PublicationDetails => Set<PublicationDetail>();
     public DbSet<EncuestaEgresado> EncuestaEgresados => Set<EncuestaEgresado>();
     public DbSet<EncuestaSalidaGraduado> EncuestaSalidaGraduados => Set<EncuestaSalidaGraduado>();
     public DbSet<Catedra> Catedras => Set<Catedra>();
@@ -262,6 +263,13 @@ public partial class SadContext(DbContextOptions<SadContext> options)
             entity.Property(row => row.P5A3).HasColumnName("P5_A3").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
             entity.Property(row => row.P5B3).HasColumnName("P5_B3").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
             entity.Property(row => row.P5C3).HasColumnName("P5_C3").HasMaxLength(20).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
+        });
+        modelBuilder.Entity<PublicationDetail>(entity =>
+        {
+            entity.ToTable("Publicacion_Detalle", "dbo");
+            entity.HasKey(row => row.Id);
+            entity.Property(row => row.Id).HasColumnName("Publicacion_ID").ValueGeneratedNever();
+            entity.Property(row => row.SubmissionStatus).HasColumnName("Estado_Envio").HasMaxLength(20).IsUnicode(false);
         });
         modelBuilder.Entity<Persona>(entity =>
         {

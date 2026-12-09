@@ -1,4 +1,5 @@
 using Application.Navigation;
+using Application.Reports.Accreditation.PublicationMaster.Common;
 using Application.Reports.AcademicEnrollment.StudentsWithoutPhoto.Common.Email;
 using Application.Reports.AcademicEnrollment.TeacherAvailability.Common.Email;
 using Application.Common.Interfaces;
@@ -36,6 +37,7 @@ public static class ConfigureServices
 
         services.AddScoped<ISadContext>(provider => provider.GetRequiredService<SadContext>());
         services.AddScoped<ISadContextProcedures, SadContextProcedures>();
+        services.AddScoped<IPublicationDocuments, PublicationDocuments>();
         services.AddScoped<IDocenciaWebContext>(provider => provider.GetRequiredService<DocenciaWebContext>());
         services.AddScoped<IDocenciaWebProcedures, DocenciaWebContextProcedures>();
         services.AddScoped<ISigmaRemuneracionesContext>(provider => provider.GetRequiredService<SigmaRemuneracionesContext>());
@@ -46,6 +48,7 @@ public static class ConfigureServices
         services.AddSingleton<PostgraduateSettings>();
         services.AddSingleton<StudentPhotoSettings>();
         services.AddSingleton<ReportingSettings>();
+        services.AddSingleton<PublicationDocumentSettings>();
         services.AddScoped<IReportRenderer, SsrsReportRenderer>();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<EmailDispatchRegistry>();

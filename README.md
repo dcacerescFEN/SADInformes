@@ -643,3 +643,12 @@ Uso, API, transacciones y validación necesaria antes de operar con SAD real en
 
 No copiar connection strings, secretos, entidades, procedimientos ni servicios
 funcionales de los sistemas de referencia.
+
+### PDFs del Maestro de Publicaciones
+
+Al iniciar, `ConfigurationInitialiser` lee la clave `Directory`
+en AppConfig para la aplicación y el ambiente activos. Si la clave falta o está
+vacía, usa `\\fendevweb001\Uploads\Sad\Publicaciones`. La cuenta de la API necesita
+acceso de lectura al directorio que contiene los archivos `paper{id}.pdf`.
+Si el directorio está fuera de servicio, el maestro y su Excel siguen disponibles
+y los archivos de publicaciones aceptadas se muestran como **Sin verificar**.

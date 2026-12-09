@@ -40,7 +40,8 @@ public sealed class ConfigurationInitialiser(
     PostgraduateSettings postgraduateSettings,
     StudentPhotoSettings studentPhotoSettings,
     ILogger<ConfigurationInitialiser> logger,
-    ReportingSettings reportingSettings
+    ReportingSettings reportingSettings,
+    PublicationDocumentSettings publicationDocumentSettings
 )
 {
     private static readonly IReadOnlyDictionary<string, string> Defaults = new Dictionary<
@@ -87,6 +88,7 @@ public sealed class ConfigurationInitialiser(
                 .Append("StatusSite")
                 .Append(PostgraduateSettings.UserConfigurationKey)
                 .Append(StudentPhotoSettings.ConfigurationKey)
+                .Append("Directory")
                 .Concat(ReportingSettings.Keys)
                 .Concat(EmailSettings.Keys)
                 .Append(TeacherAvailabilityEmailSettings.BccKey)
@@ -126,6 +128,9 @@ public sealed class ConfigurationInitialiser(
             );
             studentPhotoSettings.Initialize(
                 values.GetValueOrDefault(StudentPhotoSettings.ConfigurationKey)
+            );
+            publicationDocumentSettings.Initialize(
+                RequiredValue(values, "Directory", @"\\fendevweb001\Uploads\Sad\Publicaciones", useFallbackForBlank: true)
             );
             reportingSettings.Initialize(values);
             var email = ParseEmailSettings(values);
@@ -214,10 +219,13 @@ public sealed class ConfigurationInitialiser(
     private static string RequiredValue(
         IReadOnlyDictionary<string, string?> values,
         string key,
-        string fallback
+        string fallback,
+        bool useFallbackForBlank = false
     )
     {
         var value = ConfiguredValue(values, key) ?? fallback;
+        if (useFallbackForBlank && string.IsNullOrWhiteSpace(value))
+            value = fallback;
         if (string.IsNullOrWhiteSpace(value))
             throw new InvalidOperationException($"La configuración '{key}' no es válida.");
         return value.Trim();

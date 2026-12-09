@@ -53,6 +53,31 @@ public sealed class PostgraduateSettingsTests
     }
 
     [Fact]
+    public async Task Publication_directory_loads_the_active_AppConfig_value()
+    {
+        using var services = CreateServices(
+            Row("directory", @"  \\configured\Publicaciones  "),
+            Row("Directory", @"\\other\Publicaciones", environment: "PROD"),
+            Row("Directory", @"\\inactive\Publicaciones", active: false));
+        await Initialise(services);
+        Assert.Equal(@"\\configured\Publicaciones", services.GetRequiredService<PublicationDocumentSettings>().Directory);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Missing_or_blank_publication_directory_uses_the_initialiser_default(string? appConfigValue)
+    {
+        using var services = appConfigValue is null
+            ? CreateServices()
+            : CreateServices(Row("Directory", appConfigValue));
+        await Initialise(services);
+        Assert.Equal(@"\\fendevweb001\Uploads\Sad\Publicaciones",
+            services.GetRequiredService<PublicationDocumentSettings>().Directory);
+    }
+
+    [Fact]
     public async Task Missing_user_uses_mvenegas_as_the_default()
     {
         using var services = CreateServices();
@@ -108,6 +133,7 @@ public sealed class PostgraduateSettingsTests
         {
             ["ConfigureSite:ApplicationName"] = "SADInformes",
             ["ConfigureSite:EnvironmentName"] = "DEV",
+            ["Directory"] = @"\\ignored\AppSettings",
         }).Build();
 
     private static ConfigurationRow Row(string key, string value, string application = "SADInformes",

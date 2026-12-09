@@ -28,4 +28,13 @@ export const ACCREDITATION_REPORTS: readonly PostgraduateReport[] = [
     permission: 'REPORT_VIEW_ACCREDITATION',
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
   },
+  {
+    slug: 'publication-master',
+    title: 'Maestro de Publicaciones',
+    description: 'Catálogo de publicaciones y sus archivos PDF.',
+    legacyPath: 'Informes/Acreditacion/MaestroPublicaciones.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_ACCREDITATION',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
+  },
 ];

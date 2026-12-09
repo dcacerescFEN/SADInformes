@@ -12,6 +12,7 @@ public partial interface ISadContext : ISadContextFunctions
     DbSet<AudiEstadoPostgradoAlumnosGuia> AudiEstadoPostgradoAlumnosGuia { get; }
     DbSet<Alumno> Alumnos { get; }
     DbSet<Persona> Personas { get; }
+    DbSet<PublicationDetail> PublicationDetails { get; }
     DbSet<EncuestaEgresado> EncuestaEgresados { get; }
     DbSet<EncuestaSalidaGraduado> EncuestaSalidaGraduados { get; }
     DbSet<Catedra> Catedras { get; }

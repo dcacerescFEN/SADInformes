@@ -257,6 +257,12 @@ export const routes: Routes = [
       .then((module) => module.AuthorPublications),
   },
   {
+    path: 'accreditation/publication-master',
+    canActivate: [authGuard],
+    loadComponent: () => import('./accreditation/publication-master/publication-master')
+      .then((module) => module.PublicationMaster),
+  },
+  {
     path: 'others/pending-grades',
     canActivate: [authGuard],
     loadComponent: () => import('./others/pending-grades/pending-grades')
