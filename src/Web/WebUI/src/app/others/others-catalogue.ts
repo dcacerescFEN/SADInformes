@@ -20,6 +20,15 @@ export const OTHER_REPORTS: readonly PostgraduateReport[] = [
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
   },
   {
+    slug: 'extracurricular-organizations',
+    title: 'Alumnos Participantes en Organismos Extracurriculares',
+    description: 'Participantes y antecedentes académicos por organismo extracurricular y período.',
+    legacyPath: 'Informes/Organismos.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_EXTRACURRICULAR_ORGANIZATIONS',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
+  },
+  {
     slug: 'graduate-survey-statistics',
     title: 'Estadísticas Encuesta de Egresados',
     description: 'Muestra y resultados de la encuesta de egresados por período y carrera.',

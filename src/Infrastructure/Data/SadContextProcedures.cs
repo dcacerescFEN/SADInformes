@@ -1384,6 +1384,66 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return rows;
     }
 
+    public virtual async Task<List<SpRecOrganismosResult>> SpRec_OrganismosAsync(
+        string? tipo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            resultParameter,
+            new SqlParameter("Tipo", SqlDbType.VarChar, 50) { Value = tipo ?? (object)DBNull.Value },
+        };
+        var rows = await context.SqlQueryAsync<SpRecOrganismosResult>(
+            "EXEC @returnValue = [dbo].[spRec_Organismos] @Tipo = @Tipo",
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
+    public virtual async Task<List<SpRecOrganismoPeriodosResult>> SpRec_OrganismoPeriodosAsync(
+        string? organismo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            resultParameter,
+            new SqlParameter("Organismo", SqlDbType.VarChar, 50) { Value = organismo ?? (object)DBNull.Value },
+        };
+        var rows = await context.SqlQueryAsync<SpRecOrganismoPeriodosResult>(
+            "EXEC @returnValue = [dbo].[spRec_OrganismoPeriodos] @Organismo = @Organismo",
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
+    public virtual async Task<List<SpRecOrganismosParticipantesResult>> SpRec_OrganismosParticipantesAsync(
+        string? periodo, string? organismo, string? tipo,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            resultParameter,
+            new SqlParameter("Periodo", SqlDbType.VarChar, 50) { Value = periodo ?? (object)DBNull.Value },
+            new SqlParameter("Organismo", SqlDbType.VarChar, 50) { Value = organismo ?? (object)DBNull.Value },
+            new SqlParameter("Tipo", SqlDbType.VarChar, 50) { Value = tipo ?? (object)DBNull.Value },
+        };
+        // The legacy result contains Situacion twice. Give the second column its own name for EF.
+        var rows = await context.SqlQueryAsync<SpRecOrganismosParticipantesResult>(
+            """
+            EXEC @returnValue = [dbo].[spRec_OrganismosParticipantes] @Periodo = @Periodo, @Organismo = @Organismo, @Tipo = @Tipo
+            WITH RESULT SETS ((
+                Nombre varchar(100), Periodo varchar(50), Organismo varchar(50), Cargo varchar(50),
+                Observaciones varchar(500), Cod_Persona varchar(20), Cod_Alumno varchar(20), Situacion varchar(76),
+                Carrera varchar(30), SituacionRepetida varchar(76), UdAprobadas int, UdReprobadas int,
+                PeriodoAnterior varchar(50), PromedioPeriodoAnterior decimal(5,3), PromedioAcumulado decimal(5,3)
+            ))
+            """,
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecEjecutivosResult>?> SpRec_EjecutivosAsync(
         int? modo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
     {

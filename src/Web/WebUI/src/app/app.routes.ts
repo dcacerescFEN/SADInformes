@@ -275,6 +275,12 @@ export const routes: Routes = [
       .then((module) => module.SelectiveStudentLists),
   },
   {
+    path: 'others/extracurricular-organizations',
+    canActivate: [authGuard],
+    loadComponent: () => import('./others/extracurricular-organizations/extracurricular-organizations')
+      .then((module) => module.ExtracurricularOrganizations),
+  },
+  {
     path: 'others/graduate-survey-statistics',
     canActivate: [authGuard],
     loadComponent: () => import('./others/graduate-survey-statistics/graduate-survey-statistics')
