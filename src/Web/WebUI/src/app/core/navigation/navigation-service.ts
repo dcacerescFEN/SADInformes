@@ -55,6 +55,19 @@ export class NavigationService {
     return url.toString();
   }
 
+  teacherPublicationsUrl(personCode: string): string | null {
+    const base = safeUrl(this.menu()['teachersMenuUrl']);
+    const code = personCode.trim();
+    if (!base || !/^[A-Za-z0-9_-]+$/.test(code)) return null;
+
+    const url = new URL(base);
+    url.pathname = url.pathname.replace(/\/+$/, '') + '/publicaciones';
+    url.search = '';
+    url.searchParams.set('codPersona', code);
+    url.hash = '';
+    return url.toString();
+  }
+
   studentRequestsUrl(studentCode: string): string | null {
     return this.studentDetailUrl(studentCode, 'registration/requests');
   }

@@ -19,4 +19,13 @@ export const ACCREDITATION_REPORTS: readonly PostgraduateReport[] = [
     permission: 'REPORT_VIEW_ACCREDITATION',
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
   },
+  {
+    slug: 'author-publications',
+    title: 'Resumen de Publicaciones por Autor',
+    description: 'Recuento de publicaciones por autor y categoría.',
+    legacyPath: 'Informes/Acreditacion/PublicacionesAutor.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_ACCREDITATION',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
+  },
 ];

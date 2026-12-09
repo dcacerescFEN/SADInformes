@@ -514,6 +514,9 @@ let nextDetailId = 0;
                         } @else {
                           {{ getCellValue(row, column.key) }}
                         }
+                        @if (column.subText?.(row); as subText) {
+                          <div class="table-subtext">{{ subText }}</div>
+                        }
                       </td>
                     }
                   }
@@ -586,7 +589,12 @@ let nextDetailId = 0;
                     @if (first) {
                       <th scope="row" [ngClass]="column.cellClass">{{ getCellValue(footer, column.key) }}</th>
                     } @else {
-                      <td [ngClass]="column.cellClass">{{ getCellValue(footer, column.key) }}</td>
+                      <td [ngClass]="column.cellClass">
+                        {{ getCellValue(footer, column.key) }}
+                        @if (column.subText?.(footer); as subText) {
+                          <div class="table-subtext">{{ subText }}</div>
+                        }
+                      </td>
                     }
                   }
                   @if (actions().length > 0) { <td></td> }

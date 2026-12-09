@@ -5,13 +5,19 @@ using System.Xml;
 
 namespace WebApi.Reporting;
 
-/// <summary>Writes an XLSX workbook with text and optional integer values.</summary>
+/// <summary>Writes an XLSX workbook with text and numeric values.</summary>
 public static class TextWorkbook
 {
     private const string Spreadsheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
 
     public static byte[] Create(string sheetName, IReadOnlyList<string> headers,
-        IEnumerable<IReadOnlyList<string?>> rows, bool writeIntegers = false)
+        IEnumerable<IReadOnlyList<string?>> rows, bool writeIntegers = false) =>
+        CreateWithNumbers(sheetName, headers, rows.Select(row => row.Select(cell =>
+            writeIntegers && long.TryParse(cell, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value)
+                ? (object)value : cell).ToArray()));
+
+    public static byte[] CreateWithNumbers(string sheetName, IReadOnlyList<string> headers,
+        IEnumerable<IReadOnlyList<object?>> rows)
     {
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
@@ -50,7 +56,7 @@ public static class TextWorkbook
             xml.WriteStartElement("sheetData", Spreadsheet);
             WriteRow(xml, 1, headers);
             var number = 2;
-            foreach (var row in rows) WriteRow(xml, number++, row, writeIntegers);
+            foreach (var row in rows) WriteRow(xml, number++, row);
             xml.WriteEndElement();
             xml.WriteEndElement();
             xml.WriteEndDocument();
@@ -64,7 +70,7 @@ public static class TextWorkbook
         writer.Write(content);
     }
 
-    private static void WriteRow(XmlWriter xml, int number, IReadOnlyList<string?> cells, bool writeIntegers = false)
+    private static void WriteRow(XmlWriter xml, int number, IReadOnlyList<object?> cells)
     {
         xml.WriteStartElement("row", Spreadsheet);
         xml.WriteAttributeString("r", number.ToString(CultureInfo.InvariantCulture));
@@ -72,9 +78,9 @@ public static class TextWorkbook
         {
             xml.WriteStartElement("c", Spreadsheet);
             xml.WriteAttributeString("r", $"{ColumnName(index + 1)}{number}");
-            if (writeIntegers && long.TryParse(cells[index], NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
+            if (cells[index] is int or long or decimal)
             {
-                xml.WriteElementString("v", Spreadsheet, value.ToString(CultureInfo.InvariantCulture));
+                xml.WriteElementString("v", Spreadsheet, Convert.ToString(cells[index], CultureInfo.InvariantCulture));
                 xml.WriteEndElement();
                 continue;
             }
@@ -82,7 +88,7 @@ public static class TextWorkbook
             xml.WriteStartElement("is", Spreadsheet);
             xml.WriteStartElement("t", Spreadsheet);
             xml.WriteAttributeString("xml", "space", null, "preserve");
-            xml.WriteString(cells[index] ?? "");
+            xml.WriteString(cells[index]?.ToString() ?? "");
             xml.WriteEndElement();
             xml.WriteEndElement();
             xml.WriteEndElement();
