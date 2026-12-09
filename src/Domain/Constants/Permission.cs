@@ -57,6 +57,7 @@ public static class Permission
     public const string REPORT_VIEW_SELECTIVE_STUDENT_LISTS = "REPORT_VIEW_SELECTIVE_STUDENT_LISTS";
     public const string REPORT_VIEW_EXTRACURRICULAR_ORGANIZATIONS = "REPORT_VIEW_EXTRACURRICULAR_ORGANIZATIONS";
     public const string REPORT_VIEW_HEALTH_FORM = "REPORT_VIEW_HEALTH_FORM";
+    public const string REPORT_VIEW_ACADEMIC_LOAD_AUDIT = "REPORT_VIEW_ACADEMIC_LOAD_AUDIT";
 
     /// <summary>
     /// Consulta los informes de la sección Otros. Se evalúa en Keycloak como

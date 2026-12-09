@@ -38,6 +38,15 @@ export const OTHER_REPORTS: readonly PostgraduateReport[] = [
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
   },
   {
+    slug: 'academic-load-audit',
+    title: 'Reporte Carga Académica Auditoría',
+    description: 'Historial de cambios de carga académica por cátedra, profesor y usuario.',
+    legacyPath: 'Informes/TipoCargaAcademicaAuditoria.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_ACADEMIC_LOAD_AUDIT',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
+  },
+  {
     slug: 'graduate-survey-statistics',
     title: 'Estadísticas Encuesta de Egresados',
     description: 'Muestra y resultados de la encuesta de egresados por período y carrera.',

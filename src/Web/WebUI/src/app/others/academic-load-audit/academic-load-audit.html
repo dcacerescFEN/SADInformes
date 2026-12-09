@@ -1,0 +1,51 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-clock-history" aria-hidden="true"></i> Reporte Carga Académica Auditoría
+      </h1>
+      <p class="page-subtitle mb-0">Historial de cambios de carga académica.</p>
+    </div>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="show()">
+      <div class="row g-3 align-items-start">
+        @for (field of fields; track field.key) {
+          <div class="col-md-4 col-lg-3">
+            <div class="form-floating">
+              <input type="text" class="form-control" [id]="'academic-load-' + field.key"
+                [placeholder]="field.label" [maxlength]="maxLength" [formControlName]="field.key"
+                [attr.aria-describedby]="field.hint ? 'academic-load-hint-' + field.key : null" />
+              <label [for]="'academic-load-' + field.key">{{ field.label }}</label>
+            </div>
+            @if (field.hint) {
+              <div class="form-text" [id]="'academic-load-hint-' + field.key">{{ field.hint }}</div>
+            }
+          </div>
+        }
+        <div class="col-auto align-self-md-start pt-md-2">
+          <button type="submit" class="btn btn-search" [disabled]="form.invalid || loading()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i>Mostrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  <ng-template #updatedAt let-row>{{ row.updatedAt | date:'dd/MM/yyyy HH:mm:ss' }}</ng-template>
+  @if (loading() || rows()) {
+    <section class="form-section">
+      @if (rows()?.length) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+      }
+      <app-table [loading]="loading()" [data]="rows() ?? []" [columns]="columns()"
+        [searchTerm]="searchTerm()" [showRowNumber]="false" aria-label="Reporte Carga Académica Auditoría" />
+    </section>
+  }
+</div>

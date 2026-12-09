@@ -1384,6 +1384,25 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return rows;
     }
 
+    public virtual async Task<List<SpRecTipoCargaAuditoriaResult>?> SpRec_TipoCargaAuditoriaAsync(
+        string? catedra, string? profesor, string? username,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            new SqlParameter("Catedra", SqlDbType.NVarChar, 50) { Value = catedra ?? (object)DBNull.Value },
+            new SqlParameter("Profesor", SqlDbType.NVarChar, 50) { Value = profesor ?? (object)DBNull.Value },
+            new SqlParameter("Username", SqlDbType.NVarChar, 50) { Value = username ?? (object)DBNull.Value },
+            resultParameter,
+        };
+        var rows = await context.SqlQueryAsync<SpRecTipoCargaAuditoriaResult>(
+            "EXEC @returnValue = [dbo].[spRec_TipoCargaAuditoria] @Catedra = @Catedra, @Profesor = @Profesor, @Username = @Username",
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecOrganismosResult>> SpRec_OrganismosAsync(
         string? tipo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
     {
