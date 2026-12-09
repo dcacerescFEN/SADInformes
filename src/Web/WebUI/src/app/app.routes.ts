@@ -304,6 +304,12 @@ export const routes: Routes = [
       .then((module) => module.GraduateSurveyTeachers),
   },
   {
+    path: 'others/sports-team-students',
+    canActivate: [authGuard],
+    loadComponent: () => import('./others/sports-team-students/sports-team-students')
+      .then(module => module.SportsTeamStudents),
+  },
+  {
     path: 'others/honor-roll',
     canActivate: [authGuard],
     loadComponent: () => import('./others/honor-roll/honor-roll')

@@ -65,6 +65,15 @@ export const OTHER_REPORTS: readonly PostgraduateReport[] = [
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
   },
   {
+    slug: 'sports-team-students',
+    title: 'Alumnos Seleccionados Deportivos',
+    description: 'Alumnos y antecedentes académicos por período y selección deportiva.',
+    legacyPath: 'Informes/SeleccionadosDeportivos.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_SPORTS_TEAM_STUDENTS',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
+  },
+  {
     slug: 'honor-roll',
     title: 'Cuadro de Honor',
     description: 'Alumnos destacados por carrera y año de ingreso, con su promedio y percentil hasta el período consultado.',

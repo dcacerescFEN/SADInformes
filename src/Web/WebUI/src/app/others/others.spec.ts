@@ -24,7 +24,8 @@ describe('Catálogo de Otros', () => {
   it('incluye el informe en las opciones que el sidebar conoce', () => {
     expect(migrateFavoriteSlugs(OTHER_REPORTS.map(report => report.slug)))
       .toEqual(['pending-grades', 'selective-student-lists', 'extracurricular-organizations',
-        'health-form', 'academic-load-audit', 'graduate-survey-statistics', 'graduate-survey-teachers', 'honor-roll']);
+        'health-form', 'academic-load-audit', 'graduate-survey-statistics', 'graduate-survey-teachers',
+        'sports-team-students', 'honor-roll']);
   });
 
   it('publica Alumnos con Notas Pendientes con los permisos del informe, la sección y el módulo', async () => {

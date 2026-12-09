@@ -1,0 +1,61 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header">
+    <h1 class="page-title">
+      <i class="bi bi-trophy" aria-hidden="true"></i> Alumnos Seleccionados Deportivos
+    </h1>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="show()">
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-3 col-md-4">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="sports-team-period">Período</label>
+            <ng-select labelForId="sports-team-period" formControlName="period"
+              [items]="periods()" bindLabel="text" bindValue="value" [searchable]="true"
+              [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+          </div>
+        </div>
+        <div class="col-lg-4 col-md-5">
+          <div class="ng-select-container-custom">
+            <label class="floating-label" for="sports-team-selection">Selección</label>
+            <ng-select labelForId="sports-team-selection" formControlName="team"
+              [items]="teams()" bindLabel="text" bindValue="value" [searchable]="true"
+              [clearable]="false" class="form-select ng-select-custom" appendTo="body" />
+          </div>
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-search" [disabled]="form.invalid || loadingFilters() || loadingReport()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i>Mostrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando filtros…</p> }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  <ng-template #photo let-row>
+    <a #photoLink [href]="row.photoUrl" target="_blank" rel="noopener noreferrer"
+      [attr.aria-label]="'Abrir foto de ' + (row.name || row.studentCode)">
+      <img class="student-photo" [src]="row.photoUrl" alt="" loading="lazy"
+        (error)="useDefaultPhoto($event, photoLink)" />
+    </a>
+  </ng-template>
+  <ng-template #previousAverage let-row>{{ row.previousAverage | number:'1.1-1' }}</ng-template>
+  <ng-template #cumulativeAverage let-row>{{ row.cumulativeAverage | number:'1.1-1' }}</ng-template>
+
+  @if (loadingReport() || report()) {
+    <section class="form-section">
+      @if (report()?.rows?.length) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+      }
+      <app-table [loading]="loadingReport()" [data]="report()?.rows ?? []" [columns]="columns()"
+        [searchTerm]="searchTerm()" [showRowNumber]="false" aria-label="Alumnos Seleccionados Deportivos" />
+    </section>
+  }
+</div>

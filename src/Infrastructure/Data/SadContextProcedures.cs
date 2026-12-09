@@ -1384,6 +1384,44 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return rows;
     }
 
+    public virtual async Task<List<SpRecOrganismosResult>> SpRec_SeleccionesDeportivasAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var rows = await context.SqlQueryAsync<SpRecOrganismosResult>(
+            "EXEC @returnValue = [dbo].[spRec_SeleccionesDeportivas]", [resultParameter], cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
+    public virtual async Task<List<SpRecOrganismoPeriodosResult>> SpRec_SeleccionesDeportivasPeriodosAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var rows = await context.SqlQueryAsync<SpRecOrganismoPeriodosResult>(
+            "EXEC @returnValue = [dbo].[spRec_SeleccionesDeportivasPeriodos]", [resultParameter], cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
+    public virtual async Task<List<SpRecSeleccionadosDeportivosResult>> SpRec_SeleccionadosDeportivosAsync(
+        string? periodo, string? seleccion,
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            new SqlParameter("Periodo", SqlDbType.VarChar, 50) { Value = periodo ?? (object)DBNull.Value },
+            new SqlParameter("Seleccion", SqlDbType.VarChar, 50) { Value = seleccion ?? (object)DBNull.Value },
+            resultParameter,
+        };
+        var rows = await context.SqlQueryAsync<SpRecSeleccionadosDeportivosResult>(
+            "EXEC @returnValue = [dbo].[spRec_SeleccionadosDeportivos] @Periodo = @Periodo, @Seleccion = @Seleccion",
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecTipoCargaAuditoriaResult>?> SpRec_TipoCargaAuditoriaAsync(
         string? catedra, string? profesor, string? username,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
