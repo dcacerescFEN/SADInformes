@@ -1,3 +1,4 @@
+import { DEFAULT_PAGE_SIZE, PageSizePicker } from '../../shared/components/page-size-picker';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -27,7 +28,6 @@ interface TreasuryRow {
 interface Report { coordination: CoordinationRow[]; treasury: TreasuryRow[]; coordinationTotal: number; treasuryTotal: number; }
 const BASE = '/api/reports/postgraduate/thesis-defenses';
 const TODOS = 'Todos';
-const PAGE_SIZE = 10;
 const REPORT_TABS: readonly ReportTab[] = [
   { id: 'coordination', label: 'Coordinación' },
   { id: 'treasury', label: 'Tesorería' },
@@ -52,7 +52,7 @@ function pageWindow(totalPages: number, currentPage: number): PageItem[] {
 
 @Component({
   selector: 'app-thesis-defenses',
-  imports: [ReactiveFormsModule, NgSelectModule, Search],
+  imports: [PageSizePicker, ReactiveFormsModule, NgSelectModule, Search],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-fluid px-0 py-4">
@@ -149,6 +149,7 @@ function pageWindow(totalPages: number, currentPage: number): PageItem[] {
           </div>
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <small class="text-body-secondary">Mostrando {{ coordinationFirst() }}–{{ coordinationLast() }} de {{ filteredCoordination().length }}</small>
+            <app-page-size-picker [value]="coordinationPageSize()" (sizeChange)="coordinationPageSize.set($event); coordinationPage.set(1)" />
             @if (coordinationTotalPages() > 1) {
               <nav aria-label="Paginación de Coordinación">
                 <ul class="pagination pagination-sm mb-0">
@@ -200,6 +201,7 @@ function pageWindow(totalPages: number, currentPage: number): PageItem[] {
           </div>
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <small class="text-body-secondary">Mostrando {{ treasuryFirst() }}–{{ treasuryLast() }} de {{ filteredTreasury().length }}</small>
+            <app-page-size-picker [value]="treasuryPageSize()" (sizeChange)="treasuryPageSize.set($event); treasuryPage.set(1)" />
             @if (treasuryTotalPages() > 1) {
               <nav aria-label="Paginación de Tesorería">
                 <ul class="pagination pagination-sm mb-0">
@@ -257,6 +259,8 @@ export class ThesisDefenses {
   protected readonly activeTab = signal<ReportTab['id']>('coordination');
   protected readonly coordinationSearch = signal('');
   protected readonly treasurySearch = signal('');
+  protected readonly coordinationPageSize = signal(DEFAULT_PAGE_SIZE);
+  protected readonly treasuryPageSize = signal(DEFAULT_PAGE_SIZE);
   protected readonly coordinationPage = signal(1);
   protected readonly treasuryPage = signal(1);
   protected readonly filteredCoordination = computed(() => {
@@ -279,33 +283,33 @@ export class ThesisDefenses {
     ].join(' ').toLowerCase().includes(term));
   });
   protected readonly coordinationTotalPages = computed(() =>
-    Math.max(1, Math.ceil(this.filteredCoordination().length / PAGE_SIZE)));
+    Math.max(1, Math.ceil(this.filteredCoordination().length / this.coordinationPageSize())));
   protected readonly treasuryTotalPages = computed(() =>
-    Math.max(1, Math.ceil(this.filteredTreasury().length / PAGE_SIZE)));
+    Math.max(1, Math.ceil(this.filteredTreasury().length / this.treasuryPageSize())));
   protected readonly coordinationCurrentPage = computed(() =>
     Math.min(this.coordinationPage(), this.coordinationTotalPages()));
   protected readonly treasuryCurrentPage = computed(() =>
     Math.min(this.treasuryPage(), this.treasuryTotalPages()));
   protected readonly pagedCoordination = computed(() => {
-    const start = (this.coordinationCurrentPage() - 1) * PAGE_SIZE;
-    return this.filteredCoordination().slice(start, start + PAGE_SIZE);
+    const start = (this.coordinationCurrentPage() - 1) * this.coordinationPageSize();
+    return this.filteredCoordination().slice(start, start + this.coordinationPageSize());
   });
   protected readonly pagedTreasury = computed(() => {
-    const start = (this.treasuryCurrentPage() - 1) * PAGE_SIZE;
-    return this.filteredTreasury().slice(start, start + PAGE_SIZE);
+    const start = (this.treasuryCurrentPage() - 1) * this.treasuryPageSize();
+    return this.filteredTreasury().slice(start, start + this.treasuryPageSize());
   });
   protected readonly coordinationPageItems = computed(() =>
     pageWindow(this.coordinationTotalPages(), this.coordinationCurrentPage()));
   protected readonly treasuryPageItems = computed(() =>
     pageWindow(this.treasuryTotalPages(), this.treasuryCurrentPage()));
   protected readonly coordinationFirst = computed(() => this.filteredCoordination().length === 0
-    ? 0 : (this.coordinationCurrentPage() - 1) * PAGE_SIZE + 1);
+    ? 0 : (this.coordinationCurrentPage() - 1) * this.coordinationPageSize() + 1);
   protected readonly coordinationLast = computed(() =>
-    Math.min(this.coordinationCurrentPage() * PAGE_SIZE, this.filteredCoordination().length));
+    Math.min(this.coordinationCurrentPage() * this.coordinationPageSize(), this.filteredCoordination().length));
   protected readonly treasuryFirst = computed(() => this.filteredTreasury().length === 0
-    ? 0 : (this.treasuryCurrentPage() - 1) * PAGE_SIZE + 1);
+    ? 0 : (this.treasuryCurrentPage() - 1) * this.treasuryPageSize() + 1);
   protected readonly treasuryLast = computed(() =>
-    Math.min(this.treasuryCurrentPage() * PAGE_SIZE, this.filteredTreasury().length));
+    Math.min(this.treasuryCurrentPage() * this.treasuryPageSize(), this.filteredTreasury().length));
   protected readonly filtersLoading = signal(false);
   protected readonly loading = signal(false);
   protected readonly exporting = signal(false);

@@ -1,3 +1,4 @@
+import { TablePagination } from '../../shared/components/table-pagination';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -21,7 +22,7 @@ const DEFAULT_PHOTO = 'https://fotos.fen.uchile.cl/perfilNN.jpg';
 
 @Component({
   selector: 'app-mass-enrollment',
-  imports: [ReactiveFormsModule, NgSelectModule],
+  imports: [TablePagination, ReactiveFormsModule, NgSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-fluid px-0 py-4">
@@ -104,7 +105,7 @@ const DEFAULT_PHOTO = 'https://fotos.fen.uchile.cl/perfilNN.jpg';
                   (change)="selectAll($any($event.target).checked)" />Inscribir</label></th><th>Decreto</th>
               </tr></thead>
               <tbody>
-                @for (row of rows(); track row.studentCode) {
+                @for (row of pagination.visibleRows(rows()); track row.studentCode) {
                   <tr>
                     <td><img [src]="photo(row.rut)" (error)="photoFailed($event)" alt="Foto alumno"
                       width="35" height="47" loading="lazy" /></td>
@@ -126,6 +127,7 @@ const DEFAULT_PHOTO = 'https://fotos.fen.uchile.cl/perfilNN.jpg';
               }
             </table>
           </div>
+          <app-table-pagination #pagination [rows]="rows()" />
           <p class="fw-semibold mt-3 mb-0">Total: {{ rows().length }} · Seleccionados: {{ selected().size }}</p>
         </div>
       }

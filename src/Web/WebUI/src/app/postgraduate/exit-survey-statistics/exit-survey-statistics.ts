@@ -1,3 +1,4 @@
+import { TablePagination } from '../../shared/components/table-pagination';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
@@ -59,7 +60,7 @@ const TABS: readonly Tab[] = [
 
 @Component({
   selector: 'app-exit-survey-statistics',
-  imports: [ReactiveFormsModule, NgSelectModule, LikertMatrix, MultiScaleMatrix, TeacherRanking, Insatisfaction, SummaryMatrix, SurveyChart],
+  imports: [TablePagination, ReactiveFormsModule, NgSelectModule, LikertMatrix, MultiScaleMatrix, TeacherRanking, Insatisfaction, SummaryMatrix, SurveyChart],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-fluid px-0 py-4">
@@ -109,7 +110,7 @@ const TABS: readonly Tab[] = [
             <table class="table table-striped table-hover align-middle app-table" aria-label="Muestra encuesta de salida">
               <thead class="table-light"><tr><th>Tipo</th><th>Modalidad</th><th>Muestra</th><th>Incompletas</th><th>Contestadas</th></tr></thead>
               <tbody>
-                @for (row of rows(); track row.type + '|' + (row.modality ?? '')) {
+                @for (row of pagination.visibleRows(rows()); track row.type + '|' + (row.modality ?? '')) {
                   <tr><td>{{ row.type }}</td><td>{{ row.modality ?? '' }}</td><td>{{ row.sample }}</td><td>{{ row.inProgress }}</td><td>{{ row.answered }}</td></tr>
                 }
               </tbody>
@@ -122,6 +123,7 @@ const TABS: readonly Tab[] = [
               <tfoot class="table-light fw-semibold"><tr><td colspan="2">Totales</td><td>{{ totals().sample }}</td><td>{{ totals().inProgress }}</td><td>{{ totals().answered }}</td></tr></tfoot>
             </table>
           </div>
+          <app-table-pagination #pagination [rows]="rows()" />
         </div>
       }
       <div class="app-tabs mb-3" role="tablist" aria-label="Etapas de la encuesta">

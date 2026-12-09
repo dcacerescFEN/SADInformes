@@ -1,3 +1,4 @@
+import { TablePagination } from '../../shared/components/table-pagination';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export interface LikertRow {
@@ -11,6 +12,7 @@ const decimal = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 1, maxim
 
 @Component({
   selector: 'app-likert-matrix',
+  imports: [TablePagination],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (rows().length > 0) {
@@ -18,7 +20,7 @@ const decimal = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 1, maxim
         <table class="table table-striped table-hover align-middle app-table" [attr.aria-label]="title()">
           <thead class="table-light"><tr><th>Pregunta</th>@for (label of labels; track label) {<th class="text-center">{{ label }}</th>}<th class="text-center">Promedio</th></tr></thead>
           <tbody>
-            @for (row of rows(); track row.question + '|' + row.description) {
+            @for (row of pagination.visibleRows(rows()); track row.question + '|' + row.description) {
               <tr><td>{{ row.description }}</td>
                 <td class="text-center">{{ row.alternative1 }}<br><strong>{{ percent(row.alternative1, row.total) }}</strong></td>
                 <td class="text-center">{{ row.alternative2 }}<br><strong>{{ percent(row.alternative2, row.total) }}</strong></td>
@@ -32,6 +34,7 @@ const decimal = new Intl.NumberFormat('es-CL', { minimumFractionDigits: 1, maxim
           <tfoot class="table-light fw-semibold"><tr><td>Totales</td><td class="text-center">{{ totals().alternative1 }}</td><td class="text-center">{{ totals().alternative2 }}</td><td class="text-center">{{ totals().alternative3 }}</td><td class="text-center">{{ totals().alternative4 }}</td><td class="text-center">{{ totals().alternative5 }}</td><td></td></tr></tfoot>
         </table>
       </div>
+      <app-table-pagination #pagination [rows]="rows()" />
     } @else {
       <p class="text-body-secondary" role="status">No existen datos disponibles.</p>
     }

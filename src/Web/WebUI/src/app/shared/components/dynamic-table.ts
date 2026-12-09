@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { Table, type TableAction, type TableColumn } from './table';
+import { DEFAULT_PAGE_SIZE } from './page-size-picker';
 
 /**
  * Tabla de informes con modo cliente o servidor. En modo servidor la página,
@@ -24,6 +25,7 @@ import { Table, type TableAction, type TableColumn } from './table';
       [pageSize]="pageSize()"
       [hasMore]="hasMore()"
       (pageChange)="pageChange.emit($event)"
+      (pageSizeChange)="pageSizeChange.emit($event)"
       (sortChange)="sortChange.emit($event)"
     />
   `,
@@ -39,8 +41,9 @@ export class DynamicTable {
   readonly mode = input<'client' | 'server'>('client');
   readonly total = input<number | null>(null);
   readonly page = input<number>(1);
-  readonly pageSize = input<number>(10);
+  readonly pageSize = input(DEFAULT_PAGE_SIZE);
   readonly hasMore = input<boolean>(false);
   readonly pageChange = output<number>();
+  readonly pageSizeChange = output<number>();
   readonly sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();
 }

@@ -1,3 +1,4 @@
+import { TablePagination } from '../../shared/components/table-pagination';
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -32,7 +33,7 @@ interface ApiResponse<T> { success: boolean; data?: T; }
 
 @Component({
   selector: 'app-graduate-survey-teachers',
-  imports: [ReactiveFormsModule, NgbNavModule, NgSelectModule, Search, Table],
+  imports: [TablePagination, ReactiveFormsModule, NgbNavModule, NgSelectModule, Search, Table],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './graduate-survey-teachers.html',
   styles: '.search-box { width: 20rem; max-width: 100%; }',

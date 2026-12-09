@@ -33,9 +33,11 @@ describe('Estadísticas Encuesta de Egresados', () => {
     expect(sample.request.params.get('career')).toBe('IC');
     sample.flush({ success: true, data: SAMPLE });
     fixture.detectChanges();
-    const selects = fixture.debugElement.queryAll(By.directive(NgSelectComponent))
-      .map(element => element.componentInstance as NgSelectComponent);
-    return { fixture, root, http, periodSelect: selects[0], sectionSelect: selects[2] };
+    const periodSelect: NgSelectComponent = fixture.debugElement
+      .query(By.css('ng-select[formControlName="period"]')).componentInstance;
+    const sectionSelect: NgSelectComponent = fixture.debugElement
+      .query(By.css('ng-select[labelForId="graduate-survey-section"]')).componentInstance;
+    return { fixture, root, http, periodSelect, sectionSelect };
   }
 
   it('muestra la muestra inicial y consulta una sección al seleccionarla', () => {

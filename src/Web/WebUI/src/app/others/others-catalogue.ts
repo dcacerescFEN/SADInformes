@@ -29,6 +29,15 @@ export const OTHER_REPORTS: readonly PostgraduateReport[] = [
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
   },
   {
+    slug: 'health-form',
+    title: 'Reporte Formulario Salud',
+    description: 'Consulta de formularios de salud por condición declarada.',
+    legacyPath: 'Informes/FormSalud.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_HEALTH_FORM',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_OTHER'],
+  },
+  {
     slug: 'graduate-survey-statistics',
     title: 'Estadísticas Encuesta de Egresados',
     description: 'Muestra y resultados de la encuesta de egresados por período y carrera.',

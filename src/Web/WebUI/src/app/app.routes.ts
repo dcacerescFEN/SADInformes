@@ -281,6 +281,11 @@ export const routes: Routes = [
       .then((module) => module.ExtracurricularOrganizations),
   },
   {
+    path: 'others/health-form',
+    canActivate: [authGuard],
+    loadComponent: () => import('./others/health-form/health-form').then(module => module.HealthForm),
+  },
+  {
     path: 'others/graduate-survey-statistics',
     canActivate: [authGuard],
     loadComponent: () => import('./others/graduate-survey-statistics/graduate-survey-statistics')

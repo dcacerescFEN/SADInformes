@@ -328,7 +328,8 @@ describe('Navegación visual de Postgrado', () => {
     await harness.detectChanges();
     const root = harness.routeNativeElement!;
     expect(root.querySelector('h1')?.textContent?.trim()).toBe('Estadísticas Encuesta Entrada');
-    expect(root.querySelectorAll('tbody tr')).toHaveLength(40);
+    expect(root.querySelectorAll('tbody tr')).toHaveLength(10);
+    expect(root.querySelector('app-page-size-picker')?.textContent).toContain('Filas por página');
     expect(root.textContent).not.toContain('Pendiente de migración');
     TestBed.inject(HttpTestingController).expectNone(() => true);
   });
@@ -432,7 +433,7 @@ describe('Navegación visual de Postgrado', () => {
     await harness.detectChanges();
     const root = harness.routeNativeElement!;
     expect(root.querySelector('h1')?.textContent?.trim()).toBe('Inscripción Encuesta Salida');
-    expect(root.querySelectorAll('ng-select')).toHaveLength(3);
+    expect(root.querySelectorAll('form ng-select')).toHaveLength(3);
     expect(root.textContent).toContain('No hay resultados');
     expect(root.textContent).not.toContain('Pendiente de migración');
   });

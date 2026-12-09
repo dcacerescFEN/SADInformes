@@ -1,3 +1,4 @@
+import { DEFAULT_PAGE_SIZE, PageSizePicker } from '../../shared/components/page-size-picker';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -22,11 +23,10 @@ interface Row {
   courseObservations: string; observationUser: string;
 }
 const BASE = '/api/reports/postgraduate/sad-sigma';
-const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-sad-sigma',
-  imports: [ReactiveFormsModule, NgSelectModule, Search],
+  imports: [PageSizePicker, ReactiveFormsModule, NgSelectModule, Search],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-fluid px-0 py-4">
@@ -123,6 +123,7 @@ const PAGE_SIZE = 10;
           </div>
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             <small class="text-body-secondary">Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ filteredRows().length }}</small>
+            <app-page-size-picker [value]="pageSize()" (sizeChange)="pageSize.set($event); page.set(1)" />
             @if (totalPages() > 1) {
               <nav aria-label="Paginación del reporte SAD Sigma">
                 <ul class="pagination pagination-sm mb-0">
@@ -159,6 +160,7 @@ export class SadSigma {
   });
   protected readonly rows = signal<Row[]>([]);
   protected readonly searchTerm = signal('');
+  protected readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   protected readonly page = signal(1);
   protected readonly filteredRows = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -175,11 +177,11 @@ export class SadSigma {
     ].join(' ').toLowerCase().includes(term));
   });
   protected readonly totalPages = computed(() =>
-    Math.max(1, Math.ceil(this.filteredRows().length / PAGE_SIZE)));
+    Math.max(1, Math.ceil(this.filteredRows().length / this.pageSize())));
   protected readonly currentPage = computed(() => Math.min(this.page(), this.totalPages()));
   protected readonly pagedRows = computed(() => {
-    const start = (this.currentPage() - 1) * PAGE_SIZE;
-    return this.filteredRows().slice(start, start + PAGE_SIZE);
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredRows().slice(start, start + this.pageSize());
   });
   protected readonly pageItems = computed<PageItem[]>(() => {
     const total = this.totalPages();
@@ -200,9 +202,9 @@ export class SadSigma {
     return items;
   });
   protected readonly firstItem = computed(() => this.filteredRows().length === 0
-    ? 0 : (this.currentPage() - 1) * PAGE_SIZE + 1);
+    ? 0 : (this.currentPage() - 1) * this.pageSize() + 1);
   protected readonly lastItem = computed(() =>
-    Math.min(this.currentPage() * PAGE_SIZE, this.filteredRows().length));
+    Math.min(this.currentPage() * this.pageSize(), this.filteredRows().length));
   protected readonly filtersLoading = signal(false);
   protected readonly loading = signal(false);
   protected readonly exporting = signal(false);

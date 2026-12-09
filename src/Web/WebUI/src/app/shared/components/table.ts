@@ -1,6 +1,7 @@
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { NgbPopover } from '@ng-bootstrap/ng-bootstrap';
-import { Component, ElementRef, TemplateRef, computed, effect, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, TemplateRef, computed, effect, input, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { DEFAULT_PAGE_SIZE, PageSizePicker } from './page-size-picker';
 
 export interface TableColumn {
   key: string;
@@ -84,7 +85,7 @@ let nextDetailId = 0;
 
 @Component({
   selector: 'app-table',
-  imports: [NgClass, NgTemplateOutlet, NgbPopover],
+  imports: [NgClass, NgTemplateOutlet, NgbPopover, PageSizePicker],
   template: `
     <div class="table-container">
       <div #tableViewport class="table-responsive">
@@ -221,7 +222,7 @@ let nextDetailId = 0;
                   </td>
                 }
                 @if (showRowNumber()) {
-                  <td>{{ (currentPage() - 1) * itemsPerPage + i + 1 }}</td>
+                  <td>{{ (currentPage() - 1) * effectivePageSize() + i + 1 }}</td>
                 }
                 @for (column of visibleColumns(); track column) {
                   @if (column.key !== 'Actions') {
@@ -618,37 +619,40 @@ let nextDetailId = 0;
         </div>
       }
 
-      <nav aria-label="Page navigation example">
-        <ul class="pagination justify-content-end">
-          <li class="page-item" [ngClass]="{ disabled: currentPage() === 1 }">
-            <button class="page-link" type="button" [disabled]="currentPage() === 1"
-              (click)="setPage(currentPage() - 1)">
-              Anterior
-            </button>
-          </li>
-          @if (mode() === 'server' && total() === null) {
-            <li class="page-item disabled"><span class="page-link">Página {{ currentPage() }}</span></li>
-          } @else {
-            @for (page of range(); track page) {
-              @if (page === '...') {
-                <li class="page-item disabled">
-                  <span class="page-link">{{ page }}</span>
-                </li>
-              } @else {
-                <li class="page-item" [ngClass]="{ active: currentPage() === page }">
-                  <button class="page-link" type="button" (click)="setPage(page)">{{ page }}</button>
-                </li>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
+        <app-page-size-picker [value]="effectivePageSize()" [disabled]="loading()" (sizeChange)="setPageSize($event)" />
+        <nav aria-label="Paginación de la tabla">
+          <ul class="pagination mb-0">
+            <li class="page-item" [ngClass]="{ disabled: currentPage() === 1 }">
+              <button class="page-link" type="button" [disabled]="currentPage() === 1"
+                (click)="setPage(currentPage() - 1)">
+                Anterior
+              </button>
+            </li>
+            @if (mode() === 'server' && total() === null) {
+              <li class="page-item disabled"><span class="page-link">Página {{ currentPage() }}</span></li>
+            } @else {
+              @for (page of range(); track page) {
+                @if (page === '...') {
+                  <li class="page-item disabled">
+                    <span class="page-link">{{ page }}</span>
+                  </li>
+                } @else {
+                  <li class="page-item" [ngClass]="{ active: currentPage() === page }">
+                    <button class="page-link" type="button" (click)="setPage(page)">{{ page }}</button>
+                  </li>
+                }
               }
             }
-          }
-          <li class="page-item" [ngClass]="{ disabled: currentPage() === nPage() }">
-            <button class="page-link" type="button" [disabled]="currentPage() === nPage()"
-              (click)="setPage(currentPage() + 1)">
-              Siguiente
-            </button>
-          </li>
-        </ul>
-      </nav>
+            <li class="page-item" [ngClass]="{ disabled: currentPage() === nPage() }">
+              <button class="page-link" type="button" [disabled]="currentPage() === nPage()"
+                (click)="setPage(currentPage() + 1)">
+                Siguiente
+              </button>
+            </li>
+          </ul>
+        </nav>
+      </div>
     </div>
   `,
   styles: `
@@ -833,9 +837,12 @@ export class Table {
   readonly mode = input<'client' | 'server'>('client');
   readonly total = input<number | null>(null);
   readonly page = input<number>(1);
-  readonly pageSize = input<number>(10);
+  readonly pageSize = input(DEFAULT_PAGE_SIZE);
+  private readonly clientPageSize = linkedSignal(this.pageSize);
+  protected readonly effectivePageSize = computed(() => this.mode() === 'server' ? this.pageSize() : this.clientPageSize());
   readonly hasMore = input<boolean>(false);
   readonly pageChange = output<number>();
+  readonly pageSizeChange = output<number>();
   readonly sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();
   readonly actionEvent = output<{
     id: string | number | null | undefined;
@@ -847,7 +854,6 @@ export class Table {
   public currentPage = signal(1);
   public readonly sortColumn = signal<string | null>(null);
   public readonly sortDirection = signal<'asc' | 'desc'>('asc');
-  public readonly itemsPerPage = 10;
   protected readonly skeletonRows = [0, 1, 2, 3, 4];
   public maxPagesToShow = 5; // Máximo de páginas a mostrar a la izquierda y derecha
 
@@ -916,12 +922,21 @@ export class Table {
     this.currentPage.set(Math.min(target, this.nPage()));
   }
 
+  protected setPageSize(size: number): void {
+    if (this.mode() === 'client') {
+      this.clientPageSize.set(size);
+      this.currentPage.set(1);
+      this.expandedDetails.set(new Set());
+    }
+    this.pageSizeChange.emit(size);
+  }
+
   public nPage() {
     if (this.mode() === 'server' && this.total() === null) {
       return this.currentPage() + (this.hasMore() ? 1 : 0);
     }
     const count = this.mode() === 'server' ? (this.total() ?? 0) : this.getFilteredData().length;
-    return Math.max(1, Math.ceil(count / this.pageSize()));
+    return Math.max(1, Math.ceil(count / this.effectivePageSize()));
   }
 
   public range() {
@@ -1005,8 +1020,9 @@ export class Table {
     if (this.mode() === 'server') {
       return filteredData;
     }
-    const startIndex = (this.currentPage() - 1) * this.pageSize();
-    const endIndex = startIndex + this.pageSize();
+    const pageSize = this.effectivePageSize();
+    const startIndex = (this.currentPage() - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
     return filteredData.slice(startIndex, endIndex);
   }
 

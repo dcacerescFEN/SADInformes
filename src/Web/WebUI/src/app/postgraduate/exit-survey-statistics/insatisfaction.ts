@@ -1,13 +1,13 @@
+import { DEFAULT_PAGE_SIZE, PageSizePicker } from '../../shared/components/page-size-picker';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { Search } from '../../shared/components/search';
 
 export interface InsatisfactionRow { professor: string; count: number; professorCode: string; period: string; studentType: string; modality: string; }
 export interface TeacherDetail { professor: string; motives: string[]; }
-const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-insatisfaction',
-  imports: [Search],
+  imports: [PageSizePicker, Search],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="text-body-secondary">¿Tuvo profesores que lo dejaron insatisfecho? Indique el profesor para revisar los motivos.</p>
@@ -31,6 +31,7 @@ const PAGE_SIZE = 10;
       </div>
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
         <small class="text-body-secondary">Mostrando {{ firstItem() }}–{{ lastItem() }} de {{ filteredRows().length }}</small>
+        <app-page-size-picker [value]="pageSize()" (sizeChange)="pageSize.set($event); page.set(1)" />
         @if (totalPages() > 1) {
           <nav aria-label="Paginación de profesores insatisfechos">
             <ul class="pagination pagination-sm mb-0">
@@ -84,6 +85,7 @@ export class Insatisfaction {
   readonly detailError = input('');
   readonly showDetail = output<InsatisfactionRow>();
   protected readonly searchTerm = signal('');
+  protected readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   protected readonly page = signal(1);
   protected readonly filteredRows = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -93,15 +95,15 @@ export class Insatisfaction {
   });
   protected readonly modalOpen = signal(false);
   protected readonly selectedProfessor = signal('');
-  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredRows().length / PAGE_SIZE)));
+  protected readonly totalPages = computed(() => Math.max(1, Math.ceil(this.filteredRows().length / this.pageSize())));
   protected readonly currentPage = computed(() => Math.min(this.page(), this.totalPages()));
   protected readonly pagedRows = computed(() => {
-    const start = (this.currentPage() - 1) * PAGE_SIZE;
-    return this.filteredRows().slice(start, start + PAGE_SIZE);
+    const start = (this.currentPage() - 1) * this.pageSize();
+    return this.filteredRows().slice(start, start + this.pageSize());
   });
   protected readonly pageNumbers = computed(() => Array.from({ length: this.totalPages() }, (_, index) => index + 1));
-  protected readonly firstItem = computed(() => this.filteredRows().length === 0 ? 0 : (this.currentPage() - 1) * PAGE_SIZE + 1);
-  protected readonly lastItem = computed(() => Math.min(this.currentPage() * PAGE_SIZE, this.filteredRows().length));
+  protected readonly firstItem = computed(() => this.filteredRows().length === 0 ? 0 : (this.currentPage() - 1) * this.pageSize() + 1);
+  protected readonly lastItem = computed(() => Math.min(this.currentPage() * this.pageSize(), this.filteredRows().length));
 
   protected search(term: string): void {
     this.searchTerm.set(term);

@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { describe, expect, it } from 'vitest';
 import { Table, type TableColumn } from './table';
 
@@ -13,6 +15,31 @@ describe('Table sorting and filtering', () => {
     { folio: '20', status: 'Vigente', action: 'Ver' },
     { folio: '3', status: 'Anulado', action: 'Ver' },
   ];
+
+  it('paginates 10 rows by default and resets the page and numbering when size changes', async () => {
+    const fixture = TestBed.createComponent(Table);
+    fixture.componentRef.setInput('columns', columns);
+    fixture.componentRef.setInput('data', Array.from({ length: 55 }, (_, index) => ({ folio: index + 1 })));
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const numberedRows = () => Array.from(root.querySelectorAll('tbody tr td:first-child'))
+      .map(cell => Number(cell.textContent?.trim()));
+    expect(numberedRows()).toHaveLength(10);
+    const next = Array.from(root.querySelectorAll<HTMLButtonElement>('nav button'))
+      .find(button => button.textContent?.trim() === 'Siguiente')!;
+    next.click();
+    await fixture.whenStable();
+    expect(numberedRows()[0]).toBe(11);
+
+    const select: NgSelectComponent = fixture.debugElement.query(By.directive(NgSelectComponent)).componentInstance;
+    select.select(select.itemsList.items.find(item => item.value === 20)!);
+    await fixture.whenStable();
+    expect(numberedRows()).toHaveLength(20);
+    expect(numberedRows()[0]).toBe(1);
+    next.click();
+    await fixture.whenStable();
+    expect(numberedRows()[0]).toBe(21);
+  });
 
   it('filters rows and displays direction only on the active sortable header', async () => {
     const fixture = TestBed.createComponent(Table);

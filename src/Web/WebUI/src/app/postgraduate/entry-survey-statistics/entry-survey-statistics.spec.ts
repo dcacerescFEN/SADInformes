@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { By } from '@angular/platform-browser';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { EntrySurveyStatistics } from './entry-survey-statistics';
 
 const BASE = '/api/reports/postgraduate/entry-survey-statistics';
@@ -29,13 +31,18 @@ describe('Entry survey statistics', () => {
   });
   afterEach(() => { http.verify(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-  it('renders the full question dictionary without the raw response table', () => {
+  it('paginates the question dictionary and lets the user show all 40 questions', async () => {
     const fixture = TestBed.createComponent(EntrySurveyStatistics);
     fixture.detectChanges();
     const body: HTMLElement = fixture.nativeElement;
-    expect(body.querySelectorAll('tbody tr')).toHaveLength(40);
+    expect(body.querySelectorAll('tbody tr')).toHaveLength(10);
     expect(body.querySelector('thead')?.textContent).toContain('Código');
     expect(body.textContent).toContain('Q1_1');
+    const selector: NgSelectComponent = fixture.debugElement.query(By.directive(NgSelectComponent)).componentInstance;
+    selector.select(selector.itemsList.items.find(item => item.value === 50)!);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(body.querySelectorAll('tbody tr')).toHaveLength(40);
     expect(body.textContent).toContain('Rango de Edad');
     expect(body.textContent).not.toContain('Cod_Alumno');
     fixture.destroy();

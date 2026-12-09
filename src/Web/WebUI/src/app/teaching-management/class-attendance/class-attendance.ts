@@ -7,6 +7,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { finalize, Subscription } from 'rxjs';
 import { NotificationService } from '../../core/services/notification-service';
 import { Search } from '../../shared/components/search';
+import { DEFAULT_PAGE_SIZE } from '../../shared/components/page-size-picker';
 import { Table, TableColumn } from '../../shared/components/table';
 
 interface Option { value: string; text: string; }
@@ -112,12 +113,12 @@ export class ClassAttendance {
   protected readonly rows = signal<Row[]>([]);
   protected readonly total = signal(0);
   protected readonly page = signal(1);
-  protected readonly pageSize = 10;
+  protected readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   protected readonly drafts = signal<ReadonlyMap<number, Change>>(new Map());
   protected readonly rowId = (row: object) => (row as Row).id;
   protected readonly displayRows = computed(() => this.rows().map((row, index) => ({
     ...row, ...this.drafts().get(row.id),
-    number: (this.page() - 1) * this.pageSize + index + 1,
+    number: (this.page() - 1) * this.pageSize() + index + 1,
     date: row.date.split('-').reverse().join('-'),
     time: row.time.slice(0, 5),
   })));
@@ -189,6 +190,11 @@ export class ClassAttendance {
   protected changePage(page: number): void {
     this.page.set(page);
     this.refresh();
+  }
+
+  protected changePageSize(size: number): void {
+    this.pageSize.set(size);
+    this.changePage(1);
   }
 
   protected changeAttendance(row: Row, attended: boolean): void {
@@ -298,7 +304,7 @@ export class ClassAttendance {
     this.loading.set(true);
     this.error.set('');
     this.reportRequest = this.http.get<Response<{ rows: Row[]; total: number }>>(BASE + '/report', {
-      params: { ...filters, page: this.page(), pageSize: this.pageSize, search: this.search, sort: this.sort, descending: this.descending },
+      params: { ...filters, page: this.page(), pageSize: this.pageSize(), search: this.search, sort: this.sort, descending: this.descending },
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: result => {
         this.loading.set(false);
@@ -308,7 +314,7 @@ export class ClassAttendance {
           this.error.set('No se pudo cargar el informe.');
           return;
         }
-        const lastPage = Math.max(1, Math.ceil(result.data.total / this.pageSize));
+        const lastPage = Math.max(1, Math.ceil(result.data.total / this.pageSize()));
         if (this.page() > lastPage) {
           this.changePage(lastPage);
           return;

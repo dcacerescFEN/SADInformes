@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { By } from '@angular/platform-browser';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { StudentsWithoutPhoto } from './students-without-photo';
 
 const BASE = '/api/reports/academic-enrollment/students-without-photo';
@@ -35,11 +37,11 @@ describe('Alumnos sin fotos', () => {
 
   afterEach(() => { http.verify(); vi.restoreAllMocks(); vi.unstubAllGlobals(); TestBed.resetTestingModule(); });
 
-  function initialRequest(page = '1', search = '') {
+  function initialRequest(page = '1', search = '', pageSize = '10') {
     return (request: { url: string; params: { get: (name: string) => string | null } }) =>
       request.url === BASE + '/report'
       && request.params.get('page') === page
-      && request.params.get('pageSize') === '10'
+      && request.params.get('pageSize') === pageSize
       && request.params.get('search') === search;
   }
 
@@ -114,6 +116,24 @@ describe('Alumnos sin fotos', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('ANA PÉREZ');
+    expect(fixture.nativeElement.textContent).toContain('Página 1');
+  });
+
+  it('requests the new size from the server starting at the first page', async () => {
+    const fixture = TestBed.createComponent(StudentsWithoutPhoto);
+    await load(fixture);
+    const next = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button.page-link'))
+      .find(button => button.textContent?.trim() === 'Siguiente')!;
+    next.click();
+    http.expectOne(initialRequest('2')).flush({ success: true, data: { rows: [row], page: 2, hasMore: true } });
+    await fixture.whenStable();
+
+    const select: NgSelectComponent = fixture.debugElement.query(By.directive(NgSelectComponent)).componentInstance;
+    select.select(select.itemsList.items.find(item => item.value === 50)!);
+    http.expectOne(initialRequest('1', '', '50')).flush({
+      success: true, data: { rows: [row], page: 1, hasMore: false },
+    });
+    await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Página 1');
   });
 

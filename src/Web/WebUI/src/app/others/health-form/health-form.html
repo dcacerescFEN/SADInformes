@@ -1,0 +1,74 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Reporte Formulario Salud</h1>
+      <p class="page-subtitle mb-0">Formularios de salud por condición declarada.</p>
+    </div>
+    <button type="button" class="btn btn-create" (click)="exportExcel()"
+      [disabled]="!report()?.rows?.length || exporting()">
+      <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+      {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+    <div class="row g-3" [formGroup]="form">
+      <div class="col-md-7 col-lg-5">
+        <div class="ng-select-container-custom">
+          <label class="floating-label" for="health-condition">Condición</label>
+          <ng-select labelForId="health-condition" formControlName="filter" [items]="filters"
+            bindLabel="text" bindValue="value" [searchable]="true" [clearable]="false"
+            class="form-select ng-select-custom" appendTo="body" />
+        </div>
+      </div>
+      <div class="col-md-5 col-lg-4">
+        <div class="ng-select-container-custom">
+          <label class="floating-label" for="health-entry-period">Período de ingreso</label>
+          <ng-select labelForId="health-entry-period" formControlName="entryPeriod" [items]="periods()"
+            bindLabel="text" bindValue="value" [searchable]="true" [clearable]="false" [loading]="loadingPeriods()"
+            class="form-select ng-select-custom" appendTo="body" />
+        </div>
+      </div>
+    </div>
+    @if (needsPeriod()) {
+      <p class="mt-3 mb-0" role="status">Seleccione un período de ingreso para filtrar por condición.</p>
+    }
+    @if (periodsError()) {
+      <p class="mt-3 mb-0" role="alert">
+        No se pudieron cargar los períodos de ingreso.
+        <button type="button" class="btn btn-search btn-sm ms-2" (click)="loadPeriods()">Reintentar</button>
+      </p>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-warning" role="alert">
+      {{ error() }}
+      @if (!report()) {
+        <button type="button" class="btn btn-search btn-sm ms-2" (click)="loadReport()">Reintentar</button>
+      }
+    </div>
+  }
+
+  <ng-template #photo let-row>
+    <a #photoLink [href]="row.photoUrl" target="_blank" rel="noopener noreferrer"
+      [attr.aria-label]="row.name ? 'Abrir foto de ' + row.name : 'Abrir foto'">
+      <img class="student-photo" [src]="row.photoUrl" alt="" loading="lazy"
+        (error)="useDefaultPhoto($event, photoLink)" />
+    </a>
+  </ng-template>
+
+  @if (loading() || report()) {
+    <section class="form-section">
+      @if (report()?.rows?.length) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+      }
+      <app-table [loading]="loading()" [data]="report()?.rows ?? []" [columns]="columns()"
+        [searchTerm]="searchTerm()" [showRowNumber]="false"
+        aria-label="Reporte Formulario Salud" />
+    </section>
+  }
+</div>

@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NotificationService } from '../../core/services/notification-service';
+import { TablePagination } from '../../shared/components/table-pagination';
 
 interface Course { code: string; section: string; name: string; description: string; moduleType: number; editing?: boolean; }
 interface ModuleType { value: number; text: string; }
@@ -26,7 +27,7 @@ const AVAILABILITY_ROUTE = '/academic-enrollment/teacher-availability';
 
 @Component({
   selector: 'app-teacher-availability-editor',
-  imports: [FormsModule, NgSelectModule],
+  imports: [FormsModule, NgSelectModule, TablePagination],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-fluid px-0 py-4">
@@ -81,7 +82,7 @@ const AVAILABILITY_ROUTE = '/academic-enrollment/teacher-availability';
                     </tr>
                   </thead>
                   <tbody>
-                    @for (course of value.courses; track course.code + '/' + course.section) {
+                    @for (course of coursesPagination.visibleRows(value.courses); track course.code + '/' + course.section) {
                       <tr>
                         <td>{{ course.code }}</td>
                         <td>{{ course.section }}</td>
@@ -118,13 +119,15 @@ const AVAILABILITY_ROUTE = '/academic-enrollment/teacher-availability';
                   </tbody>
                 </table>
               </div>
+              <app-table-pagination #coursesPagination [rows]="value.courses" [resetKey]="value.period + value.teacherCode" />
             }
           </div>
         } @else {
           <div class="form-section mb-3">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
               <h2 class="section-title mb-0"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>Módulos de disponibilidad</h2>
-              <button type="button" class="btn btn-create" data-action="create-module" (click)="addModule()">
+              <button type="button" class="btn btn-create" data-action="create-module"
+                (click)="modulesPagination.setPage(1); addModule()">
                 <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Crear módulo
               </button>
             </div>
@@ -139,85 +142,89 @@ const AVAILABILITY_ROUTE = '/academic-enrollment/teacher-availability';
                   </tr>
                 </thead>
                 <tbody>
-                  @for (module of value.modules; track module.id) {
-                    <tr>
-                      <td>{{ moduleTypeName(module.moduleType) }}</td>
-                      <td>
-                        @if (module.editing) {
-                          <ng-select class="ng-select-custom ng-select-custom-plain" appendTo="body"
-                            [items]="optionsFor(module.moduleType)" bindLabel="value" bindValue="value"
-                            [searchable]="true" [clearable]="false" placeholder="Seleccione un módulo"
-                            [ngModel]="module.moduleCascade" (ngModelChange)="changeModule(module, $event)"
-                            [attr.aria-label]="'Módulo cascada ' + module.id">
-                          </ng-select>
-                        } @else {
-                          {{ module.moduleCascade }}
-                        }
-                      </td>
-                      <td class="table-action-cell">
-                        @if (module.editing) {
-                          <button type="button" class="btn btn-sm btn-availability-single btn-icon-only"
-                            title="Guardar módulo" aria-label="Guardar módulo"
-                            data-action="save-module" (click)="saveModule(module)">
-                            <i class="bi bi-save" aria-hidden="true"></i>
-                          </button>
-                        } @else {
-                          <button type="button" class="btn btn-sm btn-availability-single btn-icon-only"
-                            title="Editar módulo" aria-label="Editar módulo"
-                            data-action="edit-module" (click)="editModule(module)">
-                            <i class="bi bi-pencil" aria-hidden="true"></i>
-                          </button>
-                        }
-                      </td>
-                    </tr>
-                  }
-                  @for (module of newModules(); track module.key) {
-                    <tr>
-                      <td>
-                        @if (module.editing) {
-                          <ng-select class="ng-select-custom ng-select-custom-plain" appendTo="body"
-                            [items]="newTypeOptions()" bindLabel="text" bindValue="value"
-                            [searchable]="true" [clearable]="false" placeholder="Tipo de módulo"
-                            [ngModel]="module.moduleType" (ngModelChange)="changeNewModuleType(module, $event)"
-                            aria-label="Tipo de módulo nuevo">
-                          </ng-select>
-                        } @else {
-                          {{ moduleTypeName(module.moduleType) }}
-                        }
-                      </td>
-                      <td>
-                        @if (module.editing) {
-                          <ng-select class="ng-select-custom ng-select-custom-plain" appendTo="body"
-                            [items]="optionsFor(module.moduleType)" bindLabel="value" bindValue="value"
-                            [searchable]="true" [clearable]="false" placeholder="Seleccione un módulo"
-                            [fixedPlaceholder]="!module.moduleCascade"
-                            [ngModel]="module.moduleCascade || null" (ngModelChange)="changeNewModuleCascade(module, $event)"
-                            aria-label="Módulo cascada nuevo">
-                          </ng-select>
-                        } @else {
-                          {{ module.moduleCascade }}
-                        }
-                      </td>
-                      <td class="table-action-cell">
-                        @if (module.editing) {
-                          <button type="button" class="btn btn-sm btn-availability-single btn-icon-only"
-                            title="Guardar módulo nuevo" aria-label="Guardar módulo nuevo"
-                            data-action="save-new-module" [disabled]="!module.moduleCascade.trim()" (click)="saveNewModule(module)">
-                            <i class="bi bi-save" aria-hidden="true"></i>
-                          </button>
-                        } @else {
-                          <button type="button" class="btn btn-sm btn-availability-single btn-icon-only"
-                            title="Editar módulo nuevo" aria-label="Editar módulo nuevo"
-                            data-action="edit-new-module" (click)="editNewModule(module)">
-                            <i class="bi bi-pencil" aria-hidden="true"></i>
-                          </button>
-                        }
-                      </td>
-                    </tr>
+                  @for (row of modulesPagination.visibleRows(moduleRows()); track row.kind + row.id) {
+                    @if (row.kind === 'existing') {
+                      @let module = row.module;
+                      <tr>
+                        <td>{{ moduleTypeName(module.moduleType) }}</td>
+                        <td>
+                          @if (module.editing) {
+                            <ng-select class="ng-select-custom ng-select-custom-plain" appendTo="body"
+                              [items]="optionsFor(module.moduleType)" bindLabel="value" bindValue="value"
+                              [searchable]="true" [clearable]="false" placeholder="Seleccione un módulo"
+                              [ngModel]="module.moduleCascade" (ngModelChange)="changeModule(module, $event)"
+                              [attr.aria-label]="'Módulo cascada ' + module.id">
+                            </ng-select>
+                          } @else {
+                            {{ module.moduleCascade }}
+                          }
+                        </td>
+                        <td class="table-action-cell">
+                          @if (module.editing) {
+                            <button type="button" class="btn btn-sm btn-availability-single btn-icon-only"
+                              title="Guardar módulo" aria-label="Guardar módulo"
+                              data-action="save-module" (click)="saveModule(module)">
+                              <i class="bi bi-save" aria-hidden="true"></i>
+                            </button>
+                          } @else {
+                            <button type="button" class="btn btn-sm btn-availability-single btn-icon-only"
+                              title="Editar módulo" aria-label="Editar módulo"
+                              data-action="edit-module" (click)="editModule(module)">
+                              <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </button>
+                          }
+                        </td>
+                      </tr>
+                    } @else {
+                      @let module = row.module;
+                      <tr>
+                        <td>
+                          @if (module.editing) {
+                            <ng-select class="ng-select-custom ng-select-custom-plain" appendTo="body"
+                              [items]="newTypeOptions()" bindLabel="text" bindValue="value"
+                              [searchable]="true" [clearable]="false" placeholder="Tipo de módulo"
+                              [ngModel]="module.moduleType" (ngModelChange)="changeNewModuleType(module, $event)"
+                              aria-label="Tipo de módulo nuevo">
+                            </ng-select>
+                          } @else {
+                            {{ moduleTypeName(module.moduleType) }}
+                          }
+                        </td>
+                        <td>
+                          @if (module.editing) {
+                            <ng-select class="ng-select-custom ng-select-custom-plain" appendTo="body"
+                              [items]="optionsFor(module.moduleType)" bindLabel="value" bindValue="value"
+                              [searchable]="true" [clearable]="false" placeholder="Seleccione un módulo"
+                              [fixedPlaceholder]="!module.moduleCascade"
+                              [ngModel]="module.moduleCascade || null" (ngModelChange)="changeNewModuleCascade(module, $event)"
+                              aria-label="Módulo cascada nuevo">
+                            </ng-select>
+                          } @else {
+                            {{ module.moduleCascade }}
+                          }
+                        </td>
+                        <td class="table-action-cell">
+                          @if (module.editing) {
+                            <button type="button" class="btn btn-sm btn-availability-single btn-icon-only"
+                              title="Guardar módulo nuevo" aria-label="Guardar módulo nuevo"
+                              data-action="save-new-module" [disabled]="!module.moduleCascade.trim()" (click)="saveNewModule(module)">
+                              <i class="bi bi-save" aria-hidden="true"></i>
+                            </button>
+                          } @else {
+                            <button type="button" class="btn btn-sm btn-availability-single btn-icon-only"
+                              title="Editar módulo nuevo" aria-label="Editar módulo nuevo"
+                              data-action="edit-new-module" (click)="editNewModule(module)">
+                              <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </button>
+                          }
+                        </td>
+                      </tr>
+                    }
                   }
                 </tbody>
               </table>
             </div>
+            <app-table-pagination #modulesPagination [rows]="moduleRows()" [resetKey]="value.period + value.teacherCode" />
           </div>
         }
 
@@ -245,6 +252,10 @@ export class TeacherAvailabilityEditor {
   protected readonly saving = signal(false);
   protected readonly error = signal('');
   protected readonly newModules = signal<NewModule[]>([]);
+  protected readonly moduleRows = computed(() => [
+    ...this.newModules().map(module => ({ kind: 'new' as const, id: module.key, module })),
+    ...(this.data()?.modules ?? []).map(module => ({ kind: 'existing' as const, id: module.id, module })),
+  ]);
   protected readonly activeTab = signal<'courses' | 'modules'>('courses');
   private newModuleKey = 0;
 

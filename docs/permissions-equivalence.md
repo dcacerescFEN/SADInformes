@@ -35,6 +35,7 @@ roles ni asignaciones**.
 | `cuadro de honor` (Cuadro de Honor) | `PERMISSION_REPORT_VIEW_HONOR_ROLL` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `generar listas selectivas` (Listas de Alumnos Selectivas) | `PERMISSION_REPORT_VIEW_SELECTIVE_STUDENT_LISTS` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `organismos extracurriculares` (Alumnos Participantes en Organismos Extracurriculares) | `PERMISSION_REPORT_VIEW_EXTRACURRICULAR_ORGANIZATIONS` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
+| `reporte formulario salud` (Reporte Formulario Salud) | `PERMISSION_REPORT_VIEW_HEALTH_FORM` | La consulta y la exportación exigen además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `alumnos notas pendientes` (Alumnos con Notas Pendientes) | `PERMISSION_REPORT_VIEW_PENDING_GRADES` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `consulta alumnos` | — | En el SAD expulsaba al módulo de alumnos. No se migra como permiso de informes. |
 | `solo informes` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Solo ocultaba botones del encabezado; el nuevo shell no los tiene. |

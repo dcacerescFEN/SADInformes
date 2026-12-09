@@ -97,9 +97,10 @@
           </div>
         }
       </div>
-      <app-table mode="server" [page]="page()" [pageSize]="pageSize" [total]="total()" [loading]="loading()"
+      <app-table mode="server" [page]="page()" [pageSize]="pageSize()" [total]="total()" [loading]="loading()"
         [data]="displayRows()" [columns]="columns()" [rowId]="rowId" [showRowNumber]="false"
-        (sortChange)="sortBy($event)" (pageChange)="changePage($event)" aria-label="Resultados de Asistencia de Clases" />
+        (sortChange)="sortBy($event)" (pageChange)="changePage($event)"
+        (pageSizeChange)="changePageSize($event)" aria-label="Resultados de Asistencia de Clases" />
     </div>
   }
 

@@ -1,3 +1,4 @@
+import { TablePagination } from '../../shared/components/table-pagination';
 import { DecimalPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
@@ -81,7 +82,7 @@ const COLUMNS: readonly TableColumn[] = [
 
 @Component({
   selector: 'app-teaching-load',
-  imports: [ReactiveFormsModule, NgSelectModule, NgbNavModule, DecimalPipe, Search, Table],
+  imports: [TablePagination, ReactiveFormsModule, NgSelectModule, NgbNavModule, DecimalPipe, Search, Table],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './teaching-load.html',
   styles: `

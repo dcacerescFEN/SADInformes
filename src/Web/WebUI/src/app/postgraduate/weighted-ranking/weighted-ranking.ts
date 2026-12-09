@@ -1,3 +1,4 @@
+import { TablePagination } from '../../shared/components/table-pagination';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
@@ -18,7 +19,7 @@ const DEFAULT_PHOTO = 'https://fotos.fen.uchile.cl/perfilNN.jpg';
 
 @Component({
   selector: 'app-weighted-ranking',
-  imports: [ReactiveFormsModule, NgSelectModule],
+  imports: [TablePagination, ReactiveFormsModule, NgSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-fluid px-0 py-4">
@@ -77,7 +78,7 @@ const DEFAULT_PHOTO = 'https://fotos.fen.uchile.cl/perfilNN.jpg';
                 </tr>
               </thead>
               <tbody>
-                @for (row of rows(); track row.position + '-' + row.studentCode) {
+                @for (row of pagination.visibleRows(rows()); track row.position + '-' + row.studentCode) {
                   <tr>
                     <td>{{ row.position }}</td>
                     <td>
@@ -109,6 +110,7 @@ const DEFAULT_PHOTO = 'https://fotos.fen.uchile.cl/perfilNN.jpg';
               </tbody>
             </table>
           </div>
+          <app-table-pagination #pagination [rows]="rows()" />
           <p class="fw-semibold mt-3 mb-0">Total: {{ rows().length }}</p>
         </div>
       }

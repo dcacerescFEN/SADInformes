@@ -163,6 +163,10 @@ describe('Informe Encuesta docente por curso', () => {
   it('incluye la glosa de preguntas y la escala de respuestas del SAD', async () => {
     expect(root.textContent).toContain('Glosa');
     expect(root.textContent).toContain('El curso es un aporte para mi ejercicio profesional');
+    const next = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-glossary] nav button'))
+      .find(button => button.textContent?.trim() === 'Siguiente');
+    next?.click();
+    await settle();
     expect(root.textContent).toContain('Comentarios de la Evaluación del Profesor');
     expect(root.textContent).toContain('B13');
     expect(root.textContent).toContain('Totalmente de acuerdo');

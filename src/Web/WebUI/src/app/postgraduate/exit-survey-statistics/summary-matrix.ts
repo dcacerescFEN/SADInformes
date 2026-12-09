@@ -1,3 +1,4 @@
+import { TablePagination } from '../../shared/components/table-pagination';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export interface SummaryRow { section: string; title: string; alternative1: number; alternative2: number; alternative3: number; alternative4: number; alternative5: number; total: number; dimension: number | null; }
@@ -6,13 +7,14 @@ const LABELS = ['(1) Muy en desacuerdo', '(2) En desacuerdo', '(3) Ni de acuerdo
 
 @Component({
   selector: 'app-summary-matrix',
+  imports: [TablePagination],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (rows().some(row => row.total > 0)) {
       <div class="table-responsive">
         <table class="table table-striped table-hover align-middle app-table" aria-label="Resumen de dimensiones">
           <thead class="table-light"><tr><th>Dimensiones</th>@for (label of labels; track label) {<th class="text-center">{{ label }}</th>}<th class="text-center">Evaluación Dimensión</th></tr></thead>
-          <tbody>@for (row of rows(); track row.section) {
+          <tbody>@for (row of pagination.visibleRows(rows()); track row.section) {
             <tr><td>{{ row.title }}</td>
               <td class="text-center">{{ percent(row.alternative1, row.total) }}</td><td class="text-center">{{ percent(row.alternative2, row.total) }}</td>
               <td class="text-center">{{ percent(row.alternative3, row.total) }}</td><td class="text-center">{{ percent(row.alternative4, row.total) }}</td>
@@ -20,6 +22,7 @@ const LABELS = ['(1) Muy en desacuerdo', '(2) En desacuerdo', '(3) Ni de acuerdo
           }</tbody>
         </table>
       </div>
+      <app-table-pagination #pagination [rows]="rows()" />
     } @else {
       <p class="text-body-secondary" role="status">No existen datos disponibles.</p>
     }

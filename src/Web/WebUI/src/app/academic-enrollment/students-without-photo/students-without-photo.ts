@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Search } from '../../shared/components/search';
 import { DynamicTable } from '../../shared/components/dynamic-table';
+import { DEFAULT_PAGE_SIZE } from '../../shared/components/page-size-picker';
 import { TableColumn } from '../../shared/components/table';
 import { NotificationService } from '../../core/services/notification-service';
 import { EmailDispatchService } from './email-dispatch-service';
@@ -18,7 +19,6 @@ interface Row {
 }
 
 const BASE = '/api/reports/academic-enrollment/students-without-photo';
-const PAGE_SIZE = 10;
 const COLUMNS: readonly TableColumn[] = [
   { key: 'name', name: 'Nombre', sortable: true },
   { key: 'rut', name: 'Rut', sortable: true },
@@ -81,13 +81,14 @@ const COLUMNS: readonly TableColumn[] = [
             [data]="rows()"
             [columns]="columns"
             [page]="page()"
-            [pageSize]="pageSize"
+            [pageSize]="pageSize()"
             [hasMore]="hasMore()"
             [total]="null"
             [showRowNumber]="false"
             [showSummary]="true"
             aria-label="Alumnos sin fotos"
-            (pageChange)="changePage($event)" />
+            (pageChange)="changePage($event)"
+            (pageSizeChange)="changePageSize($event)" />
           <p class="fw-semibold mt-3 mb-0">Página {{ page() }}@if (hasMore()) { · quedan más resultados }</p>
         </div>
       }
@@ -101,7 +102,7 @@ export class StudentsWithoutPhoto {
   protected readonly email = inject(EmailDispatchService);
   private readonly notification = inject(NotificationService);
   protected readonly columns = COLUMNS;
-  protected readonly pageSize = PAGE_SIZE;
+  protected readonly pageSize = signal(DEFAULT_PAGE_SIZE);
   protected readonly rows = signal<Row[]>([]);
   protected readonly loading = signal(false);
   protected readonly loaded = signal(false);
@@ -136,6 +137,13 @@ export class StudentsWithoutPhoto {
     this.load(target);
   }
 
+  protected changePageSize(size: number): void {
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.pageSize.set(size);
+    this.page.set(1);
+    this.load(1);
+  }
+
   protected reload(): void {
     this.load(this.page());
   }
@@ -147,7 +155,7 @@ export class StudentsWithoutPhoto {
     this.http.get<{
       success: boolean;
       data: { rows: Row[]; page: number; hasMore: boolean };
-    }>(BASE + '/report', { params: { page, pageSize: PAGE_SIZE, search: this.searchTerm } })
+    }>(BASE + '/report', { params: { page, pageSize: this.pageSize(), search: this.searchTerm } })
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: result => {
           if (revision !== this.revision) return;

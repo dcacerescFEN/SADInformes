@@ -1,3 +1,4 @@
+import { TablePagination } from '../../shared/components/table-pagination';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -7,6 +8,7 @@ const BASE = '/api/reports/postgraduate/entry-survey-statistics';
 
 @Component({
   selector: 'app-entry-survey-statistics',
+  imports: [TablePagination],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="container-fluid px-0 py-4">
@@ -28,11 +30,12 @@ const BASE = '/api/reports/postgraduate/entry-survey-statistics';
         <div class="table-responsive">
           <table class="table table-striped table-hover align-middle app-table" aria-label="Diccionario de preguntas de la encuesta de entrada">
             <thead class="table-light"><tr><th>Código</th><th>Descripción</th></tr></thead>
-            <tbody>@for (question of questions; track question.code) {
+            <tbody>@for (question of pagination.visibleRows(questions); track question.code) {
               <tr><td>{{ question.code }}</td><td>{{ question.description }}</td></tr>
             }</tbody>
           </table>
         </div>
+        <app-table-pagination #pagination [rows]="questions" />
       </div>
     </div>
   `,

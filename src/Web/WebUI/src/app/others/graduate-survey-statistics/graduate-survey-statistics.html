@@ -43,7 +43,7 @@
                 <tr><th scope="col">Tipo</th><th scope="col">Muestra</th><th scope="col">Incompletas</th><th scope="col">Contestadas</th></tr>
               </thead>
               <tbody>
-                @for (row of result.rows; track row) {
+                @for (row of pagination.visibleRows(result.rows); track row) {
                   <tr><td>{{ row.type }}</td><td>{{ row.sample }}</td><td>{{ row.incomplete }}</td><td>{{ row.completed }}</td></tr>
                 }
               </tbody>
@@ -52,6 +52,7 @@
               </tfoot>
             </table>
           </div>
+          <app-table-pagination #pagination [rows]="result.rows" />
         } @else {
           <p class="mb-0" role="status">No hay una muestra para el período y la carrera seleccionados.</p>
         }

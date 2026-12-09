@@ -106,7 +106,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @for (school of result.schools; track school.school) {
+                    @for (school of pagination.visibleRows(result.schools); track school.school) {
                       <tr>
                         <th scope="row">{{ school.school }}</th>
                         <td class="text-end">{{ school.load | number:'1.0-2' }}</td>
@@ -133,6 +133,7 @@
                   </tfoot>
                 </table>
               </div>
+              <app-table-pagination #pagination [rows]="result.schools" />
             }
           </ng-template>
         </li>
