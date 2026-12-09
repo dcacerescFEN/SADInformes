@@ -1384,6 +1384,32 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return rows;
     }
 
+    public virtual async Task<List<SpRecSeeRecordRequestBaseResult>> SpRec_Informe_SEE_ListadoBaseActasAsync(
+        string? periodo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            new SqlParameter("Periodo", SqlDbType.VarChar, 5) { Value = periodo ?? (object)DBNull.Value },
+            resultParameter,
+        };
+
+        // SQL returns FechaExamen twice. Give the empty column its own name for EF materialization.
+        var rows = await context.SqlQueryAsync<SpRecSeeRecordRequestBaseResult>(
+            """
+            EXEC @returnValue = [dbo].[spRec_Informe_SEE_ListadoBaseActas] @Periodo = @Periodo
+            WITH RESULT SETS ((
+                Periodo varchar(20) NOT NULL, Nom_Catedra nvarchar(300) NULL, Cod_Catedra varchar(30) NOT NULL,
+                Cod_Seccion varchar(2) NOT NULL, FechaExamen varchar(10) NOT NULL, FechaExamenManual varchar(1) NOT NULL,
+                FechaTope varchar(1) NOT NULL, Cantidad int NOT NULL, Pendientes int NOT NULL, Nombre varchar(403) NULL,
+                CorreoFen varchar(29) NOT NULL, CorreoPersonal varchar(255) NOT NULL
+            ))
+            """,
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecUndergraduateProfessorsResult>?> SpRec_Informe_NexoComunicacion_ProfesoresPregradoAsync(
         string? periodo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
     {

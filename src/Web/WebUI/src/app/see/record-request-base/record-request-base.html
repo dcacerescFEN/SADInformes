@@ -1,0 +1,49 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-clipboard-check" aria-hidden="true"></i> Listado Base de Solicitud de Actas
+      </h1>
+      <p class="page-subtitle mb-0">Cátedras, fechas de examen y calificaciones pendientes por período.</p>
+    </div>
+    <button type="button" class="btn btn-create" (click)="exportExcel()"
+      [disabled]="!rows()?.length || exporting()">
+      <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+      {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+    <div class="row">
+      <div class="col-md-5 col-lg-4">
+        <div class="ng-select-container-custom">
+          <label class="floating-label" for="record-request-period">Período</label>
+          <ng-select labelForId="record-request-period" [formControl]="period" [items]="periods()"
+            placeholder="Seleccione un período" [searchable]="true" [clearable]="false"
+            [loading]="loadingFilters()" class="form-select ng-select-custom" appendTo="body" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-warning" role="alert">
+      {{ error() }}
+      @if (period.value && !rows()) {
+        <button type="button" class="btn btn-search btn-sm ms-2" (click)="loadReport(period.value)">Reintentar</button>
+      }
+    </div>
+  }
+  @if (loadingReport() || rows()) {
+    <section class="form-section">
+      @if (rows()?.length) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+      }
+      <app-table [data]="rows() ?? []" [columns]="columns" [searchTerm]="searchTerm()"
+        [loading]="loadingReport()" [showRowNumber]="false" aria-label="Listado Base de Solicitud de Actas" />
+    </section>
+  }
+</div>
