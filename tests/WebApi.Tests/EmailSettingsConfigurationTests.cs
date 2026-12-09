@@ -39,6 +39,7 @@ public sealed class EmailSettingsConfigurationTests
         Add("EmailServer", "smtp.appconfig.cl");
         Add("EmailPort", "2525");
         Add("ReportAvailabilityEmailBcc", "bcc@fen.uchile.cl");
+        Add("SemestreDefecto", " 20270 ");
         await context.SaveChangesAsync();
 
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
@@ -46,8 +47,9 @@ public sealed class EmailSettingsConfigurationTests
             ["ConfigureSite:ApplicationName"] = "SADInformes",
             ["ConfigureSite:EnvironmentName"] = "Testing",
         }).Build();
+        var academicPeriodSettings = new AcademicPeriodSettings();
         var initialiser = new ConfigurationInitialiser(
-            context, new SiteSettings(), new PostgraduateSettings(), new StudentPhotoSettings(),
+            context, new SiteSettings(), new PostgraduateSettings(), academicPeriodSettings, new StudentPhotoSettings(),
             NullLogger<ConfigurationInitialiser>.Instance, new ReportingSettings(), new PublicationDocumentSettings());
 
         await initialiser.InitialiseAsync(configuration);
@@ -58,5 +60,6 @@ public sealed class EmailSettingsConfigurationTests
         Assert.Equal("smtp.appconfig.cl", EmailSettings.Server);
         Assert.Equal(2525, EmailSettings.Port);
         Assert.Equal("bcc@fen.uchile.cl", TeacherAvailabilityEmailSettings.Bcc);
+        Assert.Equal("20270", academicPeriodSettings.DefaultPeriod);
     }
 }

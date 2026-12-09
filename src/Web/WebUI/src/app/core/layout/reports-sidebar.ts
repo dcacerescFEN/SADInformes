@@ -255,10 +255,11 @@ export class ReportsSidebar {
   protected readonly favoriteReports = computed<FavoriteReport[]>(() => {
     const query = this.searchQuery().trim().toLocaleLowerCase('es');
     const slugs = this.favorites();
-    return this.sections.flatMap(section =>
+    const reports = this.sections.flatMap(section =>
       section.reports.map(report => ({ report, routePrefix: section.routePrefix ?? '/postgraduate' })))
       .filter(({ report }) => slugs.includes(report.slug) && this.canView(report))
       .filter(({ report }) => !query || report.title.toLocaleLowerCase('es').includes(query));
+    return reports.filter(({ report }, index) => reports.findIndex(item => item.report.slug === report.slug) === index);
   });
 
   private canView(report: PostgraduateReport): boolean {

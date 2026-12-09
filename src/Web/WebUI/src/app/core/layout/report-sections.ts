@@ -7,6 +7,9 @@ import { ACCREDITATION_REPORTS } from '../../accreditation/accreditation-catalog
 import { CEREMONY_REPORTS } from '../../ceremony/ceremony-catalogue';
 import { TEACHING_MANAGEMENT_REPORTS } from '../../teaching-management/teaching-management-catalogue';
 import { TEACHER_PAYROLL_REPORT } from '../../cadfpreg/cadfpreg-catalogue';
+import {
+  SEE_UNDERGRADUATE_PROFESSORS_REPORT, UNDERGRADUATE_PROFESSORS_REPORT,
+} from '../../nexocomunicacion/nexocomunicacion-catalogue';
 
 export interface ReportSection {
   readonly id: string;
@@ -27,6 +30,6 @@ export const REPORT_SECTIONS: readonly ReportSection[] = [
   { id: 'gestion-docente', title: 'Gestión docente', icon: 'bi-person-workspace', routePrefix: '/teaching-management', reports: TEACHING_MANAGEMENT_REPORTS },
   { id: 'cadfpreg', title: 'Cadfpreg', icon: 'bi-clipboard-data', routePrefix: '/cadfpreg', reports: [TEACHER_PAYROLL_REPORT] },
   { id: 'otros', title: 'Otros', icon: 'bi-three-dots', routePrefix: '/others', reports: OTHER_REPORTS },
-  { id: 'nexocomunicacion', title: 'NexoComunicacion', icon: 'bi-chat-dots', reports: [] },
-  { id: 'see', title: 'SEE', icon: 'bi-calendar-week', reports: [] },
+  { id: 'nexocomunicacion', title: 'NexoComunicacion', icon: 'bi-chat-dots', routePrefix: '/nexocomunicacion', reports: [UNDERGRADUATE_PROFESSORS_REPORT] },
+  { id: 'see', title: 'SEE', icon: 'bi-calendar-week', routePrefix: '/see', reports: [SEE_UNDERGRADUATE_PROFESSORS_REPORT] },
 ];

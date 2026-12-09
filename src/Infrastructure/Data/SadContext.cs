@@ -578,6 +578,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
             entity.HasKey(row => row.Periodo);
             entity.Property(row => row.Periodo).HasMaxLength(20).IsUnicode(false);
             entity.Property(row => row.Tipo).HasMaxLength(20).IsUnicode(false);
+            entity.Property(row => row.Escuela).HasMaxLength(100).IsUnicode(false).UseCollation("Compatibility_42_409_30003");
             entity.Property(row => row.InicioPeriodo).HasColumnType("datetime");
             entity.Property(row => row.FinPeriodo).HasColumnType("datetime");
         });

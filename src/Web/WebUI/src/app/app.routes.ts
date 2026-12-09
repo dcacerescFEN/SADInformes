@@ -5,6 +5,9 @@ import { ACADEMIC_ENROLLMENT_REPORTS } from './academic-enrollment/academic-enro
 import { REQUESTS_REPORTS } from './requests/requests-catalogue';
 import { TEACHER_PAYROLL_REPORT } from './cadfpreg/cadfpreg-catalogue';
 import {
+  SEE_UNDERGRADUATE_PROFESSORS_REPORT, UNDERGRADUATE_PROFESSORS_REPORT,
+} from './nexocomunicacion/nexocomunicacion-catalogue';
+import {
   CLASS_ATTENDANCE_REPORT, PROFESSOR_ATTENDANCE_REPORT, ROOM_USAGE_REPORT, TEACHING_LOAD_REPORT,
 } from './teaching-management/teaching-management-catalogue';
 
@@ -14,6 +17,16 @@ export const routes: Routes = [
     pathMatch: 'full',
     redirectTo: '/academic-enrollment/electives-without-common-plan',
   },
+  ...([
+    { section: 'nexocomunicacion', report: UNDERGRADUATE_PROFESSORS_REPORT },
+    { section: 'see', report: SEE_UNDERGRADUATE_PROFESSORS_REPORT },
+  ] as const).map(({ section, report }) => ({
+    path: section + '/' + report.slug,
+    canActivate: [authGuard],
+    data: { section, report },
+    loadComponent: () => import('./nexocomunicacion/undergraduate-professors/undergraduate-professors')
+      .then(module => module.UndergraduateProfessors),
+  })),
   ...POSTGRADUATE_REPORTS.map(report => ({
     path: 'postgraduate/' + report.slug,
     canActivate: [authGuard],

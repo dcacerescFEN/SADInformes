@@ -38,6 +38,7 @@ public sealed class ConfigurationInitialiser(
     AppConfigContext configContext,
     SiteSettings settings,
     PostgraduateSettings postgraduateSettings,
+    AcademicPeriodSettings academicPeriodSettings,
     StudentPhotoSettings studentPhotoSettings,
     ILogger<ConfigurationInitialiser> logger,
     ReportingSettings reportingSettings,
@@ -87,6 +88,7 @@ public sealed class ConfigurationInitialiser(
                 .Names.Concat(SiteMenuFields.LegacyAliases.Values)
                 .Append("StatusSite")
                 .Append(PostgraduateSettings.UserConfigurationKey)
+                .Append("SemestreDefecto")
                 .Append(StudentPhotoSettings.ConfigurationKey)
                 .Append("Directory")
                 .Concat(ReportingSettings.Keys)
@@ -126,6 +128,7 @@ public sealed class ConfigurationInitialiser(
             postgraduateSettings.Initialize(
                 values.GetValueOrDefault(PostgraduateSettings.UserConfigurationKey)
             );
+            academicPeriodSettings.Initialize(values.GetValueOrDefault("SemestreDefecto"));
             studentPhotoSettings.Initialize(
                 values.GetValueOrDefault(StudentPhotoSettings.ConfigurationKey)
             );

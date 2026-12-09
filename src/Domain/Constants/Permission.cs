@@ -26,6 +26,8 @@ public static class Permission
     public const string REPORT_VIEW_REGULATION = "REPORT_VIEW_REGULATION";
     public const string REPORT_VIEW_TEACHING_MANAGEMENT = "REPORT_VIEW_TEACHING_MANAGEMENT";
     public const string REPORT_VIEW_CADFPREG = "REPORT_VIEW_CADFPREG";
+    public const string REPORT_VIEW_NEXOCOMUNICACION = "REPORT_VIEW_NEXOCOMUNICACION";
+    public const string REPORT_VIEW_SEE = "REPORT_VIEW_SEE";
     public const string REPORT_EDIT_CLASS_ATTENDANCE = "REPORT_EDIT_CLASS_ATTENDANCE";
 
     /// <summary>
