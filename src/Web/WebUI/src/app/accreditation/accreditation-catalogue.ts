@@ -10,4 +10,13 @@ export const ACCREDITATION_REPORTS: readonly PostgraduateReport[] = [
     permission: 'REPORT_VIEW_DEPARTMENT_PUBLICATIONS',
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE', 'REPORT_VIEW_ACCREDITATION'],
   },
+  {
+    slug: 'department-faculty-production',
+    title: 'Table 2.3: FEN Full-time Faculty PRJ production',
+    description: 'Producción académica por año y departamento, con totales PRJS, PIC y STICS.',
+    legacyPath: 'Informes/Acreditacion/AcreditacionResumenDepartamento.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_ACCREDITATION',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
+  },
 ];
