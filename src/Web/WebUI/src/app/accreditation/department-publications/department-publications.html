@@ -1,0 +1,55 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <h1 class="page-title">
+        <i class="bi bi-journals" aria-hidden="true"></i> Resumen de Publicaciones por departamento
+      </h1>
+      <p class="page-subtitle mb-0">Publicaciones por año, departamento y categoría PIC.</p>
+    </div>
+    <button type="button" class="btn btn-create" [disabled]="rows().length === 0 || exporting()"
+      (click)="download()">
+      <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+      {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+    <form [formGroup]="form" (ngSubmit)="show()">
+      <div class="row g-3 align-items-end">
+        @for (field of yearFields; track field.key) {
+          <div class="col-lg-3 col-md-5">
+            <div class="ng-select-container-custom">
+              <label class="floating-label" [for]="'publication-year-' + field.key">{{ field.label }}</label>
+              <ng-select [labelForId]="'publication-year-' + field.key" [formControlName]="field.key"
+                [items]="years()" [clearable]="false" [searchable]="true"
+                appendTo="body" class="form-select ng-select-custom" />
+            </div>
+          </div>
+        }
+        <div class="col-auto">
+          <button type="submit" class="btn btn-search"
+            [disabled]="form.invalid || loadingFilters() || loadingReport() || exporting()">
+            <i class="bi bi-search me-1" aria-hidden="true"></i>Mostrar
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  @if (loadingFilters()) { <p role="status">Cargando años…</p> }
+  @if (error()) { <div class="alert alert-warning" role="alert">{{ error() }}</div> }
+
+  @if (loadingReport() || report()) {
+    <section class="form-section">
+      @if (rows().length) {
+        <div class="d-flex justify-content-end mb-3">
+          <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+        </div>
+      }
+      <app-table [loading]="loadingReport()" [columns]="columns()" [data]="rows()"
+        [searchTerm]="searchTerm()" [footerRow]="footer()" [showRowNumber]="false"
+        aria-label="Publicaciones por año y departamento" />
+    </section>
+  }
+</div>

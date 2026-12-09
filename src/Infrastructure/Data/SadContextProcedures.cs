@@ -1149,6 +1149,33 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return result;
     }
 
+    public virtual async Task<List<SpRecAccreditationYearResult>?> SpRec_AcreditacionAñosAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var rows = await context.SqlQueryAsync<SpRecAccreditationYearResult>(
+            "EXEC @returnValue = [dbo].[spRec_AcreditacionAños]", [resultParameter], cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
+    public virtual async Task<List<SpRecDepartmentPublicationsResult>?> SpRec_PublicacionesxDepartamentoXPicAsync(
+        string? desde, string? hasta, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        object[] parameters =
+        [
+            resultParameter,
+            new SqlParameter("Desde", SqlDbType.Char, 5) { Value = desde ?? (object)DBNull.Value },
+            new SqlParameter("Hasta", SqlDbType.Char, 5) { Value = hasta ?? (object)DBNull.Value },
+        ];
+        var rows = await context.SqlQueryAsync<SpRecDepartmentPublicationsResult>(
+            "EXEC @returnValue = [dbo].[spRec_PublicacionesxDepartamentoXPic] @Desde = @Desde, @Hasta = @Hasta",
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual Task<List<SpRecGraduateSurveyPeriodResult>?> SpRec_EncuestaEgresadosProfesoresPeriodosAsync(
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default) =>
         ReadGraduateSurveyAsync<SpRecGraduateSurveyPeriodResult>(

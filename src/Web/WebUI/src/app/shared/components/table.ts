@@ -575,6 +575,25 @@ let nextDetailId = 0;
             }
             }
           </tbody>
+          @if (footerRow(); as footer) {
+            @if (!loading() && data().length > 0) {
+              <tfoot class="table-light fw-semibold">
+                <tr>
+                  @if (hasHiddenColumns()) { <td></td> }
+                  @if (selectionEnabled()) { <td></td> }
+                  @if (showRowNumber()) { <td></td> }
+                  @for (column of visibleColumns(); track column.key; let first = $first) {
+                    @if (first) {
+                      <th scope="row" [ngClass]="column.cellClass">{{ getCellValue(footer, column.key) }}</th>
+                    } @else {
+                      <td [ngClass]="column.cellClass">{{ getCellValue(footer, column.key) }}</td>
+                    }
+                  }
+                  @if (actions().length > 0) { <td></td> }
+                </tr>
+              </tfoot>
+            }
+          }
         </table>
       </div>
 
@@ -734,6 +753,7 @@ let nextDetailId = 0;
 })
 export class Table {
   readonly data = input<readonly object[]>([]);
+  readonly footerRow = input<object | null>(null);
   readonly rowId = input<((row: object) => string | number | null | undefined) | null>(null);
   readonly columns = input<readonly TableColumn[]>([]);
   readonly responsive = input(false);

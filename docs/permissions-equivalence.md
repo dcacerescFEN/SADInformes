@@ -37,6 +37,8 @@ roles ni asignaciones**.
 | `alumnos notas pendientes` (Alumnos con Notas Pendientes) | `PERMISSION_REPORT_VIEW_PENDING_GRADES` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `consulta alumnos` | — | En el SAD expulsaba al módulo de alumnos. No se migra como permiso de informes. |
 | `solo informes` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Solo ocultaba botones del encabezado; el nuevo shell no los tiene. |
+| `informes acreditación` | `PERMISSION_REPORT_VIEW_ACCREDITATION` | Habilita la sección Acreditación junto al acceso al módulo. |
+| `informes acreditación` + `formulario salud` (Resumen de Publicaciones por departamento) | `PERMISSION_REPORT_VIEW_DEPARTMENT_PUBLICATIONS` | Conserva el permiso del enlace original. También requiere Acreditación y acceso al módulo. |
 | `informes acreditación` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Era un requisito adicional en varias páginas de Postgrado. |
 | `cuadro de honor` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | En Postgrado era requisito adicional de rankings; allí lo cubre el permiso del informe (`PERMISSION_REPORT_VIEW_POSTGRADUATE`). En Pregrado lo reemplaza `PERMISSION_REPORT_VIEW_HONOR_ROLL`. |
 | `encuesta egresados` (Otros · Estadísticas Encuesta de Egresados) | `PERMISSION_REPORT_VIEW_GRADUATE_SURVEY_STATISTICS` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |

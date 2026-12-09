@@ -3,6 +3,7 @@ import { ACADEMIC_ENROLLMENT_REPORTS } from '../../academic-enrollment/academic-
 import { REQUESTS_REPORTS } from '../../requests/requests-catalogue';
 import { REGULATION_REPORTS } from '../../regulation/regulation-catalogue';
 import { OTHER_REPORTS } from '../../others/others-catalogue';
+import { ACCREDITATION_REPORTS } from '../../accreditation/accreditation-catalogue';
 import { CEREMONY_REPORTS } from '../../ceremony/ceremony-catalogue';
 import { TEACHING_MANAGEMENT_REPORTS } from '../../teaching-management/teaching-management-catalogue';
 import { TEACHER_PAYROLL_REPORT } from '../../cadfpreg/cadfpreg-catalogue';
@@ -21,7 +22,7 @@ export const REPORT_SECTIONS: readonly ReportSection[] = [
   { id: 'solicitudes', title: 'Solicitudes', icon: 'bi-inbox', routePrefix: '/requests', reports: REQUESTS_REPORTS },
   { id: 'aplicacion-reglamento', title: 'Aplicación de reglamento', icon: 'bi-journal-text', routePrefix: '/regulation', reports: REGULATION_REPORTS },
   { id: 'ceremonia', title: 'Ceremonia', icon: 'bi-award', routePrefix: '/ceremony', reports: CEREMONY_REPORTS },
-  { id: 'acreditacion', title: 'Acreditación', icon: 'bi-patch-check', reports: [] },
+  { id: 'acreditacion', title: 'Acreditación', icon: 'bi-patch-check', routePrefix: '/accreditation', reports: ACCREDITATION_REPORTS },
   { id: 'postgrado', title: 'Postgrado', icon: 'bi-mortarboard', routePrefix: '/postgraduate', reports: POSTGRADUATE_REPORTS },
   { id: 'gestion-docente', title: 'Gestión docente', icon: 'bi-person-workspace', routePrefix: '/teaching-management', reports: TEACHING_MANAGEMENT_REPORTS },
   { id: 'cadfpreg', title: 'Cadfpreg', icon: 'bi-clipboard-data', routePrefix: '/cadfpreg', reports: [TEACHER_PAYROLL_REPORT] },
