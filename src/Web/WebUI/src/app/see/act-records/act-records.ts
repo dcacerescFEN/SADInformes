@@ -2,31 +2,18 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { takeUntil } from 'rxjs';
 import { Search } from '../../shared/components/search';
 import { Table, TableColumn } from '../../shared/components/table';
+import { PENDING_RECORDS_REPORT, RECORD_REQUEST_BASE_REPORT } from '../see-catalogue';
 
-interface RecordRequestRow {
-  period: string;
-  courseName: string | null;
-  courseCode: string;
-  sectionCode: string;
-  examDate: string;
-  manualExamDate: string;
-  deadline: string;
-  enrollmentCount: number;
-  pendingCount: number;
-  professor: string | null;
-  institutionalEmail: string;
-  personalEmail: string;
-}
-
+type ReportRow = Record<string, string | number | null>;
 interface ApiResponse<T> { success: boolean; data?: T; }
 interface Filters { periods: string[]; defaultPeriod: string | null; }
 
-const BASE = '/api/reports/see/record-request-base';
-const COLUMNS: readonly TableColumn[] = [
+const BASE_RECORD_COLUMNS: readonly TableColumn[] = [
   { key: 'period', name: 'Período', sortable: true },
   { key: 'courseName', name: 'Cátedra', sortable: true, renderUrlAsText: true },
   { key: 'courseCode', name: 'Código Cátedra', sortable: true },
@@ -41,21 +28,33 @@ const COLUMNS: readonly TableColumn[] = [
   { key: 'personalEmail', name: 'Correo personal', sortable: true, renderUrlAsText: true },
 ];
 
+const PENDING_RECORD_COLUMNS: readonly TableColumn[] = [
+  { key: 'period', name: 'Período', sortable: true },
+  { key: 'courseCode', name: 'Código Cátedra', sortable: true },
+  { key: 'sectionCode', name: 'Sección', sortable: true },
+  { key: 'courseName', name: 'Cátedra', sortable: true, renderUrlAsText: true },
+  { key: 'pendingCount', name: 'Cantidad pendiente', sortable: true },
+  { key: 'nonPendingCount', name: 'Cantidad no pendiente', sortable: true },
+];
+
 @Component({
-  selector: 'app-record-request-base',
+  selector: 'app-act-records',
   imports: [ReactiveFormsModule, NgSelectModule, Search, Table],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  templateUrl: './record-request-base.html',
+  templateUrl: './act-records.html',
   styles: '.search-box { width: 20rem; max-width: 100%; }',
 })
-export class RecordRequestBase implements OnInit {
+export class ActRecords implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly columns = COLUMNS;
+  protected readonly report = inject(ActivatedRoute, { optional: true })?.snapshot.data['report']?.slug === PENDING_RECORDS_REPORT.slug
+    ? PENDING_RECORDS_REPORT : RECORD_REQUEST_BASE_REPORT;
+  private readonly base = '/api/reports/see/' + this.report.slug;
+  protected readonly columns = this.report === PENDING_RECORDS_REPORT ? PENDING_RECORD_COLUMNS : BASE_RECORD_COLUMNS;
   protected readonly period = new FormControl<string | null>(null);
   protected readonly periods = signal<string[]>([]);
-  protected readonly rows = signal<RecordRequestRow[] | null>(null);
+  protected readonly rows = signal<ReportRow[] | null>(null);
   protected readonly searchTerm = signal('');
   protected readonly loadingFilters = signal(true);
   protected readonly loadingReport = signal(false);
@@ -67,7 +66,7 @@ export class RecordRequestBase implements OnInit {
       this.exporting.set(false);
       this.loadReport(period);
     });
-    this.http.get<ApiResponse<Filters>>(BASE + '/filters')
+    this.http.get<ApiResponse<Filters>>(this.base + '/filters')
       .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: response => {
           this.loadingFilters.set(false);
@@ -94,19 +93,19 @@ export class RecordRequestBase implements OnInit {
     this.loadingReport.set(!!period);
     if (!period) return;
 
-    this.http.get<ApiResponse<{ rows: RecordRequestRow[] }>>(BASE + '/report', { params: { period } })
+    this.http.get<ApiResponse<{ rows: ReportRow[] }>>(this.base + '/report', { params: { period } })
       .pipe(takeUntil(this.period.valueChanges), takeUntilDestroyed(this.destroyRef)).subscribe({
         next: response => {
           this.loadingReport.set(false);
           if (response.success && response.data) {
             this.rows.set(response.data.rows);
           } else {
-            this.error.set('No se pudo cargar el listado base de solicitud de actas.');
+            this.error.set('No se pudo cargar el reporte de actas.');
           }
         },
         error: () => {
           this.loadingReport.set(false);
-          this.error.set('No se pudo cargar el listado base de solicitud de actas.');
+          this.error.set('No se pudo cargar el reporte de actas.');
         },
       });
   }
@@ -117,7 +116,7 @@ export class RecordRequestBase implements OnInit {
 
     this.error.set('');
     this.exporting.set(true);
-    this.http.get(BASE + '/export', { params: { period }, responseType: 'blob' })
+    this.http.get(this.base + '/export', { params: { period }, responseType: 'blob' })
       .pipe(takeUntil(this.period.valueChanges), takeUntilDestroyed(this.destroyRef)).subscribe({
         next: blob => {
           this.exporting.set(false);
@@ -130,7 +129,7 @@ export class RecordRequestBase implements OnInit {
         },
         error: () => {
           this.exporting.set(false);
-          this.error.set('No se pudo exportar el listado base de solicitud de actas.');
+          this.error.set('No se pudo exportar el reporte de actas.');
         },
       });
   }

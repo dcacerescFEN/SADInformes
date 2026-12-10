@@ -1384,6 +1384,33 @@ public partial class SadContextProcedures(SadContext context) : ISadContextProce
         return rows;
     }
 
+    public virtual async Task<List<SpRecSeeRecordRequestPeriodResult>> SpRec_SAD_Periodos_Academicos_Listado_Solicitud_ActasAsync(
+        OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var rows = await context.SqlQueryAsync<SpRecSeeRecordRequestPeriodResult>(
+            "EXEC @returnValue = [dbo].[spRec_SAD_Periodos_Academicos_Listado_Solicitud_Actas]",
+            [resultParameter], cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
+    public virtual async Task<List<SpRecSeePendingRecordsResult>> SpRec_Informe_SEE_ListadoBaseActasPendientesAsync(
+        string? periodo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
+    {
+        var resultParameter = new SqlParameter("returnValue", SqlDbType.Int) { Direction = ParameterDirection.Output };
+        var parameters = new object[]
+        {
+            new SqlParameter("Periodo", SqlDbType.VarChar, 5) { Value = periodo ?? (object)DBNull.Value },
+            resultParameter,
+        };
+        var rows = await context.SqlQueryAsync<SpRecSeePendingRecordsResult>(
+            "EXEC @returnValue = [dbo].[spRec_Informe_SEE_ListadoBaseActasPendientes] @Periodo = @Periodo",
+            parameters, cancellationToken ?? default);
+        returnValue?.SetValue(resultParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecSeeRecordRequestBaseResult>> SpRec_Informe_SEE_ListadoBaseActasAsync(
         string? periodo, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)
     {

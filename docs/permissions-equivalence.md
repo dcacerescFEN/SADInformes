@@ -31,6 +31,7 @@ roles ni asignaciones**.
 | `cadfpreg` | `PERMISSION_REPORT_VIEW_CADFPREG` | Nómina Pago Docentes. Los filtros, la consulta y las exportaciones exigen además `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. El período inicial es el semestre vigente de pregrado disponible en el selector. Si no hay uno, el operador elige el período. |
 | `nexocomunicacion` / `reporte_see` (Profesores de Pregrado) | `PERMISSION_REPORT_VIEW_NEXOCOMUNICACION` / `PERMISSION_REPORT_VIEW_SEE` | El acceso desde cada sección exige su permiso y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`, también para exportar. |
 | `reporte_see` (Listado Base de Solicitud de Actas) | `PERMISSION_REPORT_VIEW_SEE` | Los filtros, la consulta y la exportación exigen también `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
+| `reporte_see` (Detalle Cantidad de Actas Pendientes) | `PERMISSION_REPORT_VIEW_SEE` | Los filtros, la consulta y la exportación exigen también `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | Edición de Asistencia de Clases en Maestro | `PERMISSION_REPORT_EDIT_CLASS_ATTENDANCE` | Guardar asistencia y observaciones exige también los permisos de entrada y consulta de Gestión Docente. La auditoría usa el usuario autenticado. |
 | `editar ceremonia` | `PERMISSION_REPORT_EDIT_CEREMONY` | Edita estado y número actualizado del alumno en la ceremonia. Exige además `PERMISSION_REPORT_VIEW_CEREMONY` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `informes otros` | `PERMISSION_REPORT_VIEW_OTHER` | Sección Otros del menú legacy. |

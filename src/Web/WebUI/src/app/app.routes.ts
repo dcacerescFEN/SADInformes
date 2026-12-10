@@ -4,7 +4,7 @@ import { POSTGRADUATE_REPORTS } from './postgraduate/postgraduate-catalogue';
 import { ACADEMIC_ENROLLMENT_REPORTS } from './academic-enrollment/academic-enrollment-catalogue';
 import { REQUESTS_REPORTS } from './requests/requests-catalogue';
 import { TEACHER_PAYROLL_REPORT } from './cadfpreg/cadfpreg-catalogue';
-import { RECORD_REQUEST_BASE_REPORT } from './see/see-catalogue';
+import { PENDING_RECORDS_REPORT, RECORD_REQUEST_BASE_REPORT } from './see/see-catalogue';
 import {
   SEE_UNDERGRADUATE_PROFESSORS_REPORT, UNDERGRADUATE_PROFESSORS_REPORT,
 } from './nexocomunicacion/nexocomunicacion-catalogue';
@@ -28,12 +28,12 @@ export const routes: Routes = [
     loadComponent: () => import('./nexocomunicacion/undergraduate-professors/undergraduate-professors')
       .then(module => module.UndergraduateProfessors),
   })),
-  {
-    path: 'see/' + RECORD_REQUEST_BASE_REPORT.slug,
+  ...[RECORD_REQUEST_BASE_REPORT, PENDING_RECORDS_REPORT].map(report => ({
+    path: 'see/' + report.slug,
     canActivate: [authGuard],
-    data: { report: RECORD_REQUEST_BASE_REPORT },
-    loadComponent: () => import('./see/record-request-base/record-request-base').then(module => module.RecordRequestBase),
-  },
+    data: { report },
+    loadComponent: () => import('./see/act-records/act-records').then(module => module.ActRecords),
+  })),
   ...POSTGRADUATE_REPORTS.map(report => ({
     path: 'postgraduate/' + report.slug,
     canActivate: [authGuard],
