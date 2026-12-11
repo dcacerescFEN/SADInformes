@@ -21,6 +21,17 @@ export const PENDING_RECORDS_REPORT: PostgraduateReport = {
   additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
 };
 
+export const SEE_PART_TIME_PROFESSORS_REPORT: PostgraduateReport = {
+  slug: 'see-part-time-professors',
+  routePath: '/see/part-time-professors',
+  title: 'Profesores Part Time',
+  description: 'Profesores Part Time y datos de contacto por período de pregrado.',
+  legacyPath: 'Informes/SEE/ProfesoresPartTime.aspx',
+  available: true,
+  permission: 'REPORT_VIEW_SEE',
+  additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
+};
+
 export const SEE_REPORTS: readonly PostgraduateReport[] = [
-  RECORD_REQUEST_BASE_REPORT, PENDING_RECORDS_REPORT, SEE_UNDERGRADUATE_PROFESSORS_REPORT,
+  RECORD_REQUEST_BASE_REPORT, PENDING_RECORDS_REPORT, SEE_PART_TIME_PROFESSORS_REPORT, SEE_UNDERGRADUATE_PROFESSORS_REPORT,
 ];

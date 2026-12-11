@@ -34,6 +34,12 @@ export const routes: Routes = [
     data: { report },
     loadComponent: () => import('./see/act-records/act-records').then(module => module.ActRecords),
   })),
+  {
+    path: 'see/part-time-professors',
+    canActivate: [authGuard],
+    loadComponent: () => import('./see/part-time-professors/part-time-professors')
+      .then(module => module.SeePartTimeProfessors),
+  },
   ...POSTGRADUATE_REPORTS.map(report => ({
     path: 'postgraduate/' + report.slug,
     canActivate: [authGuard],
