@@ -1,6 +1,6 @@
 <div class="container-fluid px-0 py-4">
   <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
-    <h1 class="page-title"><i class="bi bi-trophy" aria-hidden="true"></i> Informe de alumnos deportistas</h1>
+    <h1 class="page-title"><i class="bi bi-trophy" aria-hidden="true"></i> {{ title }}</h1>
     <button type="button" class="btn btn-create" (click)="exportExcel()"
       [disabled]="!report()?.rows?.length || exporting()">
       <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
@@ -68,7 +68,7 @@
       }
       <app-table [loading]="loading()" [data]="report()?.rows ?? []" [columns]="columns()"
         [searchTerm]="searchTerm()" [pageSize]="10" [showRowNumber]="false"
-        aria-label="Informe de alumnos deportistas" />
+        [attr.aria-label]="title" />
     </section>
   }
 </div>

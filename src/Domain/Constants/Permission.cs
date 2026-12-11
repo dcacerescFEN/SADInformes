@@ -62,6 +62,7 @@ public static class Permission
     public const string REPORT_VIEW_ACADEMIC_LOAD_AUDIT = "REPORT_VIEW_ACADEMIC_LOAD_AUDIT";
     public const string REPORT_VIEW_SPORTS_TEAM_STUDENTS = "REPORT_VIEW_SPORTS_TEAM_STUDENTS";
     public const string REPORT_VIEW_STUDENT_ATHLETES = "REPORT_VIEW_STUDENT_ATHLETES";
+    public const string REPORT_VIEW_STUDENT_ATHLETES_ACADEMIC = "REPORT_VIEW_STUDENT_ATHLETES_ACADEMIC";
 
     /// <summary>
     /// Consulta los informes de la sección Otros. Se evalúa en Keycloak como

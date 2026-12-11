@@ -83,6 +83,15 @@ export const OTHER_REPORTS: readonly PostgraduateReport[] = [
     additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
   },
   {
+    slug: 'student-athletes-academic',
+    title: 'Informe de alumnos deportistas con indicadores académicos',
+    description: 'Alumnos deportistas y sus indicadores académicos por período y disciplina.',
+    legacyPath: 'Informes/DeportistasAcademico.aspx',
+    available: true,
+    permission: 'REPORT_VIEW_STUDENT_ATHLETES_ACADEMIC',
+    additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
+  },
+  {
     slug: 'honor-roll',
     title: 'Cuadro de Honor',
     description: 'Alumnos destacados por carrera y año de ingreso, con su promedio y percentil hasta el período consultado.',

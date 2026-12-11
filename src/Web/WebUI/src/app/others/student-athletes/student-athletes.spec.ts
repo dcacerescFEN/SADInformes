@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
 import { StudentAthletes } from './student-athletes';
 
 const BASE = '/api/reports/others/student-athletes';
@@ -64,6 +65,36 @@ describe('Informe de alumnos deportistas', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Seleccione un período académico.');
     http.expectNone(request => request.url === BASE + '/report');
+    http.verify();
+  });
+
+  it('muestra los indicadores y exporta desde la ruta académica', () => {
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: { data: { academic: true } } } });
+    const fixture = TestBed.createComponent(StudentAthletes);
+    const http = TestBed.inject(HttpTestingController);
+    const root: HTMLElement = fixture.nativeElement;
+    fixture.detectChanges();
+    const academic = BASE + '-academic';
+    http.expectOne(academic + '/filters').flush({
+      success: true,
+      data: { ...CATALOG, defaultPeriod: '20262' },
+    });
+    http.expectOne(academic + '/report?period=20262').flush({
+      success: true,
+      data: {
+        rows: [{
+          athlete: { studentCode: '001', name: 'Alumno' }, loadedCredits: 20,
+          passedCredits: 15, failedCredits: 5, repeatedCourses: 1, permanenceRequests: 2,
+        }],
+        uniqueStudents: 1,
+      },
+    });
+    fixture.detectChanges();
+    expect(root.querySelector('h1')?.textContent).toContain('con indicadores académicos');
+    expect(root.querySelector('app-table thead')?.textContent).toContain('Créditos en Carga');
+    expect(root.querySelector('app-table tbody')?.textContent).toContain('20');
+    root.querySelector<HTMLButtonElement>('.page-header button')!.click();
+    expect(http.expectOne(academic + '/export?period=20262').request.responseType).toBe('blob');
     http.verify();
   });
 });

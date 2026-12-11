@@ -336,6 +336,13 @@ export const routes: Routes = [
       .then(module => module.StudentAthletes),
   },
   {
+    path: 'others/student-athletes-academic',
+    canActivate: [authGuard],
+    data: { academic: true },
+    loadComponent: () => import('./others/student-athletes/student-athletes')
+      .then(module => module.StudentAthletes),
+  },
+  {
     path: 'others/honor-roll',
     canActivate: [authGuard],
     loadComponent: () => import('./others/honor-roll/honor-roll')

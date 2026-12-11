@@ -25,7 +25,16 @@ describe('Catálogo de Otros', () => {
     expect(migrateFavoriteSlugs(OTHER_REPORTS.map(report => report.slug)))
       .toEqual(['pending-grades', 'selective-student-lists', 'extracurricular-organizations',
         'health-form', 'academic-load-audit', 'graduate-survey-statistics', 'graduate-survey-teachers',
-        'sports-team-students', 'student-athletes', 'honor-roll']);
+        'sports-team-students', 'student-athletes', 'student-athletes-academic', 'honor-roll']);
+  });
+
+  it('publica el informe académico de deportistas con su propio permiso', () => {
+    expect(OTHER_REPORTS.find(report => report.slug === 'student-athletes-academic')).toMatchObject({
+      legacyPath: 'Informes/DeportistasAcademico.aspx',
+      permission: 'REPORT_VIEW_STUDENT_ATHLETES_ACADEMIC',
+      additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
+    });
+    expect(routes.find(route => route.path === 'others/student-athletes-academic')?.data?.['academic']).toBe(true);
   });
 
   it('habilita el informe de deportistas con el permiso específico y el acceso al módulo', async () => {

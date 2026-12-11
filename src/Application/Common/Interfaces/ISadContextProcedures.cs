@@ -9,6 +9,9 @@ public partial interface ISadContextProcedures
     Task<List<SpRecInformeAlumnosDeportistasResult>> SpRec_InformeAlumnosDeportistasAsync(
         string? periodo, int? disciplinaId, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = null);
 
+    Task<List<SpRecInformeAlumnosDeportistasAcademicoResult>> SpRec_InformeAlumnosDeportistasAcademicoAsync(
+        string? periodo, int? disciplinaId, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = null);
+
     Task<List<SpRecSeeRecordRequestPeriodResult>> SpRec_SAD_Periodos_Academicos_Listado_Solicitud_ActasAsync(
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default);
 

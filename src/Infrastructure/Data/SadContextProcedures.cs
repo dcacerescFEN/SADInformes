@@ -3289,21 +3289,41 @@ public virtual async Task<List<SpRecCeremoniaTitulacionEstadoAlumnosResult>?>
     public virtual async Task<List<SpRecInformeAlumnosDeportistasResult>> SpRec_InformeAlumnosDeportistasAsync(
         string? periodo, int? disciplinaId, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = null)
     {
-        var returnParameter = new SqlParameter
+        var parameterreturnValue = new SqlParameter
         {
             ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
         };
-        var parameters = new object[]
+        var sqlParameters = new object[]
         {
-            new SqlParameter { ParameterName = "Periodo", Size = 5, SqlDbType = SqlDbType.VarChar, Value = periodo ?? (object)DBNull.Value },
-            new SqlParameter { ParameterName = "DisciplinaId", SqlDbType = SqlDbType.Int, Value = disciplinaId ?? (object)DBNull.Value },
-            returnParameter,
+            new SqlParameter { ParameterName = "Periodo", Size = 5, Value = periodo ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "DisciplinaId", Value = disciplinaId ?? (object)DBNull.Value, SqlDbType = SqlDbType.Int },
+            parameterreturnValue,
         };
-        var rows = await context.SqlQueryAsync<SpRecInformeAlumnosDeportistasResult>(
+        var result = await context.SqlQueryAsync<SpRecInformeAlumnosDeportistasResult>(
             "EXEC @returnValue = [dbo].[spRec_InformeAlumnosDeportistas] @Periodo = @Periodo, @DisciplinaId = @DisciplinaId",
-            parameters, cancellationToken ?? default, commandTimeoutSeconds: 120);
-        returnValue?.SetValue(returnParameter.Value);
-        return rows;
+            sqlParameters, cancellationToken ?? default, commandTimeoutSeconds: 120);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
+    }
+
+    public virtual async Task<List<SpRecInformeAlumnosDeportistasAcademicoResult>> SpRec_InformeAlumnosDeportistasAcademicoAsync(
+        string? periodo, int? disciplinaId, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = null)
+    {
+        var parameterreturnValue = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
+        };
+        var sqlParameters = new object[]
+        {
+            new SqlParameter { ParameterName = "Periodo", Size = 5, Value = periodo ?? (object)DBNull.Value, SqlDbType = SqlDbType.VarChar },
+            new SqlParameter { ParameterName = "DisciplinaId", Value = disciplinaId ?? (object)DBNull.Value, SqlDbType = SqlDbType.Int },
+            parameterreturnValue,
+        };
+        var result = await context.SqlQueryAsync<SpRecInformeAlumnosDeportistasAcademicoResult>(
+            "EXEC @returnValue = [dbo].[spRec_InformeAlumnosDeportistasAcademico] @Periodo = @Periodo, @DisciplinaId = @DisciplinaId",
+            sqlParameters, cancellationToken ?? default, commandTimeoutSeconds: 120);
+        returnValue?.SetValue(parameterreturnValue.Value);
+        return result;
     }
 
     public virtual async Task<List<SpRecDocentesCargasResult>?> SpRec_Docentes_CargasAsync(
