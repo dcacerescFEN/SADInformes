@@ -25,7 +25,7 @@ describe('Catálogo de Otros', () => {
     expect(migrateFavoriteSlugs(OTHER_REPORTS.map(report => report.slug)))
       .toEqual(['pending-grades', 'selective-student-lists', 'extracurricular-organizations',
         'health-form', 'academic-load-audit', 'graduate-survey-statistics', 'graduate-survey-teachers',
-        'sports-team-students', 'student-athletes', 'student-athletes-academic', 'honor-roll']);
+        'sports-team-students', 'student-athletes', 'student-athletes-academic', 'summer-tuition-billing', 'honor-roll']);
   });
 
   it('publica el informe académico de deportistas con su propio permiso', () => {

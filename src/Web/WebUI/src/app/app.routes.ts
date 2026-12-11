@@ -343,6 +343,12 @@ export const routes: Routes = [
       .then(module => module.StudentAthletes),
   },
   {
+    path: 'others/summer-tuition-billing',
+    canActivate: [authGuard],
+    loadComponent: () => import('./others/summer-tuition-billing/summer-tuition-billing')
+      .then(module => module.SummerTuitionBilling),
+  },
+  {
     path: 'others/honor-roll',
     canActivate: [authGuard],
     loadComponent: () => import('./others/honor-roll/honor-roll')
