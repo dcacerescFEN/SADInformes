@@ -269,7 +269,7 @@ public sealed class AuthenticationTests : IDisposable
     }
 
     [Fact]
-    public async Task Duplicate_active_keys_fail_closed_without_exposing_values()
+    public async Task Duplicate_active_keys_use_defaults_without_exposing_values()
     {
         using var factory = MenuFactory([
             MenuRow("StudentUrl", "https://first.example.test"),
@@ -278,12 +278,15 @@ public sealed class AuthenticationTests : IDisposable
         using var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new("Bearer", CreateToken());
         var response = await client.GetAsync("/api/config/site");
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        Assert.DoesNotContain("example.test", await response.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("example.test", body);
+        Assert.Equal("https://sadalumnos-dev.fen.uchile.cl",
+            JsonDocument.Parse(body).RootElement.GetProperty("data").GetProperty("studentsMenuUrl").GetString());
     }
 
     [Fact]
-    public async Task Database_errors_return_only_a_sanitized_unavailable_response()
+    public async Task AppConfig_errors_publish_navigation_defaults_without_exposing_details()
     {
         using var factory = _factory.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
             services.AddScoped<AppConfigContext>(
@@ -291,11 +294,11 @@ public sealed class AuthenticationTests : IDisposable
         using var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new("Bearer", CreateToken());
         var response = await client.GetAsync("/api/config/site");
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("private-database-detail", body);
-        Assert.Equal("La navegación no está disponible.",
-            JsonDocument.Parse(body).RootElement.GetProperty("title").GetString());
+        Assert.Equal("https://sadalumnos-dev.fen.uchile.cl",
+            JsonDocument.Parse(body).RootElement.GetProperty("data").GetProperty("studentsMenuUrl").GetString());
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/health")).StatusCode);
     }
 

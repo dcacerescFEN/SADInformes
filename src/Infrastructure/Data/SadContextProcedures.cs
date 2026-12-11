@@ -3286,6 +3286,26 @@ public virtual async Task<List<SpRecCeremoniaTitulacionEstadoAlumnosResult>?>
         return result;
     }
 
+    public virtual async Task<List<SpRecInformeAlumnosDeportistasResult>> SpRec_InformeAlumnosDeportistasAsync(
+        string? periodo, int? disciplinaId, OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = null)
+    {
+        var returnParameter = new SqlParameter
+        {
+            ParameterName = "returnValue", Direction = ParameterDirection.Output, SqlDbType = SqlDbType.Int,
+        };
+        var parameters = new object[]
+        {
+            new SqlParameter { ParameterName = "Periodo", Size = 5, SqlDbType = SqlDbType.VarChar, Value = periodo ?? (object)DBNull.Value },
+            new SqlParameter { ParameterName = "DisciplinaId", SqlDbType = SqlDbType.Int, Value = disciplinaId ?? (object)DBNull.Value },
+            returnParameter,
+        };
+        var rows = await context.SqlQueryAsync<SpRecInformeAlumnosDeportistasResult>(
+            "EXEC @returnValue = [dbo].[spRec_InformeAlumnosDeportistas] @Periodo = @Periodo, @DisciplinaId = @DisciplinaId",
+            parameters, cancellationToken ?? default, commandTimeoutSeconds: 120);
+        returnValue?.SetValue(returnParameter.Value);
+        return rows;
+    }
+
     public virtual async Task<List<SpRecDocentesCargasResult>?> SpRec_Docentes_CargasAsync(
         string? desde, string? hasta, string? departamento, int? horas,
         OutputParameter<int>? returnValue = null, CancellationToken? cancellationToken = default)

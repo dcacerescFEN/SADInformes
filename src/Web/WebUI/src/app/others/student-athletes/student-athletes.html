@@ -1,0 +1,74 @@
+<div class="container-fluid px-0 py-4">
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <h1 class="page-title"><i class="bi bi-trophy" aria-hidden="true"></i> Informe de alumnos deportistas</h1>
+    <button type="button" class="btn btn-create" (click)="exportExcel()"
+      [disabled]="!report()?.rows?.length || exporting()">
+      <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>
+      {{ exporting() ? 'Descargando…' : 'Exportar Excel' }}
+    </button>
+  </div>
+
+  <div class="form-section mb-3">
+    <h2 class="section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Filtros</h2>
+    <div class="row g-3" [formGroup]="form">
+      <div class="col-md-6 col-lg-4">
+        <div class="ng-select-container-custom">
+          <label class="floating-label" for="athlete-period">Período académico</label>
+          <ng-select labelForId="athlete-period" formControlName="period" [items]="periods()"
+            bindLabel="name" bindValue="id" [searchable]="true" [clearable]="false" [loading]="loadingFilters()"
+            class="form-select ng-select-custom" appendTo="body" />
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="ng-select-container-custom">
+          <label class="floating-label" for="athlete-discipline">Disciplina</label>
+          <ng-select labelForId="athlete-discipline" formControlName="disciplineId" [items]="disciplines()"
+            bindLabel="name" bindValue="id" placeholder="Todas las disciplinas"
+            [searchable]="true" [clearable]="false" [loading]="loadingFilters()"
+            class="form-select ng-select-custom" appendTo="body" />
+        </div>
+      </div>
+    </div>
+    @if (filtersError()) {
+      <p class="mt-3 mb-0" role="alert">
+        No se pudieron cargar los filtros.
+        <button type="button" class="btn btn-search btn-sm ms-2" (click)="loadFilters()">Reintentar</button>
+      </p>
+    } @else if (!loadingFilters() && !report() && !loading() && !form.controls.period.value) {
+      <p class="mt-3 mb-0" role="status">Seleccione un período académico.</p>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-warning" role="alert">
+      {{ error() }}
+      @if (!report()) {
+        <button type="button" class="btn btn-search btn-sm ms-2" (click)="loadReport()">Reintentar</button>
+      }
+    </div>
+  }
+
+  <ng-template #photo let-row>
+    <a #photoLink [href]="row.photoUrl" target="_blank" rel="noopener noreferrer"
+      [attr.aria-label]="'Abrir foto de ' + row.name">
+      <img class="student-photo" [src]="row.photoUrl" alt="" loading="lazy"
+        (error)="useDefaultPhoto($event, photoLink)" />
+    </a>
+  </ng-template>
+
+  @if (loading() || report()) {
+    <section class="form-section">
+      @if (report(); as result) {
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <p class="mb-0" role="status">{{ result.rows.length }} registros · {{ result.uniqueStudents }} estudiantes</p>
+          @if (result.rows.length) {
+            <div class="search-box"><app-search (search)="searchTerm.set($event)" /></div>
+          }
+        </div>
+      }
+      <app-table [loading]="loading()" [data]="report()?.rows ?? []" [columns]="columns()"
+        [searchTerm]="searchTerm()" [pageSize]="10" [showRowNumber]="false"
+        aria-label="Informe de alumnos deportistas" />
+    </section>
+  }
+</div>

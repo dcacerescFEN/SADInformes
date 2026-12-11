@@ -1,5 +1,6 @@
 using Application.Common.Reporting;
 using Infrastructure.Reporting;
+using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Configuration;
 
@@ -22,6 +23,13 @@ public sealed class ReportingSettings
     public string Domain => Current.Domain;
     public string Username => Current.Username;
     public string Password => Current.Password;
+
+    internal void Configure(AppConfigSnapshot source, ILogger logger)
+    {
+        Initialize(source.Values);
+        if (Volatile.Read(ref current) is null)
+            logger.LogWarning("La configuración de SSRS no es válida.");
+    }
 
     internal void Initialize(IReadOnlyDictionary<string, string?> values) =>
         Volatile.Write(ref current, Parse(values));

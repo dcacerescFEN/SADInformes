@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <SpaRoot>../WebUI/</SpaRoot>
     <SpaProxyLaunchCommand>pnpm start</SpaProxyLaunchCommand>
+    <SpaProxyLaunchCommand Condition="$([MSBuild]::IsOSPlatform('Windows'))">cmd.exe /d /c pnpm.cmd start</SpaProxyLaunchCommand>
     <SpaProxyServerUrl>https://localhost:4200</SpaProxyServerUrl>
   </PropertyGroup>
   <ItemGroup>

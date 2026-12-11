@@ -3,7 +3,6 @@ using System.Net;
 using System.Text.Json;
 using System.Xml.Linq;
 using Application.Common.Interfaces;
-using Application.Common.Settings;
 using Domain.Common;
 using Domain.Entities.Sad.Sp;
 using Domain.Entities.Sad.Tables.dbo;
@@ -116,8 +115,7 @@ public sealed class RecordRequestBaseTests
 
     private static WebApplicationFactory<Program> Create(SadContext sad, Procedures procedures, TokenFactory tokens)
     {
-        var settings = new AcademicPeriodSettings();
-        settings.Initialize("20140");
+        var settings = new FixedAcademicPeriodSettings("20140");
         return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
@@ -125,7 +123,7 @@ public sealed class RecordRequestBaseTests
                 new Dictionary<string, string?> { ["ConnectionStrings:AppConfig"] = "" }));
             builder.ConfigureServices(services =>
             {
-                services.AddSingleton(settings);
+                services.AddSingleton<IAcademicPeriodSettings>(settings);
                 services.AddSingleton<ISadContext>(sad);
                 services.AddSingleton<ISadContextProcedures>(procedures);
                 tokens.Configure(services);

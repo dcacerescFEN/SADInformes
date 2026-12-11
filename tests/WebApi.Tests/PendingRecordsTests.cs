@@ -3,7 +3,6 @@ using System.Net;
 using System.Text.Json;
 using System.Xml.Linq;
 using Application.Common.Interfaces;
-using Application.Common.Settings;
 using Domain.Common;
 using Domain.Entities.Sad.Sp;
 using Infrastructure.Data;
@@ -98,8 +97,7 @@ public sealed class PendingRecordsTests
 
     private static WebApplicationFactory<Program> Create(Procedures procedures, TokenFactory tokens)
     {
-        var settings = new AcademicPeriodSettings();
-        settings.Initialize("20121");
+        var settings = new FixedAcademicPeriodSettings("20121");
         return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
@@ -107,7 +105,7 @@ public sealed class PendingRecordsTests
                 new Dictionary<string, string?> { ["ConnectionStrings:AppConfig"] = "" }));
             builder.ConfigureServices(services =>
             {
-                services.AddSingleton(settings);
+                services.AddSingleton<IAcademicPeriodSettings>(settings);
                 services.AddSingleton<ISadContextProcedures>(procedures);
                 tokens.Configure(services);
                 tokens.UseClient(services, "SADInformes");

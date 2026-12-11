@@ -3,7 +3,6 @@ using Application.Reports.Accreditation.PublicationMaster.Common;
 using Application.Reports.AcademicEnrollment.StudentsWithoutPhoto.Common.Email;
 using Application.Reports.AcademicEnrollment.TeacherAvailability.Common.Email;
 using Application.Common.Interfaces;
-using Application.Common.Settings;
 using Infrastructure.Data;
 using Infrastructure.Configuration;
 using Infrastructure.Photos;
@@ -48,6 +47,9 @@ public static class ConfigureServices
         services.AddSingleton<SiteSettings>();
         services.AddSingleton<PostgraduateSettings>();
         services.AddSingleton<AcademicPeriodSettings>();
+        services.AddSingleton<IAcademicPeriodSettings>(provider => provider.GetRequiredService<AcademicPeriodSettings>());
+        services.AddSingleton(TimeProvider.System);
+        services.AddHostedService<AcademicConfigurationRefreshService>();
         services.AddSingleton<StudentPhotoSettings>();
         services.AddSingleton<ReportingSettings>();
         services.AddSingleton<PublicationDocumentSettings>();

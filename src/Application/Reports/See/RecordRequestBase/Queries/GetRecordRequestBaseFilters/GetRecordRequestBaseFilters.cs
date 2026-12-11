@@ -1,6 +1,5 @@
 using Application.Common.Interfaces;
 using Application.Common.Mediator;
-using Application.Common.Settings;
 using Application.Reports.See.RecordRequestBase.Common;
 using Domain.Common;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +9,7 @@ namespace Application.Reports.See.RecordRequestBase.Queries.GetRecordRequestBase
 public sealed record GetRecordRequestBaseFilters : IRequest<ApiResponse<RecordRequestBaseFiltersDTO>>;
 
 public sealed class GetRecordRequestBaseFiltersHandler(
-    ISadContext context, AcademicPeriodSettings settings, IApiResponseService responses)
+    ISadContext context, IAcademicPeriodSettings settings, IApiResponseService responses)
     : IRequestHandler<GetRecordRequestBaseFilters, ApiResponse<RecordRequestBaseFiltersDTO>>
 {
     public async Task<ApiResponse<RecordRequestBaseFiltersDTO>> Handle(GetRecordRequestBaseFilters request, CancellationToken ct)

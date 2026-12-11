@@ -100,12 +100,23 @@ public sealed class PostgraduateSettingsTests
     }
 
     [Fact]
-    public async Task Initialisation_failure_does_not_publish_a_fallback_user()
+    public async Task Missing_AppConfig_selectors_publish_the_defaults()
     {
         using var services = CreateServices();
-        await Assert.ThrowsAsync<InvalidOperationException>(() => services
-            .GetRequiredService<ConfigurationInitialiser>().InitialiseAsync(new ConfigurationBuilder().Build()));
-        Assert.Throws<InvalidOperationException>(() => services.GetRequiredService<PostgraduateSettings>().User);
+        await services.GetRequiredService<ConfigurationInitialiser>().InitialiseAsync(new ConfigurationBuilder().Build());
+        Assert.Equal("mvenegas", services.GetRequiredService<PostgraduateSettings>().User);
+        Assert.Equal("SADInformes", services.GetRequiredService<SiteSettings>().ApplicationName);
+    }
+
+    [Fact]
+    public async Task Invalid_photo_settings_do_not_discard_valid_publication_settings()
+    {
+        using var services = CreateServices(
+            Row("StudentPhotoBaseUrl", "https://invalid.example.test"),
+            Row("Directory", @"\\configured\Publicaciones"));
+        await Initialise(services);
+        Assert.Equal(StudentPhotoSettings.DefaultBaseUrl, services.GetRequiredService<StudentPhotoSettings>().BaseUrl);
+        Assert.Equal(@"\\configured\Publicaciones", services.GetRequiredService<PublicationDocumentSettings>().Directory);
     }
 
     private static ServiceProvider CreateServices(params ConfigurationRow[] rows)

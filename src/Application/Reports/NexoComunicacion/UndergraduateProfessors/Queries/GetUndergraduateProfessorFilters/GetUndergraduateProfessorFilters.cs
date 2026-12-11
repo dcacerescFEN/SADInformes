@@ -1,6 +1,5 @@
 using Application.Common.Interfaces;
 using Application.Common.Mediator;
-using Application.Common.Settings;
 using Application.Reports.NexoComunicacion.UndergraduateProfessors.Common;
 using Domain.Common;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +9,7 @@ namespace Application.Reports.NexoComunicacion.UndergraduateProfessors.Queries.G
 public sealed record GetUndergraduateProfessorFilters : IRequest<ApiResponse<UndergraduateProfessorFiltersDTO>>;
 
 public sealed class GetUndergraduateProfessorFiltersHandler(
-    ISadContext context, AcademicPeriodSettings settings, IApiResponseService responses)
+    ISadContext context, IAcademicPeriodSettings settings, IApiResponseService responses)
     : IRequestHandler<GetUndergraduateProfessorFilters, ApiResponse<UndergraduateProfessorFiltersDTO>>
 {
     public async Task<ApiResponse<UndergraduateProfessorFiltersDTO>> Handle(

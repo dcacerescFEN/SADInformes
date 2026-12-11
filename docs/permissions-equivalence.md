@@ -41,6 +41,7 @@ roles ni asignaciones**.
 | `reporte formulario salud` (Reporte Formulario Salud) | `PERMISSION_REPORT_VIEW_HEALTH_FORM` | La consulta y la exportación exigen además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `cargaacademica` (Reporte Carga Académica Auditoría) | `PERMISSION_REPORT_VIEW_ACADEMIC_LOAD_AUDIT` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `seleccionados deportivos` (Alumnos Seleccionados Deportivos) | `PERMISSION_REPORT_VIEW_SPORTS_TEAM_STUDENTS` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
+| `IO - INFORME ALUMNOS DEPORTISTAS` | `PERMISSION_REPORT_VIEW_STUDENT_ATHLETES` | Informe de alumnos deportistas. También exige `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `alumnos notas pendientes` (Alumnos con Notas Pendientes) | `PERMISSION_REPORT_VIEW_PENDING_GRADES` | El informe exige además `PERMISSION_REPORT_VIEW_OTHER` y `PERMISSION_REPORT_ACCESS_REPORT_MODULE`. |
 | `consulta alumnos` | — | En el SAD expulsaba al módulo de alumnos. No se migra como permiso de informes. |
 | `solo informes` | `PERMISSION_REPORT_ACCESS_REPORT_MODULE` | Solo ocultaba botones del encabezado; el nuevo shell no los tiene. |

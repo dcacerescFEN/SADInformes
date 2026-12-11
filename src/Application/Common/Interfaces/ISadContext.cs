@@ -39,6 +39,7 @@ public partial interface ISadContext : ISadContextFunctions
     DbSet<TipoCausalEliminacionPostgrado> TiposCausalEliminacionPostgrado { get; }
     DbSet<Solicitud89> Solicitudes89 { get; }
     DbSet<PeriodoAcademico> PeriodosAcademicos { get; }
+    DbSet<DisciplinaDeportiva> DisciplinasDeportivas { get; }
     DbSet<CausalEliminacionRevision> CausalEliminacionRevisiones { get; }
     DbSet<ComitePermanenciaObservacion> ComitePermanenciaObservaciones { get; }
     DbSet<ComitePermanenciaResolucion> ComitePermanenciaResoluciones { get; }

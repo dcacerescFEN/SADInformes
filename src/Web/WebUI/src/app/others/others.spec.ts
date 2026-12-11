@@ -25,7 +25,17 @@ describe('Catálogo de Otros', () => {
     expect(migrateFavoriteSlugs(OTHER_REPORTS.map(report => report.slug)))
       .toEqual(['pending-grades', 'selective-student-lists', 'extracurricular-organizations',
         'health-form', 'academic-load-audit', 'graduate-survey-statistics', 'graduate-survey-teachers',
-        'sports-team-students', 'honor-roll']);
+        'sports-team-students', 'student-athletes', 'honor-roll']);
+  });
+
+  it('habilita el informe de deportistas con el permiso específico y el acceso al módulo', async () => {
+    expect(OTHER_REPORTS.find(report => report.slug === 'student-athletes')).toMatchObject({
+      permission: 'REPORT_VIEW_STUDENT_ATHLETES',
+      additionalPermissions: ['REPORT_ACCESS_REPORT_MODULE'],
+    });
+    const route = routes.find(item => item.path === 'others/student-athletes');
+    const { StudentAthletes } = await import('./student-athletes/student-athletes');
+    expect(await route?.loadComponent?.()).toBe(StudentAthletes);
   });
 
   it('publica Alumnos con Notas Pendientes con los permisos del informe, la sección y el módulo', async () => {

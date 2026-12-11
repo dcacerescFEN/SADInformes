@@ -45,6 +45,7 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     public DbSet<TipoCausalEliminacionPostgrado> TiposCausalEliminacionPostgrado => Set<TipoCausalEliminacionPostgrado>();
     public DbSet<Solicitud89> Solicitudes89 => Set<Solicitud89>();
     public DbSet<PeriodoAcademico> PeriodosAcademicos => Set<PeriodoAcademico>();
+    public DbSet<DisciplinaDeportiva> DisciplinasDeportivas => Set<DisciplinaDeportiva>();
     public DbSet<CausalEliminacionRevision> CausalEliminacionRevisiones => Set<CausalEliminacionRevision>();
     public DbSet<ComitePermanenciaObservacion> ComitePermanenciaObservaciones => Set<ComitePermanenciaObservacion>();
     public DbSet<ComitePermanenciaResolucion> ComitePermanenciaResoluciones => Set<ComitePermanenciaResolucion>();
@@ -134,6 +135,13 @@ public partial class SadContext(DbContextOptions<SadContext> options)
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<DisciplinaDeportiva>(entity =>
+        {
+            entity.ToTable("DisciplinasDeportivas", "dbo");
+            entity.HasKey(row => row.DisciplinaId);
+            entity.Property(row => row.Nombre).HasMaxLength(100).IsUnicode(false);
+        });
         ConfigureFunctions(modelBuilder);
         ConfigureClassAttendanceMappings(modelBuilder);
         modelBuilder.Entity<PostgradoAyudanteSigmaSinHistorial>(entity =>
